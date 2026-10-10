@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            PDMAssignmentTheme(darkTheme = true) {
+            PDMAssignmentTheme(darkTheme = false) {
                 MyScaffold()
 
             }
