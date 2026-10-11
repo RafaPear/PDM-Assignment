@@ -1,11 +1,11 @@
 package pt.isel.core
 
+import pt.isel.core.Chat.Companion.restore
 import kotlin.Result.Companion.failure
 import kotlin.Result.Companion.success
 
-/**
- * Exception thrown when a message has empty or blank content.
- */
+// ---------- Exceptions ----------
+
 class EmptyMessageException(
     description: String = "Message content must not be blank.",
 ) : DroidMentorException(
@@ -13,9 +13,6 @@ class EmptyMessageException(
     description = description,
 )
 
-/**
- * Exception thrown when a message does not belong to the expected chat.
- */
 class MessageDoesNotBelongToChatException(
     description: String = "The message does not belong to this chat.",
 ) : DroidMentorException(
@@ -23,76 +20,130 @@ class MessageDoesNotBelongToChatException(
     description = description,
 )
 
-/**
- * Identifies who sent a message.
- */
-enum class Sender {
-    USER,
-    ASSISTANT,
-}
+class MessageIndexOutOfBoundsException(
+    val index: Int,
+    description: String = "No message at index $index.",
+) : DroidMentorException(
+    errorCode = "MESSAGE_INDEX_OUT_OF_BOUNDS",
+    description = description,
+)
+
+class NotUserMessageException(
+    val index: Int,
+    description: String = "Message at index $index is not a user message.",
+) : DroidMentorException(
+    errorCode = "NOT_USER_MESSAGE",
+    description = description,
+)
+
+class InvalidMessageOrderException(
+    description: String = "Messages must start with the user and alternate between user and assistant.",
+) : DroidMentorException(
+    errorCode = "INVALID_MESSAGE_ORDER",
+    description = description,
+)
+
 
 /**
- * Represents a conversation as a doubly linked list of messages.
+ * The sender of a message.
  *
- * The chat maintains references to its first and last messages,
- * allowing messages to be appended and removed from the end efficiently.
  */
-class Chat(
-    val id: UInt,
+enum class Sender { USER, ASSISTANT }
+
+/**
+ * Immutable conversation between the user and the assistant.
+ *
+ * Every operation ([add], [edit]) returns a new [Chat]; the original is never modified.
+ * Messages can only be created through a chat, which guarantees that every
+ * message belongs to it ([Message.chatId] == [id]).
+ *
+ * Invariants:
+ * - messages start with [Sender.USER] and strictly alternate USER/ASSISTANT;
+ * - message content is never blank.
+ *
+ * To create an empty chat, use the public constructor.
+ * To create a chat with pre-selected messages (for example, when loading a
+ * conversation from the database), use [restore], which rebuilds the history
+ * message by message and re-validates the invariants.
+ *
+ *  @constructor Internal: builds a chat from an existing message list. Used by [copy] to
+ *  produce the new immutable instance. Outside this module, use the public constructor
+ *  (empty chat) or [Chat.restore] (chat with pre-selected messages).
+ *
+ */
+class Chat internal constructor(
+    val id: Int,
     val title: String,
+    private val messages: List<Message>, // Need to be here for copy
 ) : Iterable<Message> {
 
-    private var head: Message? = null
-    private var tail: Message? = null
+    /** Creates an empty chat. */
+    constructor(id: Int, title: String) : this(id, title, emptyList())
+
+    companion object {
+        /**
+         * Creates a chat with pre-selected messages, such as a persisted conversation.
+         *
+         * Messages are replayed in order through [add], so the result fails with the
+         * same exception as [add] if the history is invalid (blank content or broken
+         * USER/ASSISTANT alternation).
+         *
+         * @param history the messages as (sender, content) pairs, oldest first.
+         */
+        fun restore(
+            id: Int,
+            title: String,
+            history: List<Pair<Sender, String>>,
+        ): Result<Chat> {
+            var chat = Chat(id, title)
+            for ((sender, content) in history) {
+                chat = chat.add(content, sender).getOrElse { return failure(it) }
+            }
+            return success(chat)
+        }
+    }
+
+    private fun copy(
+        id: Int? = null,
+        title: String? = null,
+        withMessages: List<Message>? = null,
+    ): Chat = Chat(
+        id = id ?: this.id,
+        title = title ?: this.title,
+        messages = withMessages ?: this.messages,
+    )
+
+    private fun newMessage(message: String, sender: Sender): Message =
+        when (sender) {
+            Sender.USER -> MessageUser(content = message, chatId = id)
+            Sender.ASSISTANT -> MessageAssistant(content = message, chatId = id)
+        }
 
     /**
      * Appends a message to the end of this chat.
-     *
-     * @param message The message to append.
-     * @return A successful result containing the message, or a failure
-     * if the message already belongs to a chat.
+     * Fails if the content is blank or if the sender breaks the
+     * USER/ASSISTANT alternation.
      */
-    fun add(message: Message): Result<Message> {
-        if (message.chat != null) {
-            return failure(
-                MessageDoesNotBelongToChatException(
-                    "The message already belongs to a chat.",
-                )
-            )
-        }
+    fun add(message: String, sender: Sender): Result<Chat> {
+        if (message.isBlank()) return failure(EmptyMessageException())
 
-        message.chat = this
-        message.previous = tail
-        message.next = null
+        val expected =
+            if (messages.lastOrNull()?.sender == Sender.USER) Sender.ASSISTANT else Sender.USER
+        if (sender != expected) return failure(InvalidMessageOrderException())
 
-        tail?.next = message
-
-        if (head == null) {
-            head = message
-        }
-
-        tail = message
-
-        return success(message)
+        return success(copy(withMessages = messages + newMessage(message, sender)))
     }
 
     /**
      * Edits a user message and discards every message that follows it.
      *
-     * A successful edit replaces the original message while preserving
-     * its position, then removes all subsequent messages from the chat.
-     *
-     * @param message The user message to edit.
-     * @param newContent The replacement content.
-     * @return A successful result containing the edited message,
-     * or a failure if the message does not belong to this chat
-     * or its new content is blank.
+     * Fails if the message does not belong to this chat or its new content is blank.
      */
     fun edit(
         message: MessageUser,
         newContent: String,
-    ): Result<MessageUser> {
-        if (message.chat !== this) {
+    ): Result<Chat> {
+        if (message.chatId != id) {
             return failure(MessageDoesNotBelongToChatException())
         }
 
@@ -100,163 +151,80 @@ class Chat(
             return failure(it)
         }
 
-        replaceMessage(message, editedMessage)
-        discardFollowingMessages(editedMessage)
-
-        return success(editedMessage)
+        return success(
+            copy(withMessages = messages.takeWhile { it !== message } + editedMessage)
+        )
     }
 
-    /**
-     * Replaces a message without changing its position in the linked list.
-     *
-     * The replacement inherits the original message's previous and next
-     * links. The original message is then detached from the chat.
-     *
-     * @param old The message to replace.
-     * @param replacement The new message.
-     */
-    private fun replaceMessage(
-        old: Message,
-        replacement: Message,
-    ) {
-        val previous = old.previous
-        val next = old.next
+    fun edit(idx: Int, newContent: String): Result<Chat> {
+        val message = messages.getOrNull(idx)
+            ?: return failure(MessageIndexOutOfBoundsException(idx))
 
-        replacement.chat = this
-        replacement.previous = previous
-        replacement.next = next
-
-        if (previous != null) {
-            previous.next = replacement
-        } else {
-            head = replacement
+        if (message !is MessageUser) {
+            return failure(
+                NotUserMessageException(idx, "Only user messages can be edited.")
+            )
         }
 
-        if (next != null) {
-            next.previous = replacement
-        } else {
-            tail = replacement
-        }
-
-        // Detach the original message.
-        old.chat = null
-        old.previous = null
-        old.next = null
+        return edit(message, newContent)
     }
 
-    /**
-     * Discards all messages that follow the specified message.
-     *
-     * The specified message becomes the new tail. All discarded messages
-     * are detached from the chat and from one another.
-     *
-     * @param message The message after which subsequent messages are removed.
-     * @return A successful result containing the specified message,
-     * or a failure if it does not belong to this chat.
-     */
-    fun discardFollowingMessages(
-        message: Message,
-    ): Result<Message> {
-        if (message.chat !== this) {
-            return failure(MessageDoesNotBelongToChatException())
-        }
-
-        val firstDiscarded = message.next
-            ?: return success(message)
-
-        // Cut the list immediately after the specified message.
-        message.next = null
-        tail = message
-
-        // Detach every discarded node so it no longer belongs to this chat.
-        var current: Message? = firstDiscarded
-
-        while (current != null) {
-            val next = current.next
-
-            current.chat = null
-            current.previous = null
-            current.next = null
-
-            current = next
-        }
-
-        return success(message)
-    }
-
-    /**
-     * Returns an iterator that traverses the chat from oldest to newest.
-     */
-    override fun iterator(): Iterator<Message> =
-        sequence {
-            var current = head
-
-            while (current != null) {
-                yield(current)
-                current = current.next
-            }
-        }.iterator()
+    override fun iterator(): Iterator<Message> = messages.iterator()
 }
 
 /**
- * Base class for messages stored in a chat.
+ * Base class for the messages of a [Chat].
  *
- * Each message acts as a node in a doubly linked list.
+ * Messages cannot be created directly: the class is sealed (no subclasses outside
+ * this module) and its subclasses have internal constructors. The only way to get
+ * a message is through a [Chat], via [Chat.add] or [Chat.edit], which guarantees
+ * that every message belongs to the chat that created it and was validated first.
+ *
+ * Messages are immutable.
+ *
+ * @property content the text of the message, never blank.
+ * @property sender who wrote the message.
+ * @property chatId the id of the [Chat] this message belongs to.
  */
 sealed class Message(
-    open val id: UInt,
-    open val content: String,
+    val content: String,
     val sender: Sender,
-) {
-    /**
-     * The chat to which this message currently belongs, if any.
-     */
-    internal var chat: Chat? = null
-
-    /**
-     * The previous message in the chat.
-     */
-    var previous: Message? = null
-        internal set
-
-    /**
-     * The next message in the chat.
-     */
-    var next: Message? = null
-        internal set
-}
+    val chatId: Int,
+)
 
 /**
- * Represents a message written by the user.
+ * A message written by the user.
+ *
+ * Internal constructor: instances are created only by [Chat].
  */
-data class MessageUser(
-    override val id: UInt,
-    override val content: String,
-) : Message(id, content, Sender.USER) {
+class MessageUser internal constructor(
+    content: String,
+    chatId: Int,
+) : Message(content, Sender.USER, chatId) {
 
     /**
-     * Creates an edited copy of this message.
+     * Creates an edited copy of this message, belonging to the same chat.
+     * The original remains unchanged.
      *
-     * The original message remains unchanged.
+     * Internal: it is only meant to be called by [Chat.edit], which is responsible for
+     * placing the edited message in the chat and discarding the messages after it.
      *
-     * @param newContent The replacement content.
-     * @return A successful result containing the edited copy,
-     * or a failure if the new content is blank.
+     * @return the edited copy, or a failure with [EmptyMessageException] if [newContent] is blank.
      */
-    internal fun edit(
-        newContent: String,
-    ): Result<MessageUser> =
+    internal fun edit(newContent: String): Result<MessageUser> =
         if (newContent.isBlank()) {
             failure(EmptyMessageException())
         } else {
-            success(copy(content = newContent))
+            success(MessageUser(content = newContent, chatId = chatId))
         }
 }
 
 /**
- * Represents a response generated by the assistant.
+ * A response generated by the assistant.
+ *
+ * Internal constructor: instances are created only by [Chat].
  */
-data class MessageAssistant(
-    override val id: UInt,
-    override val content: String,
-) : Message(id, content, Sender.ASSISTANT)
+class MessageAssistant internal constructor(
+    content: String,
+    chatId: Int,
+) : Message(content, Sender.ASSISTANT, chatId)
