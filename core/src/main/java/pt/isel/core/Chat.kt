@@ -4,8 +4,7 @@ import pt.isel.core.Chat.Companion.restore
 import kotlin.Result.Companion.failure
 import kotlin.Result.Companion.success
 
-// ---------- Exceptions ----------
-
+/** The message content is empty or only whitespace. */
 class EmptyMessageException(
     description: String = "Message content must not be blank.",
 ) : DroidMentorException(
@@ -13,6 +12,7 @@ class EmptyMessageException(
     description = description,
 )
 
+/** The message was created by a different chat (its chatId differs) or is not present in this one. */
 class MessageDoesNotBelongToChatException(
     description: String = "The message does not belong to this chat.",
 ) : DroidMentorException(
@@ -20,6 +20,7 @@ class MessageDoesNotBelongToChatException(
     description = description,
 )
 
+/** The requested index is outside the bounds of the message list. */
 class MessageIndexOutOfBoundsException(
     val index: Int,
     description: String = "No message at index $index.",
@@ -28,6 +29,7 @@ class MessageIndexOutOfBoundsException(
     description = description,
 )
 
+/** An edit was attempted on a message that is not from the user (only user messages are editable). */
 class NotUserMessageException(
     val index: Int,
     description: String = "Message at index $index is not a user message.",
@@ -36,6 +38,7 @@ class NotUserMessageException(
     description = description,
 )
 
+/** The USER/ASSISTANT alternation invariant would be broken. */
 class InvalidMessageOrderException(
     description: String = "Messages must start with the user and alternate between user and assistant.",
 ) : DroidMentorException(
@@ -43,22 +46,15 @@ class InvalidMessageOrderException(
     description = description,
 )
 
-
-/**
- * The sender of a message.
- *
- */
-enum class Sender { USER, ASSISTANT }
-
 /**
  * Immutable conversation between the user and the assistant.
  *
- * Every operation ([add], [edit]) returns a new [Chat]; the original is never modified.
+ * Every operation ([addUser], [addAssistant], [edit]) returns a new [Chat]; the original is never modified.
  * Messages can only be created through a chat, which guarantees that every
  * message belongs to it ([Message.chatId] == [id]).
  *
  * Invariants:
- * - messages start with [Sender.USER] and strictly alternate USER/ASSISTANT;
+ * - messages start with user and strictly alternate USER/ASSISTANT;
  * - message content is never blank.
  *
  * To create an empty chat, use the public constructor.
@@ -66,72 +62,66 @@ enum class Sender { USER, ASSISTANT }
  * conversation from the database), use [restore], which rebuilds the history
  * message by message and re-validates the invariants.
  *
- *  @constructor Internal: builds a chat from an existing message list. Used by [copy] to
- *  produce the new immutable instance. Outside this module, use the public constructor
- *  (empty chat) or [Chat.restore] (chat with pre-selected messages).
- *
+ * @constructor Private: builds a chat from an existing message list. Used to
+ * produce new immutable instances. Outside this module, use the public constructor
+ * (empty chat) or [Chat.restore] (chat with pre-selected messages).
  */
-class Chat internal constructor(
+// @ConsistentCopyVisibility makes the generated copy() (and componentN) follow the
+// visibility of the constructor
+@ConsistentCopyVisibility
+data class Chat private constructor(
     val id: Int,
     val title: String,
-    private val messages: List<Message>, // Need to be here for copy
+    private val messages: List<Message> = emptyList(),
 ) : Iterable<Message> {
 
-    /** Creates an empty chat. */
+    // Public constructor: the only way to create a chat from outside, always empty (so always valid).
     constructor(id: Int, title: String) : this(id, title, emptyList())
 
-    companion object {
-        /**
-         * Creates a chat with pre-selected messages, such as a persisted conversation.
-         *
-         * Messages are replayed in order through [add], so the result fails with the
-         * same exception as [add] if the history is invalid (blank content or broken
-         * USER/ASSISTANT alternation).
-         *
-         * @param history the messages as (sender, content) pairs, oldest first.
-         */
-        fun restore(
-            id: Int,
-            title: String,
-            history: List<Pair<Sender, String>>,
-        ): Result<Chat> {
-            var chat = Chat(id, title)
-            for ((sender, content) in history) {
-                chat = chat.add(content, sender).getOrElse { return failure(it) }
-            }
-            return success(chat)
-        }
-    }
-
-    private fun copy(
-        id: Int? = null,
-        title: String? = null,
-        withMessages: List<Message>? = null,
-    ): Chat = Chat(
-        id = id ?: this.id,
-        title = title ?: this.title,
-        messages = withMessages ?: this.messages,
-    )
-
-    private fun newMessage(message: String, sender: Sender): Message =
-        when (sender) {
-            Sender.USER -> MessageUser(content = message, chatId = id)
-            Sender.ASSISTANT -> MessageAssistant(content = message, chatId = id)
-        }
-
     /**
-     * Appends a message to the end of this chat.
+     * Appends a user message to the end of this chat.
      * Fails if the content is blank or if the sender breaks the
      * USER/ASSISTANT alternation.
      */
-    fun add(message: String, sender: Sender): Result<Chat> {
+    fun addUser(message: String): Result<Chat> {
+        // Invariant: content is never blank.
         if (message.isBlank()) return failure(EmptyMessageException())
 
-        val expected =
-            if (messages.lastOrNull()?.sender == Sender.USER) Sender.ASSISTANT else Sender.USER
-        if (sender != expected) return failure(InvalidMessageOrderException())
+        // A user message is only allowed on an empty chat or right after an assistant message.
+        if (messages.isNotEmpty() && messages.last() !is Message.MessageAssistant)
+            return failure(InvalidMessageOrderException())
 
-        return success(copy(withMessages = messages + newMessage(message, sender)))
+        // Immutability: build a new list and a new Chat, leaving `this` untouched.
+        return success(
+            copy(
+                messages = messages + Message.MessageUser(
+                    content = message,
+                    chatId = id
+                )
+            )
+        )
+    }
+
+    /**
+     * Appends an assistant message to the end of this chat.
+     * Fails if the content is blank or if the sender breaks the
+     * USER/ASSISTANT alternation.
+     */
+    fun addAssistant(message: String): Result<Chat> {
+        if (message.isBlank()) return failure(EmptyMessageException())
+
+        // An assistant message can only follow a user message (so never on an empty chat).
+        if (messages.isEmpty() || messages.last() !is Message.MessageUser)
+            return failure(InvalidMessageOrderException())
+
+        return success(
+            copy(
+                messages = messages + Message.MessageAssistant(
+                    content = message,
+                    chatId = id
+                )
+            )
+        )
     }
 
     /**
@@ -140,9 +130,10 @@ class Chat internal constructor(
      * Fails if the message does not belong to this chat or its new content is blank.
      */
     fun edit(
-        message: MessageUser,
+        message: Message.MessageUser,
         newContent: String,
     ): Result<Chat> {
+        // The message was created by another chat.
         if (message.chatId != id) {
             return failure(MessageDoesNotBelongToChatException())
         }
@@ -151,16 +142,26 @@ class Chat internal constructor(
             return failure(it)
         }
 
-        return success(
-            copy(withMessages = messages.takeWhile { it !== message } + editedMessage)
-        )
+        val newMessages = messages.takeWhile { it != message } + editedMessage
+        if (newMessages.size == messages.size && newMessages.last() != editedMessage) {
+            // The message was not found in the chat.
+            return failure(MessageDoesNotBelongToChatException())
+        }
+
+        return success(copy(messages = newMessages))
     }
 
+    /**
+     * Edits the message at position [idx] (0-based), with the same effect as
+     * the overload that takes the message itself.
+     *
+     * Fails if [idx] is out of bounds or the message is not from the user.
+     */
     fun edit(idx: Int, newContent: String): Result<Chat> {
         val message = messages.getOrNull(idx)
             ?: return failure(MessageIndexOutOfBoundsException(idx))
 
-        if (message !is MessageUser) {
+        if (message !is Message.MessageUser) {
             return failure(
                 NotUserMessageException(idx, "Only user messages can be edited.")
             )
@@ -170,61 +171,35 @@ class Chat internal constructor(
     }
 
     override fun iterator(): Iterator<Message> = messages.iterator()
-}
 
-/**
- * Base class for the messages of a [Chat].
- *
- * Messages cannot be created directly: the class is sealed (no subclasses outside
- * this module) and its subclasses have internal constructors. The only way to get
- * a message is through a [Chat], via [Chat.add] or [Chat.edit], which guarantees
- * that every message belongs to the chat that created it and was validated first.
- *
- * Messages are immutable.
- *
- * @property content the text of the message, never blank.
- * @property sender who wrote the message.
- * @property chatId the id of the [Chat] this message belongs to.
- */
-sealed class Message(
-    val content: String,
-    val sender: Sender,
-    val chatId: Int,
-)
-
-/**
- * A message written by the user.
- *
- * Internal constructor: instances are created only by [Chat].
- */
-class MessageUser internal constructor(
-    content: String,
-    chatId: Int,
-) : Message(content, Sender.USER, chatId) {
-
-    /**
-     * Creates an edited copy of this message, belonging to the same chat.
-     * The original remains unchanged.
-     *
-     * Internal: it is only meant to be called by [Chat.edit], which is responsible for
-     * placing the edited message in the chat and discarding the messages after it.
-     *
-     * @return the edited copy, or a failure with [EmptyMessageException] if [newContent] is blank.
-     */
-    internal fun edit(newContent: String): Result<MessageUser> =
-        if (newContent.isBlank()) {
-            failure(EmptyMessageException())
-        } else {
-            success(MessageUser(content = newContent, chatId = chatId))
+    companion object {
+        /**
+         * Creates a chat with pre-selected messages, such as a persisted conversation.
+         *
+         * Messages are replayed in order through [addUser] and [addAssistant], so the
+         * result fails with the same exception if the history is invalid (blank content
+         * or broken USER/ASSISTANT alternation).
+         *
+         * @param history the messages as strings, starting with user, oldest first.
+         */
+        fun restore(
+            id: Int,
+            title: String,
+            history: List<String>,
+        ): Result<Chat> {
+            var chat = Chat(id, title)
+            // Position 0 is a user message, then it alternates.
+            var isUser = true
+            for (content in history) {
+                // Re-validates every invariant by reusing the normal operations;
+                // the first error aborts the whole restore.
+                chat = if (isUser)
+                    chat.addUser(content).getOrElse { return failure(it) }
+                else
+                    chat.addAssistant(content).getOrElse { return failure(it) }
+                isUser = !isUser
+            }
+            return success(chat)
         }
+    }
 }
-
-/**
- * A response generated by the assistant.
- *
- * Internal constructor: instances are created only by [Chat].
- */
-class MessageAssistant internal constructor(
-    content: String,
-    chatId: Int,
-) : Message(content, Sender.ASSISTANT, chatId)
