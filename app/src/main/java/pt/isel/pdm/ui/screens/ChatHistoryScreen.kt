@@ -9,82 +9,47 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import pt.isel.pdm.ui.theme.DynamicColorProvider
 import pt.isel.pdm.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.ui.theme.ThemePreviews
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatHistoryScreen(
-    onBack: () -> Unit,
-    onStartNewChat: () -> Unit,
     onChatSelected: (chatId: Int) -> Unit
 ) {
-    // Placeholder data for the skeleton
     val dummyChats = listOf(
         Pair(1, "How to implement Compose Navigation?"),
         Pair(2, "Explain Coroutines")
     )
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Chat History") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (dummyChats.isEmpty()) {
+            item {
+                Text(
+                    text = "No previous conversations found.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onStartNewChat) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = "New Chat")
             }
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (dummyChats.isEmpty()) {
-                item {
-                    Text(
-                        text = "No previous conversations found.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else {
-                items(dummyChats) { chat ->
-                    ChatHistoryItem(
-                        title = chat.second,
-                        onClick = { onChatSelected(chat.first) }
-                    )
-                }
+        } else {
+            items(dummyChats) { chat ->
+                ChatHistoryItem(
+                    title = chat.second,
+                    onClick = { onChatSelected(chat.first) }
+                )
             }
         }
     }
@@ -102,6 +67,7 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
+                modifier = Modifier.padding(16.dp),
                 text = title,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -109,15 +75,13 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
     }
 }
 
-@Preview(showBackground = true)
+@ThemePreviews
 @Composable
-fun ChatHistoryScreenPreview() {
-    PDMAssignmentTheme {
-        ChatHistoryScreen(
-            onBack = {},
-            onStartNewChat = {},
-            onChatSelected = {}
-        )
+fun ChatHistoryScreenPreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean
+) {
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ChatHistoryScreen(onChatSelected = {})
     }
 }
-
