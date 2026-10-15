@@ -1,4 +1,4 @@
-package pt.isel.core
+package pt.isel.pdm.core.exception
 
 open class DroidMentorException(
     val errorCode: String = "INTERNAL_ERROR",

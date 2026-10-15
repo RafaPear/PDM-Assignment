@@ -1,50 +1,13 @@
-package pt.isel.core
+package pt.isel.pdm.core
 
-import pt.isel.core.Chat.Companion.restore
+import pt.isel.pdm.core.Chat.Companion.restore
+import pt.isel.pdm.core.exception.EmptyMessageException
+import pt.isel.pdm.core.exception.InvalidMessageOrderException
+import pt.isel.pdm.core.exception.MessageDoesNotBelongToChatException
+import pt.isel.pdm.core.exception.MessageIndexOutOfBoundsException
+import pt.isel.pdm.core.exception.NotUserMessageException
 import kotlin.Result.Companion.failure
 import kotlin.Result.Companion.success
-
-/** The message content is empty or only whitespace. */
-class EmptyMessageException(
-    description: String = "Message content must not be blank.",
-) : DroidMentorException(
-    errorCode = "EMPTY_MESSAGE",
-    description = description,
-)
-
-/** The message was created by a different chat (its chatId differs) or is not present in this one. */
-class MessageDoesNotBelongToChatException(
-    description: String = "The message does not belong to this chat.",
-) : DroidMentorException(
-    errorCode = "MESSAGE_NOT_IN_CHAT",
-    description = description,
-)
-
-/** The requested index is outside the bounds of the message list. */
-class MessageIndexOutOfBoundsException(
-    val index: Int,
-    description: String = "No message at index $index.",
-) : DroidMentorException(
-    errorCode = "MESSAGE_INDEX_OUT_OF_BOUNDS",
-    description = description,
-)
-
-/** An edit was attempted on a message that is not from the user (only user messages are editable). */
-class NotUserMessageException(
-    val index: Int,
-    description: String = "Message at index $index is not a user message.",
-) : DroidMentorException(
-    errorCode = "NOT_USER_MESSAGE",
-    description = description,
-)
-
-/** The USER/ASSISTANT alternation invariant would be broken. */
-class InvalidMessageOrderException(
-    description: String = "Messages must start with the user and alternate between user and assistant.",
-) : DroidMentorException(
-    errorCode = "INVALID_MESSAGE_ORDER",
-    description = description,
-)
 
 /**
  * Immutable conversation between the user and the assistant.

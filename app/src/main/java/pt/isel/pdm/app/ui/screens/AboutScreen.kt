@@ -1,4 +1,4 @@
-package pt.isel.pdm.ui.screens
+package pt.isel.pdm.app.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,9 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import pt.isel.pdm.ui.theme.DynamicColorProvider
-import pt.isel.pdm.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.ui.theme.ThemePreviews
+import pt.isel.pdm.app.ui.theme.DynamicColorProvider
+import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 @Composable
 fun AboutScreen() {
@@ -57,7 +56,7 @@ fun AboutScreen() {
     }
 }
 
-@ThemePreviews
+@pt.isel.pdm.app.ui.theme.ThemePreviews
 @Composable
 fun AboutScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)

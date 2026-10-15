@@ -1,4 +1,4 @@
-package pt.isel.pdm
+package pt.isel.pdm.app
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -7,12 +7,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.unit.dp
-import pt.isel.pdm.ui.screens.AboutScreen
-import pt.isel.pdm.ui.screens.ActiveChatScreen
-import pt.isel.pdm.ui.screens.ChatHistoryScreen
-import pt.isel.pdm.ui.screens.ChatInputBar
-import pt.isel.pdm.ui.screens.SettingsScreen
-import pt.isel.pdm.ui.screens.TitleScreen
+import pt.isel.pdm.app.ui.screens.AboutScreen
+import pt.isel.pdm.app.ui.screens.ActiveChatScreen
+import pt.isel.pdm.app.ui.screens.ChatHistoryScreen
+import pt.isel.pdm.app.ui.screens.ChatInputBar
+import pt.isel.pdm.app.ui.screens.SettingsScreen
+import pt.isel.pdm.app.ui.screens.TitleScreen
 
 enum class Screens {
     ABOUT,

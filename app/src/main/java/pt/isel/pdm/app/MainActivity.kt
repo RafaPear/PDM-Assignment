@@ -1,4 +1,4 @@
-package pt.isel.pdm
+package pt.isel.pdm.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,7 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import pt.isel.pdm.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,7 +19,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val screen = remember { mutableStateOf(Screens.TITLE) }
 
-            PDMAssignmentTheme(darkTheme = false, dynamicColor = true) {
+            PDMAssignmentTheme(
+                darkTheme = false,
+                dynamicColor = true
+            ) {
                 screen.CreateScreen()
             }
         }
