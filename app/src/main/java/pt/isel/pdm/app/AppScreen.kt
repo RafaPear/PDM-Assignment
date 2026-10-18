@@ -80,7 +80,7 @@ fun AppScreenPreview(
         AppScreen(
             title = stringResource(R.string.about),
             onBack = {}) {
-            Greeting(name = "Android")
+            Text(text = "Hello Android!")
         }
     }
 }
