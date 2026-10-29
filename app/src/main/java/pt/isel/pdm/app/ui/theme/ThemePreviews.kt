@@ -1,4 +1,4 @@
-package pt.isel.pdm.ui.theme
+package pt.isel.pdm.app.ui.theme
 
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview

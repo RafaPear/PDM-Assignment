@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PDM-Assignment</string>
+    <string name="back">Voltar</string>
+    <string name="about">Sobre</string>
+</resources>

@@ -1,4 +1,4 @@
-package pt.isel.pdm
+package pt.isel.pdm.app
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,12 +16,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
-import pt.isel.pdm.ui.theme.DynamicColorProvider
-import pt.isel.pdm.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.ui.theme.ThemePreviews
-import pt.isel.pdm.ui.theme.spacing
+import pt.isel.pdm.R
+import pt.isel.pdm.app.ui.theme.DynamicColorProvider
+import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +45,7 @@ fun AppScreen(
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Voltar"
+                                contentDescription = stringResource(R.string.back)
                             )
                         }
                     }
@@ -69,15 +70,17 @@ fun AppScreen(
     }
 }
 
-@ThemePreviews
+@pt.isel.pdm.app.ui.theme.ThemePreviews
 @Composable
 fun AppScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
-        AppScreen(title = "About", onBack = {}) {
-            Greeting(name = "Android")
+        AppScreen(
+            title = stringResource(R.string.about),
+            onBack = {}) {
+            Text(text = "Hello Android!")
         }
     }
 }

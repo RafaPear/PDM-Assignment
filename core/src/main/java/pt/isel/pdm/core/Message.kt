@@ -1,4 +1,6 @@
-package pt.isel.core
+package pt.isel.pdm.core
+
+import pt.isel.pdm.core.exception.EmptyMessageException
 
 /**
  * Base class for the messages of a [Chat].

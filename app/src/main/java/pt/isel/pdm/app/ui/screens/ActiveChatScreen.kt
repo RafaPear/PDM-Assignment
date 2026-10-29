@@ -1,4 +1,4 @@
-package pt.isel.pdm.ui.screens
+package pt.isel.pdm.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,9 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import pt.isel.pdm.ui.theme.DynamicColorProvider
-import pt.isel.pdm.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.ui.theme.ThemePreviews
+import pt.isel.pdm.app.ui.theme.DynamicColorProvider
+import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 @Composable
 fun ActiveChatScreen() {
@@ -124,7 +123,7 @@ fun ChatInputBar(onSendMessage: (String) -> Unit) {
     }
 }
 
-@ThemePreviews
+@pt.isel.pdm.app.ui.theme.ThemePreviews
 @Composable
 fun ActiveChatScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)

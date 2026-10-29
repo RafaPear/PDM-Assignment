@@ -1,4 +1,4 @@
-package pt.isel.core
+package pt.isel.pdm.core
 
 import pt.isel.core.Chat.Companion.restore
 
