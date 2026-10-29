@@ -1,6 +1,6 @@
 package pt.isel.pdm.core
 
-import pt.isel.core.Chat.Companion.restore
+import pt.isel.pdm.core.Chat.Companion.restore
 
 sealed class ChatError {
     data object EmptyMessage : ChatError()

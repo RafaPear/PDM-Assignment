@@ -1,4 +1,4 @@
-package pt.isel.core
+package pt.isel.pdm.core
 
 
 sealed class Either<out N, out S> {
