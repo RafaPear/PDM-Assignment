@@ -5,7 +5,8 @@ package pt.isel.core
  *
  * Messages cannot be created directly: the class is sealed (no subclasses outside
  * this module) and its subclasses have internal constructors. The only way to get
- * a message is through a [Chat], via [Chat.add] or [Chat.edit], which guarantees
+ * a message is through a [Chat], via [Chat.appendUserMessage], [Chat.appendAssistantMessage]
+ * or [Chat.edit], which guarantees
  * that every message belongs to the chat that created it and was validated first.
  *
  * Messages are immutable.
@@ -33,13 +34,13 @@ sealed class Message {
          * Internal: it is only meant to be called by [Chat.edit], which is responsible for
          * placing the edited message in the chat and discarding the messages after it.
          *
-         * @return the edited copy, or a failure with [EmptyMessageException] if [newContent] is blank.
+         * @return the edited copy, or [ChatError.EmptyMessage] if [newContent] is blank.
          */
-        fun edit(newContent: String): Result<MessageUser> =
+        fun edit(newContent: String): Either<ChatError, MessageUser> =
             if (newContent.isBlank()) {
-                Result.Companion.failure(EmptyMessageException())
+                failure(ChatError.EmptyMessage)
             } else {
-                Result.success(MessageUser(content = newContent, chatId = chatId))
+                success(MessageUser(content = newContent, chatId = chatId))
             }
     }
 
