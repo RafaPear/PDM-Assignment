@@ -1,10 +1,9 @@
 package pt.isel.pdm.core
 
-import pt.isel.pdm.core.Chat.Companion.restore
-
 sealed class ChatError {
     data object EmptyMessage : ChatError()
     data object MessageDoesNotBelongToChat : ChatError()
+    data object MessageNotFound : ChatError()
     data class MessageIndexOutOfBounds(val index: Int) : ChatError()
     data class NotUserMessage(val index: Int) : ChatError()
     data object InvalidMessageOrder : ChatError()
@@ -43,6 +42,9 @@ data class Chat private constructor(
 
     // Public constructor: the only way to create a chat from outside, always empty (so always valid).
     constructor(id: Int, title: String) : this(id, title, emptyList())
+
+    val size: Int
+        get() = messages.size
 
     /**
      * Appends a user message to the end of this chat.
@@ -115,13 +117,13 @@ data class Chat private constructor(
             is Success -> result.value
         }
 
-        val newMessages = messages.takeWhile { it != message } + editedMessage
-        if (newMessages.size == messages.size && newMessages.last() != editedMessage) {
+        val newMessages = messages.takeWhile { it != message }
+        if (newMessages.isNotEmpty() && newMessages.last() == messages.last()) {
             // The message was not found in the chat.
-            return failure(ChatError.MessageDoesNotBelongToChat)
+            return failure(ChatError.MessageNotFound)
         }
 
-        return success(copy(messages = newMessages))
+        return success(copy(messages = newMessages + editedMessage))
     }
 
     /**

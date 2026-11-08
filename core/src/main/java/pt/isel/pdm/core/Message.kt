@@ -22,7 +22,8 @@ sealed class Message {
      *
      * Internal constructor: instances are created only by [Chat].
      */
-    data class MessageUser (
+    @ConsistentCopyVisibility
+    data class MessageUser internal constructor(
         override val content: String,
         override val chatId: Int,
     ) : Message() {
@@ -49,7 +50,8 @@ sealed class Message {
      *
      * Internal constructor: instances are created only by [Chat].
      */
-    data class MessageAssistant (
+    @ConsistentCopyVisibility
+    data class MessageAssistant internal constructor(
         override val content: String,
         override val chatId: Int,
     ) : Message()
