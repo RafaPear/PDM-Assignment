@@ -13,11 +13,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
+import pt.isel.pdm.R
+import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.ThemePreviews
+import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
 fun TitleScreen(
@@ -25,63 +29,66 @@ fun TitleScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Welcome to DroidMentor",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Your personal Android development expert.",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Button(
-            onClick = onNavigateToHistory,
+    AppScreen(title = stringResource(R.string.app_title)) { innerPadding ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Chat History")
-        }
+            Text(
+                text = stringResource(R.string.welcome_title),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-        Button(
-            onClick = onNavigateToSettings,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        ) {
-            Text("Settings")
-        }
+            Text(
+                text = stringResource(R.string.welcome_subtitle),
+                style = MaterialTheme.typography.bodyLarge
+            )
 
-        Spacer(modifier = Modifier.height(100.dp))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.section))
 
-        Button(
-            onClick = onNavigateToAbout,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        ) {
-            Text("About")
+            Button(
+                onClick = onNavigateToHistory,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(MaterialTheme.spacing.buttonHeight)
+            ) {
+                Text(stringResource(R.string.chat_history))
+            }
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+            Button(
+                onClick = onNavigateToSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(MaterialTheme.spacing.buttonHeight)
+            ) {
+                Text(stringResource(R.string.settings))
+            }
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.screenBottom))
+
+            Button(
+                onClick = onNavigateToAbout,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(MaterialTheme.spacing.buttonHeight)
+            ) {
+                Text(stringResource(R.string.about))
+            }
         }
     }
 }
 
-@pt.isel.pdm.app.ui.theme.ThemePreviews
+@ThemePreviews
 @Composable
 fun TitleScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)

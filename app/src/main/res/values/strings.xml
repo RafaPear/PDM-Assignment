@@ -1,5 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & General -->
     <string name="app_name">PDM-Assignment</string>
+    <string name="app_title">DroidMentor</string>
+
+    <!-- Navigation & Common Actions -->
     <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="send">Send</string>
+
+    <!-- Navigation Titles -->
+    <string name="active_chat">Active Chat</string>
+    <string name="chat_history">Chat History</string>
+    <string name="settings">Settings</string>
     <string name="about">About</string>
+
+    <!-- Title Screen -->
+    <string name="welcome_title">Welcome to DroidMentor</string>
+    <string name="welcome_subtitle">Your personal Android development expert.</string>
+
+    <!-- Chat History Screen -->
+    <string name="new_chat">New Chat</string>
+    <string name="no_previous_conversations">No previous conversations found.</string>
+    <string name="chat_history_item_navigation">How to implement Compose Navigation?</string>
+    <string name="chat_history_item_coroutines">Explain Coroutines</string>
+
+    <!-- Active Chat Screen -->
+    <string name="message_placeholder">Message DroidMentor&#8230;</string>
+    <string name="sample_assistant_message">Hello! Sure I can help you with that.</string>
+    <string name="sample_user_message">I need help with PDM.</string>
+
+    <!-- Settings Screen -->
+    <string name="gemini_api_configuration">Gemini API Configuration</string>
+    <string name="api_key">API Key</string>
+    <string name="api_key_storage_info">Your API key is securely stored locally using DataStore.</string>
+
+    <!-- About Screen -->
+    <string name="about_assignment">About PDM Assignment</string>
+    <string name="authors">Authors</string>
+    <string name="author_gustavo">- Gustavo Costa (52808)</string>
+    <string name="author_ian">- Ian Frunze (52867)</string>
+    <string name="author_rafael">- Rafael Pereira (52880)</string>
 </resources>

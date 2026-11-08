@@ -13,7 +13,13 @@ data class Spacing(
     val small: Dp = 8.dp,
     val medium: Dp = 16.dp,
     val large: Dp = 24.dp,
-    val extraLarge: Dp = 32.dp
+    val extraLarge: Dp = 32.dp,
+    val section: Dp = 48.dp,
+    val buttonHeight: Dp = 56.dp,
+    val screenBottom: Dp = 100.dp,
+    val messageHorizontal: Dp = 12.dp,
+    val messageMaxWidth: Dp = 280.dp,
+    val corner: Dp = 16.dp
 )
 
 val LocalSpacing = staticCompositionLocalOf { Spacing() }

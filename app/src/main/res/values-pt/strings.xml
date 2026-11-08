@@ -1,6 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & General -->
     <string name="app_name">PDM-Assignment</string>
+    <string name="app_title">DroidMentor</string>
+
+    <!-- Navigation & Common Actions -->
     <string name="back">Voltar</string>
+    <string name="save">Guardar</string>
+    <string name="send">Enviar</string>
+
+    <!-- Navigation Titles -->
+    <string name="active_chat">Chat Ativo</string>
+    <string name="chat_history">Histórico de Chats</string>
+    <string name="settings">Definições</string>
     <string name="about">Sobre</string>
+
+    <!-- Title Screen -->
+    <string name="welcome_title">Bem-vindo ao DroidMentor</string>
+    <string name="welcome_subtitle">O seu especialista pessoal em desenvolvimento Android.</string>
+
+    <!-- Chat History Screen -->
+    <string name="new_chat">Novo Chat</string>
+    <string name="no_previous_conversations">Nenhuma conversa anterior encontrada.</string>
+    <string name="chat_history_item_navigation">Como implementar a Navegação no Compose?</string>
+    <string name="chat_history_item_coroutines">Explicar Coroutines</string>
+
+    <!-- Active Chat Screen -->
+    <string name="message_placeholder">Mensagem para o DroidMentor&#8230;</string>
+    <string name="sample_assistant_message">Olá! Claro que posso ajudar com isso.</string>
+    <string name="sample_user_message">Preciso de ajuda com PDM.</string>
+
+    <!-- Settings Screen -->
+    <string name="gemini_api_configuration">Configuração da API Gemini</string>
+    <string name="api_key">Chave da API</string>
+    <string name="api_key_storage_info">A sua chave da API é guardada localmente de forma segura usando DataStore.</string>
+
+    <!-- About Screen -->
+    <string name="about_assignment">Sobre o Trabalho Prático de PDM</string>
+    <string name="authors">Autores</string>
+    <string name="author_gustavo">- Gustavo Costa (52808)</string>
+    <string name="author_ian">- Ian Frunze (52867)</string>
+    <string name="author_rafael">- Rafael Pereira (52880)</string>
 </resources>

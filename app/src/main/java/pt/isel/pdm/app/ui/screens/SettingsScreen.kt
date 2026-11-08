@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -11,46 +12,54 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
+import pt.isel.pdm.R
+import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
-fun SettingsScreen() {
-
-    Column {
-        Text(
-            text = "Gemini API Configuration",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            label = { Text("API Key") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Your API key is securely stored locally using DataStore.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Button(
-            onClick = { /* TODO */ },
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+fun SettingsScreen(onBack: () -> Unit) {
+    AppScreen(title = stringResource(R.string.settings), onBack = onBack) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(horizontal = MaterialTheme.spacing.large)
         ) {
-            Text("Save")
+            Text(
+                text = stringResource(R.string.gemini_api_configuration),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+            OutlinedTextField(
+                value = "",
+                onValueChange = {},
+                label = { Text(stringResource(R.string.api_key)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+            Text(
+                text = stringResource(R.string.api_key_storage_info),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
+
+            Button(
+                onClick = { /* TODO */ },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(stringResource(R.string.save))
+            }
         }
     }
 }
@@ -62,6 +71,6 @@ fun SettingsScreenPreview(
     dynamicColor: Boolean
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
-        SettingsScreen()
+        SettingsScreen(onBack = {})
     }
 }

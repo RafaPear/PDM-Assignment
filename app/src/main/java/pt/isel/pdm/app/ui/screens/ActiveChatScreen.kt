@@ -20,33 +20,46 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import pt.isel.pdm.R
+import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
-fun ActiveChatScreen() {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        reverseLayout = true
-    ) {
-        item {
-            MessageBubble(
-                text = "Hello! Sure I can help you with that.",
-                isUser = false
-            )
-        }
-        item {
-            MessageBubble(
-                text = "I need help with PDM.",
-                isUser = true
-            )
+fun ActiveChatScreen(
+    onBack: () -> Unit,
+    onSendMessage: (String) -> Unit
+) {
+    AppScreen(
+        title = stringResource(R.string.active_chat),
+        onBack = onBack,
+        bottomBar = { ChatInputBar(onSendMessage) }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = MaterialTheme.spacing.medium),
+            reverseLayout = true
+        ) {
+            item {
+                MessageBubble(
+                    text = stringResource(R.string.sample_assistant_message),
+                    isUser = false
+                )
+            }
+            item {
+                MessageBubble(
+                    text = stringResource(R.string.sample_user_message),
+                    isUser = true
+                )
+            }
         }
     }
-
 }
 
 @Composable
@@ -66,23 +79,33 @@ fun MessageBubble(text: String, isUser: Boolean) {
     val alignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
 
     val shape = if (isUser) {
-        RoundedCornerShape(16.dp, 16.dp, 0.dp, 16.dp)
+        RoundedCornerShape(
+            MaterialTheme.spacing.corner,
+            MaterialTheme.spacing.corner,
+            0.dp,
+            MaterialTheme.spacing.corner
+        )
     } else {
-        RoundedCornerShape(16.dp, 16.dp, 16.dp, 0.dp)
+        RoundedCornerShape(
+            MaterialTheme.spacing.corner,
+            MaterialTheme.spacing.corner,
+            MaterialTheme.spacing.corner,
+            0.dp
+        )
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = MaterialTheme.spacing.extraSmall),
         contentAlignment = alignment
     ) {
         Box(
             modifier = Modifier
-                .widthIn(max = 280.dp)
+                .widthIn(max = MaterialTheme.spacing.messageMaxWidth)
                 .clip(shape)
                 .background(backgroundColor)
-                .padding(12.dp)
+                .padding(MaterialTheme.spacing.messageHorizontal)
         ) {
             Text(
                 text = text,
@@ -99,24 +122,24 @@ fun ChatInputBar(onSendMessage: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(8.dp),
+            .padding(MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OutlinedTextField(
             value = "",
             onValueChange = {},
             modifier = Modifier.weight(1f),
-            placeholder = { Text("Message DroidMentor...") },
-            shape = RoundedCornerShape(16.dp)
+            placeholder = { Text(stringResource(R.string.message_placeholder)) },
+            shape = RoundedCornerShape(MaterialTheme.spacing.corner)
         )
 
         IconButton(
-            onClick = { onSendMessage("dummy") },
-            modifier = Modifier.padding(start = 8.dp)
+            onClick = { onSendMessage("") },
+            modifier = Modifier.padding(start = MaterialTheme.spacing.small)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Send,
-                contentDescription = "Send",
+                contentDescription = stringResource(R.string.send),
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -130,6 +153,6 @@ fun ActiveChatScreenPreview(
     dynamicColor: Boolean
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
-        ActiveChatScreen()
+        ActiveChatScreen(onBack = {}, onSendMessage = {})
     }
 }
