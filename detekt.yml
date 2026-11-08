@@ -11,6 +11,7 @@ style:
     active: true
     ignoreNumbers: [ '-1', '0', '1', '2' ]
     ignorePropertyDeclaration: true
+    ignoreExtensionFunctions: false
     ignoreAnnotation: true
   UnusedImports:
     active: true
