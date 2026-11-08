@@ -7,23 +7,25 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/**
+ * Universal 8dp grid spacing scale for layout gaps, paddings, and margins.
+ */
 @Immutable
 data class Spacing(
-    val extraSmall: Dp = 4.dp,
-    val small: Dp = 8.dp,
-    val medium: Dp = 16.dp,
-    val large: Dp = 24.dp,
-    val extraLarge: Dp = 32.dp,
-    val section: Dp = 48.dp,
-    val buttonHeight: Dp = 56.dp,
-    val screenBottom: Dp = 100.dp,
-    val messageHorizontal: Dp = 12.dp,
-    val messageMaxWidth: Dp = 280.dp,
-    val corner: Dp = 16.dp
+    val none: Dp = 0.dp,
+    val extraSmall: Dp = 4.dp,   // 4dp
+    val small: Dp = 8.dp,        // 8dp
+    val medium: Dp = 16.dp,      // 16dp
+    val large: Dp = 24.dp,       // 24dp
+    val extraLarge: Dp = 32.dp,  // 32dp
+    val huge: Dp = 48.dp,        // 48dp
 )
 
 val LocalSpacing = staticCompositionLocalOf { Spacing() }
 
+
+// How you can access the spacing:
 val MaterialTheme.spacing: Spacing
     @Composable
     get() = LocalSpacing.current
+

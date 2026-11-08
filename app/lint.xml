@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Force hardcoded text strings in UI to be errors -->
+    <issue id="HardcodedText" severity="error" />
+
+    <!-- Encourage accessibility content descriptions on images/icons -->
+    <issue id="ContentDescription" severity="warning" />
+
+    <!-- Enforce proper ellipsis character usage in string resources -->
+    <issue id="TypographyEllipsis" severity="warning" />
+
+    <!-- Manage unused resources warning -->
+    <issue id="UnusedResources" severity="warning">
+        <ignore path="src/test/**" />
+        <ignore path="src/androidTest/**" />
+    </issue>
+</lint>

@@ -21,6 +21,7 @@ import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
+import pt.isel.pdm.app.ui.theme.dimensions
 import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
@@ -52,13 +53,13 @@ fun TitleScreen(
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.section))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.huge))
 
             Button(
                 onClick = onNavigateToHistory,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.spacing.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight)
             ) {
                 Text(stringResource(R.string.chat_history))
             }
@@ -69,18 +70,18 @@ fun TitleScreen(
                 onClick = onNavigateToSettings,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.spacing.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight)
             ) {
                 Text(stringResource(R.string.settings))
             }
 
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.screenBottom))
+            Spacer(modifier = Modifier.height(MaterialTheme.dimensions.screenBottomSpacer))
 
             Button(
                 onClick = onNavigateToAbout,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.spacing.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight)
             ) {
                 Text(stringResource(R.string.about))
             }

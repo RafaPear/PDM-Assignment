@@ -25,6 +25,7 @@ import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.dimensions
 import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
@@ -80,7 +81,7 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = MaterialTheme.spacing.extraSmall)
+        elevation = CardDefaults.cardElevation(defaultElevation = MaterialTheme.dimensions.cardElevation)
     ) {
         Column(
             modifier = Modifier.padding(MaterialTheme.spacing.medium)

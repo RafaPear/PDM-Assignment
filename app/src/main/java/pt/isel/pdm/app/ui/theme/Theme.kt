@@ -40,8 +40,12 @@ fun PDMAssignmentTheme(
     }
 
     val spacing = Spacing()
+    val dimensions = Dimensions()
 
-    CompositionLocalProvider(LocalSpacing provides spacing) {
+    CompositionLocalProvider(
+        LocalSpacing provides spacing,
+        LocalDimensions provides dimensions
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,

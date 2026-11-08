@@ -27,6 +27,7 @@ import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.dimensions
 import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
@@ -80,16 +81,16 @@ fun MessageBubble(text: String, isUser: Boolean) {
 
     val shape = if (isUser) {
         RoundedCornerShape(
-            MaterialTheme.spacing.corner,
-            MaterialTheme.spacing.corner,
+            MaterialTheme.dimensions.cornerRadius,
+            MaterialTheme.dimensions.cornerRadius,
             0.dp,
-            MaterialTheme.spacing.corner
+            MaterialTheme.dimensions.cornerRadius
         )
     } else {
         RoundedCornerShape(
-            MaterialTheme.spacing.corner,
-            MaterialTheme.spacing.corner,
-            MaterialTheme.spacing.corner,
+            MaterialTheme.dimensions.cornerRadius,
+            MaterialTheme.dimensions.cornerRadius,
+            MaterialTheme.dimensions.cornerRadius,
             0.dp
         )
     }
@@ -102,10 +103,10 @@ fun MessageBubble(text: String, isUser: Boolean) {
     ) {
         Box(
             modifier = Modifier
-                .widthIn(max = MaterialTheme.spacing.messageMaxWidth)
+                .widthIn(max = MaterialTheme.dimensions.messageMaxWidth)
                 .clip(shape)
                 .background(backgroundColor)
-                .padding(MaterialTheme.spacing.messageHorizontal)
+                .padding(MaterialTheme.dimensions.messagePaddingHorizontal)
         ) {
             Text(
                 text = text,
@@ -130,7 +131,7 @@ fun ChatInputBar(onSendMessage: (String) -> Unit) {
             onValueChange = {},
             modifier = Modifier.weight(1f),
             placeholder = { Text(stringResource(R.string.message_placeholder)) },
-            shape = RoundedCornerShape(MaterialTheme.spacing.corner)
+            shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius)
         )
 
         IconButton(
