@@ -13,6 +13,7 @@ style:
     ignorePropertyDeclaration: true
     ignoreExtensionFunctions: false
     ignoreAnnotation: true
+    excludes: [ '**/ui/theme/**', '**/test/**', '**/androidTest/**' ]
   UnusedImports:
     active: true
   WildcardImport:

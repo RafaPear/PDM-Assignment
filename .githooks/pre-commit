@@ -1,0 +1,16 @@
+#!/bin/sh
+
+echo "🔍 Running local pre-commit checks..."
+
+# Run Core unit tests, Detekt, and Android Lint
+./gradlew :core:test :app:detekt :app:lintDebug
+
+STATUS=$?
+
+if [ $STATUS -ne 0 ]; then
+    echo "❌ Pre-commit checks failed! Please fix the errors before committing."
+    exit 1
+fi
+
+echo "✅ All checks passed! Proceeding with commit."
+exit 0
