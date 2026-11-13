@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.screens
+package pt.isel.pdm.app.ui.screens.title
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

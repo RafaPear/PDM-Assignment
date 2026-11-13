@@ -38,7 +38,14 @@
     <!-- About Screen -->
     <string name="about_assignment">About PDM Assignment</string>
     <string name="authors">Authors</string>
-    <string name="author_gustavo">- Gustavo Costa (52808)</string>
-    <string name="author_ian">- Ian Frunze (52867)</string>
-    <string name="author_rafael">- Rafael Pereira (52880)</string>
+    <string name="author_avatar_description">Profile picture of %1$s</string>
+    <string name="author_gustavo_name">Gustavo Costa</string>
+    <string name="author_gustavo_number">52808</string>
+    <string name="author_gustavo_github">gugawcosta</string>
+    <string name="author_ian_name">Ian Frunze</string>
+    <string name="author_ian_number">52867</string>
+    <string name="author_ian_github">ianfrunze</string>
+    <string name="author_rafael_name">Rafael Pereira</string>
+    <string name="author_rafael_number">52880</string>
+    <string name="author_rafael_github">rafapear</string>
 </resources>

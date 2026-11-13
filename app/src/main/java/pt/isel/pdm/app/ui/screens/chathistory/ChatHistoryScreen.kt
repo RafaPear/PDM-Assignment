@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.screens
+package pt.isel.pdm.app.ui.screens.chathistory
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +25,7 @@ import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.dimensions
 import pt.isel.pdm.app.ui.theme.spacing
 
@@ -95,7 +96,7 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
     }
 }
 
-@pt.isel.pdm.app.ui.theme.ThemePreviews
+@ThemePreviews
 @Composable
 fun ChatHistoryScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)

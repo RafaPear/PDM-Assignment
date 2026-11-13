@@ -106,12 +106,6 @@ data class Chat private constructor(
             return failure(ChatError.MessageDoesNotBelongToChat)
         }
 
-        //TODO: Estou num dilema qual a melhor opção
-//        val editedMessage: Message.MessageUser = message.edit(newContent).fold(
-//            onFailure = { error -> return failure(error) },
-//            onSuccess = { it }
-//        )
-
         val editedMessage = when (val result = message.edit(newContent)) {
             is NonSuccess -> return result
             is Success -> result.value

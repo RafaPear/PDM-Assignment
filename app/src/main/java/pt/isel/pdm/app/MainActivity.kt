@@ -1,6 +1,7 @@
 package pt.isel.pdm.app
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -8,13 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import pt.isel.pdm.app.ui.screens.AboutScreen
-import pt.isel.pdm.app.ui.screens.ActiveChatScreen
-import pt.isel.pdm.app.ui.screens.ChatHistoryScreen
-import pt.isel.pdm.app.ui.screens.SettingsScreen
-import pt.isel.pdm.app.ui.screens.TitleScreen
+import pt.isel.pdm.app.ui.screens.about.AboutScreen
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
+import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryScreen
+import pt.isel.pdm.app.ui.screens.settings.SettingsScreen
+import pt.isel.pdm.app.ui.screens.title.TitleScreen
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
+const val APP_TAG: String = "Android_Mentor"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,6 +28,16 @@ class MainActivity : ComponentActivity() {
                 DroidMentorNavigation()
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.v(APP_TAG, "onStop called")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.v(APP_TAG, "onDestroy called")
     }
 }
 
