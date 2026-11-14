@@ -33,20 +33,24 @@ import pt.isel.pdm.app.ui.theme.spacing
 fun ChatHistoryScreen(
     onChatSelected: (chatId: Int) -> Unit,
     onBack: () -> Unit,
-    onNewChat: () -> Unit
+    onNewChat: () -> Unit,
 ) {
     AppScreen(
         title = stringResource(R.string.chat_history),
         onBack = onBack,
         floatingActionButton = {
-            FloatingActionButton(onClick = onNewChat) {
+            FloatingActionButton(
+                onClick = onNewChat,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_chat))
             }
-        }
+        },
     ) { innerPadding ->
         val dummyChats = listOf(
             Pair(1, stringResource(R.string.chat_history_item_navigation)),
-            Pair(2, stringResource(R.string.chat_history_item_coroutines))
+            Pair(2, stringResource(R.string.chat_history_item_coroutines)),
         )
 
         LazyColumn(
@@ -54,21 +58,21 @@ fun ChatHistoryScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
             if (dummyChats.isEmpty()) {
                 item {
                     Text(
                         text = stringResource(R.string.no_previous_conversations),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
                 items(dummyChats) { chat ->
                     ChatHistoryItem(
                         title = chat.second,
-                        onClick = { onChatSelected(chat.first) }
+                        onClick = { onChatSelected(chat.first) },
                     )
                 }
             }
@@ -82,15 +86,19 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = MaterialTheme.dimensions.cardElevation)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = MaterialTheme.dimensions.cardElevation),
     ) {
         Column(
-            modifier = Modifier.padding(MaterialTheme.spacing.medium)
+            modifier = Modifier.padding(MaterialTheme.spacing.medium),
         ) {
             Text(
-                modifier = Modifier.padding(MaterialTheme.spacing.medium),
                 text = title,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -100,7 +108,7 @@ fun ChatHistoryItem(title: String, onClick: () -> Unit) {
 @Composable
 fun ChatHistoryScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryScreen(onChatSelected = {}, onBack = {}, onNewChat = {})

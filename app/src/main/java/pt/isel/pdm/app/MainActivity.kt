@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PDMAssignmentTheme(
-                dynamicColor = true
+                dynamicColor = false
             ) {
                 DroidMentorNavigation()
             }

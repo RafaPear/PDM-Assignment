@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.screens.about
+package pt.isel.pdm.app.ui.screens.about.author
 
 import androidx.annotation.StringRes
 import pt.isel.pdm.R

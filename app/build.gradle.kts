@@ -51,6 +51,7 @@ tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
 }
 
 dependencies {
+    implementation(libs.androidx.ui)
     // Detekt Compose Rules
     detektPlugins(libs.detekt.compose.rules)
 

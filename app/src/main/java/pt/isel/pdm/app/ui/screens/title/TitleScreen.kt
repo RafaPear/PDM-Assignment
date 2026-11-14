@@ -28,7 +28,7 @@ import pt.isel.pdm.app.ui.theme.spacing
 fun TitleScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToAbout: () -> Unit
+    onNavigateToAbout: () -> Unit,
 ) {
     AppScreen(title = stringResource(R.string.app_title)) { innerPadding ->
         Column(
@@ -37,20 +37,21 @@ fun TitleScreen(
                 .padding(innerPadding)
                 .padding(horizontal = MaterialTheme.spacing.medium),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.welcome_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
             Text(
                 text = stringResource(R.string.welcome_subtitle),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.huge))
@@ -59,7 +60,7 @@ fun TitleScreen(
                 onClick = onNavigateToHistory,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.dimensions.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight),
             ) {
                 Text(stringResource(R.string.chat_history))
             }
@@ -70,7 +71,7 @@ fun TitleScreen(
                 onClick = onNavigateToSettings,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.dimensions.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight),
             ) {
                 Text(stringResource(R.string.settings))
             }
@@ -81,7 +82,7 @@ fun TitleScreen(
                 onClick = onNavigateToAbout,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(MaterialTheme.dimensions.buttonHeight)
+                    .height(MaterialTheme.dimensions.buttonHeight),
             ) {
                 Text(stringResource(R.string.about))
             }
@@ -93,13 +94,13 @@ fun TitleScreen(
 @Composable
 fun TitleScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         TitleScreen(
             onNavigateToHistory = {},
             onNavigateToSettings = {},
-            onNavigateToAbout = {}
+            onNavigateToAbout = {},
         )
     }
 }
