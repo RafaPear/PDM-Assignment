@@ -38,6 +38,12 @@ android {
         checkAllWarnings = true
         lintConfig = file("lint.xml")
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 detekt {
@@ -48,6 +54,11 @@ detekt {
 
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
     jvmTarget = "11"
+}
+
+tasks.named("check") {
+    dependsOn(tasks.named("detekt"))
+    dependsOn(tasks.named("lintDebug"))
 }
 
 dependencies {
