@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
@@ -22,7 +23,13 @@ import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    apiKey: String = "",
+    isSaving: Boolean = false,
+    onApiKeyChange: (String) -> Unit = {},
+    onSave: () -> Unit = {}
+) {
     AppScreen(title = stringResource(R.string.settings), onBack = onBack) { innerPadding ->
         Column(
             modifier = Modifier
@@ -38,11 +45,13 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = apiKey,
+                onValueChange = onApiKeyChange,
                 label = { Text(stringResource(R.string.api_key)) },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                enabled = !isSaving,
+                visualTransformation = PasswordVisualTransformation()
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
@@ -56,7 +65,8 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
 
             Button(
-                onClick = { /* TODO */ },
+                onClick = onSave,
+                enabled = apiKey.isNotBlank() && !isSaving,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Text(stringResource(R.string.save))
