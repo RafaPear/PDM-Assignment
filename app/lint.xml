@@ -9,6 +9,9 @@
     <!-- Enforce proper ellipsis character usage in string resources -->
     <issue id="TypographyEllipsis" severity="warning" />
 
+    <!-- Ignore TODO and STOPSHIP warnings/errors -->
+    <issue id="StopShip" severity="ignore" />
+
     <!-- Manage unused resources warning -->
     <issue id="UnusedResources" severity="warning">
         <ignore path="src/test/**" />

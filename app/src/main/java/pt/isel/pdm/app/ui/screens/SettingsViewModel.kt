@@ -12,17 +12,18 @@ import kotlinx.coroutines.launch
 import pt.isel.pdm.core.CredentialsRepository
 
 sealed interface SettingsScreenState {
-    data object Loading: SettingsScreenState
+    data object Loading : SettingsScreenState
     data class Editing(
         val apiKey: String,
         val isSaving: Boolean = false
-    ): SettingsScreenState
-    data object Saved: SettingsScreenState
+    ) : SettingsScreenState
+
+    data object Saved : SettingsScreenState
 }
 
 class SettingsViewModel(
     private val repository: CredentialsRepository
-): ViewModel() {
+) : ViewModel() {
 
     private val _state = MutableStateFlow<SettingsScreenState>(SettingsScreenState.Loading)
     val state: StateFlow<SettingsScreenState> = _state.asStateFlow()

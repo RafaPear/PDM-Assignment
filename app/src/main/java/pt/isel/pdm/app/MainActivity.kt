@@ -14,14 +14,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.ui.screens.SettingsScreenState
 import pt.isel.pdm.app.ui.screens.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryScreen
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreen
 import pt.isel.pdm.app.ui.screens.title.TitleScreen
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.core.Chat
 
 const val APP_TAG: String = "Android_Mentor"
 class MainActivity : ComponentActivity() {
@@ -81,9 +84,14 @@ fun DroidMentorNavigation() {
         }
 
         composable("active_chat") {
+            //TODO
+            val viewModel = ActiveChatViewModel.factory(
+                chat = Chat(1, "Test Chat"),
+                chatRepository = FakeChatRepository()
+            )
             ActiveChatScreen(
+                viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onSendMessage = { /* TODO: Send to Gemini API */ }
             )
         }
 

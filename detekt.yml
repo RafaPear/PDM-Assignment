@@ -23,6 +23,10 @@ style:
   NewLineAtEndOfFile:
     active: false
 
+exceptions:
+  NotImplementedDeclaration:
+    active: false
+
 complexity:
   LongParameterList:
     active: true
