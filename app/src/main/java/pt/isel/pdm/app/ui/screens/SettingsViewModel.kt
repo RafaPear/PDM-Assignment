@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import pt.isel.pdm.core.CredentialsRepository
+import pt.isel.pdm.core.repositorys.CredentialsRepository
 
 sealed interface SettingsScreenState {
     data object Loading : SettingsScreenState

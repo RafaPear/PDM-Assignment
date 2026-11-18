@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
-import pt.isel.pdm.core.CredentialsRepository
+import pt.isel.pdm.core.repositorys.CredentialsRepository
 
 class DataStoreCredentialsRepository(
     private val store: DataStore<Preferences>

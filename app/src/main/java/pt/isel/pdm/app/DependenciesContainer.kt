@@ -6,7 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import pt.isel.pdm.app.adapters.datastore.DataStoreCredentialsRepository
-import pt.isel.pdm.core.CredentialsRepository
+import pt.isel.pdm.core.repositorys.CredentialsRepository
 
 interface DependenciesContainer {
     val credentialsRepository: CredentialsRepository

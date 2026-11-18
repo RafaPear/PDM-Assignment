@@ -1,4 +1,6 @@
-package pt.isel.pdm.core
+package pt.isel.pdm.core.repositorys
+
+import pt.isel.pdm.core.Chat
 
 interface ChatRepository {
     suspend fun createChat(title: String): Result<Chat>

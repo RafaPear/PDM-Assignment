@@ -17,12 +17,15 @@ fun ActiveChatScreen(
     onBack: () -> Unit,
 ) {
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
+
     ActiveChatView(
         state = currentState,
         onBack = onBack,
-        onSendMessage = {
-            viewModel.onSendMessage()
+        onSendMessage = { text ->
+            viewModel.onSendMessage(text)
         },
+        onCancel = viewModel::onCancel,
+        onRendered = viewModel::onRendered,
     )
 }
 

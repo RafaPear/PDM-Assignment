@@ -8,6 +8,7 @@
     <string name="back">Voltar</string>
     <string name="save">Guardar</string>
     <string name="send">Enviar</string>
+    <string name="cancel">Cancelar</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Chat Ativo</string>

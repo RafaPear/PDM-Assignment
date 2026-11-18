@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.ChatRepository
+import pt.isel.pdm.core.Message.MessageUser
+import pt.isel.pdm.core.fold
+import pt.isel.pdm.core.repositorys.ChatRepository
 
 sealed interface ActiveChatUiState {
     val chat: Chat
@@ -16,18 +18,13 @@ sealed interface ActiveChatUiState {
         override val chat: Chat,
     ) : ActiveChatUiState
 
-    data class Typing(
-        override val chat: Chat,
-        val inputText: String,
-    ) : ActiveChatUiState
-
     data class WaitingResponse(
         override val chat: Chat,
-        val currentInput: String,
     ) : ActiveChatUiState
 
     data class DisplayingResponse(
         override val chat: Chat,
+        val response: String,
     ) : ActiveChatUiState
 
     data class DisplayError(
@@ -43,6 +40,9 @@ class ActiveChatViewModel private constructor(
     private val _state = MutableStateFlow<ActiveChatUiState>(ActiveChatUiState.Idle(chat))
     val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
 
+    private val _response = MutableStateFlow<String?>(null)
+    val response: StateFlow<String?> = _response.asStateFlow()
+
     override fun onCleared() {
         super.onCleared()
         viewModelScope.launch {
@@ -54,26 +54,72 @@ class ActiveChatViewModel private constructor(
         repository.saveChat(_state.value.chat)
     }
 
-    fun onInputTextChange(newText: String) {
+    private fun sendMessage() = viewModelScope.launch {
         val currentState = _state.value
+        val responseText = "Response TODO" // TODO send message
+
+        val newChat = currentState.chat.appendAssistantMessage(responseText).fold(
+            onFailure = {
+                _state.value = ActiveChatUiState.DisplayError(
+                    chat = currentState.chat,
+                    errorMessage = "Failed to append message: ${it.message}",
+                )
+                return@launch
+            },
+            onSuccess = { it }
+        )
+        _state.value = ActiveChatUiState.DisplayingResponse(
+            chat = newChat,
+            response = responseText,
+        )
+    }
+
+    fun onSendMessage(messageText: String) {
+        if (messageText.isBlank()) return
+
+        val currentState = _state.value
+
         if (currentState is ActiveChatUiState.Idle) {
-            _state.value = ActiveChatUiState.Typing(currentState.chat, newText)
-        } else if (currentState is ActiveChatUiState.Typing) {
-            _state.value = currentState.copy(inputText = newText)
+            val newChat = currentState.chat.appendUserMessage(messageText).fold(
+                onFailure = {
+                    _state.value = ActiveChatUiState.DisplayError(
+                        chat = currentState.chat,
+                        errorMessage = "Failed to append message: ${it.message}",
+                    )
+                    return
+                },
+                onSuccess = { it }
+            )
+
+            _state.value = ActiveChatUiState.WaitingResponse(
+                chat = newChat,
+            )
+
+            sendMessage()
         }
     }
 
-    fun onSendMessage() {
+    fun onCancel() {
         val currentState = _state.value
-        if (currentState is ActiveChatUiState.Typing) {
-            _state.value = ActiveChatUiState.WaitingResponse(
-                chat = currentState.chat,
-                currentInput = currentState.inputText,
-            )
+        if (currentState is ActiveChatUiState.WaitingResponse
+            || currentState is ActiveChatUiState.DisplayingResponse
+        ) {
+            val lastUserMessage = currentState.chat.lastOrNull { it is MessageUser }
 
-            viewModelScope.launch {
-                // TODO Send message
+            val newChat = if (lastUserMessage != null) {
+                currentState.chat.removeCascade(lastUserMessage).fold(
+                    onFailure = {
+                        onError("Failed to remove message: ${it.message}")
+                        currentState.chat
+                    },
+                    onSuccess = { it }
+                )
+            } else {
+                currentState.chat
             }
+
+            _response.value = null
+            _state.value = ActiveChatUiState.Idle(newChat)
         }
     }
 
@@ -88,6 +134,7 @@ class ActiveChatViewModel private constructor(
     fun onRendered() {
         val currentState = _state.value
         if (currentState is ActiveChatUiState.DisplayingResponse) {
+            _response.value = null
             _state.value = ActiveChatUiState.Idle(currentState.chat)
         }
     }

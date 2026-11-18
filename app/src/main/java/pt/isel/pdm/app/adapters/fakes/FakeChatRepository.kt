@@ -1,7 +1,7 @@
 package pt.isel.pdm.app.adapters.fakes
 
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.ChatRepository
+import pt.isel.pdm.core.repositorys.ChatRepository
 
 class FakeChatRepository(
     initialChats: List<Chat> = emptyList()
