@@ -11,7 +11,7 @@ import org.junit.Test
 import pt.isel.pdm.app.adapters.fakes.FakeCredentialsRepository
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
-import pt.isel.pdm.core.CredentialsRepository
+import pt.isel.pdm.core.repositorys.CredentialsRepository
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
