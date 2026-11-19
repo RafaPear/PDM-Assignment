@@ -1,6 +1,6 @@
 package pt.isel.pdm.app.adapters.fakes
 
-import pt.isel.pdm.core.CredentialsRepository
+import pt.isel.pdm.core.repositorys.CredentialsRepository
 
 class FakeCredentialsRepository(
     initialKey: String? = null

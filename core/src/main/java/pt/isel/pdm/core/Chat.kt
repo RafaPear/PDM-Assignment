@@ -1,12 +1,23 @@
 package pt.isel.pdm.core
 
-sealed class ChatError {
-    data object EmptyMessage : ChatError()
-    data object MessageDoesNotBelongToChat : ChatError()
-    data object MessageNotFound : ChatError()
-    data class MessageIndexOutOfBounds(val index: Int) : ChatError()
-    data class NotUserMessage(val index: Int) : ChatError()
-    data object InvalidMessageOrder : ChatError()
+sealed class ChatError(val message: String) {
+    data object EmptyMessage :
+        ChatError("Message content cannot be blank")
+
+    data object MessageDoesNotBelongToChat :
+        ChatError("The specified message does not belong to this chat")
+
+    data object MessageNotFound :
+        ChatError("The message was not found in this chat")
+
+    data class MessageIndexOutOfBounds(val index: Int) :
+        ChatError("Message index $index is out of bounds")
+
+    data class NotUserMessage(val index: Int) :
+        ChatError("Only user messages can be edited, but message at index $index is an assistant message")
+
+    data object InvalidMessageOrder :
+        ChatError("Invalid message order: messages must strictly alternate between user and assistant")
 }
 
 typealias ChatResult = Either<ChatError, Chat>
@@ -135,6 +146,37 @@ data class Chat private constructor(
         }
 
         return edit(message, newContent)
+    }
+
+    /**
+     * Removes [message] and all messages that follow it from this chat in cascade (inclusive).
+     *
+     * Fails with [ChatError.MessageDoesNotBelongToChat] if [message] belongs to another chat,
+     * or [ChatError.MessageNotFound] if it is not present in this chat history.
+     */
+    fun removeCascade(message: Message): ChatResult {
+        if (message.chatId != id) {
+            return failure(ChatError.MessageDoesNotBelongToChat)
+        }
+
+        if (message !in messages) {
+            return failure(ChatError.MessageNotFound)
+        }
+
+        val newMessages = messages.takeWhile { it != message }
+        return success(copy(messages = newMessages))
+    }
+
+    /**
+     * Removes the message at position [idx] (0-based) and all messages that follow it in cascade (inclusive).
+     *
+     * Fails with [ChatError.MessageIndexOutOfBounds] if [idx] is out of bounds.
+     */
+    fun removeCascade(idx: Int): ChatResult {
+        val message = messages.getOrNull(idx)
+            ?: return failure(ChatError.MessageIndexOutOfBounds(idx))
+
+        return removeCascade(message)
     }
 
     override fun iterator(): Iterator<Message> = messages.iterator()

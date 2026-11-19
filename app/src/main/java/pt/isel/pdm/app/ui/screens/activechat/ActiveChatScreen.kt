@@ -1,160 +1,81 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
-import pt.isel.pdm.R
-import pt.isel.pdm.app.AppScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
-import pt.isel.pdm.app.ui.theme.dimensions
-import pt.isel.pdm.app.ui.theme.spacing
+import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.fold
 
 @Composable
 fun ActiveChatScreen(
+    viewModel: ActiveChatViewModel,
     onBack: () -> Unit,
-    onSendMessage: (String) -> Unit
 ) {
-    AppScreen(
-        title = stringResource(R.string.active_chat),
+    val currentState = viewModel.state.collectAsStateWithLifecycle().value
+
+    ActiveChatView(
+        state = currentState,
         onBack = onBack,
-        bottomBar = { ChatInputBar(onSendMessage) }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = MaterialTheme.spacing.medium),
-            reverseLayout = true
-        ) {
-            item {
-                MessageBubble(
-                    text = stringResource(R.string.sample_assistant_message),
-                    isUser = false
-                )
-            }
-            item {
-                MessageBubble(
-                    text = stringResource(R.string.sample_user_message),
-                    isUser = true
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun MessageBubble(text: String, isUser: Boolean) {
-    val backgroundColor = if (isUser) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer
-    }
-
-    val textColor = if (isUser) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    }
-
-    val alignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
-
-    val shape = if (isUser) {
-        RoundedCornerShape(
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            0.dp,
-            MaterialTheme.dimensions.cornerRadius
-        )
-    } else {
-        RoundedCornerShape(
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            0.dp
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = MaterialTheme.spacing.extraSmall),
-        contentAlignment = alignment
-    ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = MaterialTheme.dimensions.messageMaxWidth)
-                .clip(shape)
-                .background(backgroundColor)
-                .padding(MaterialTheme.dimensions.messagePaddingHorizontal)
-        ) {
-            Text(
-                text = text,
-                color = textColor,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
-    }
-}
-
-@Composable
-fun ChatInputBar(onSendMessage: (String) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(MaterialTheme.spacing.small),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            modifier = Modifier.weight(1f),
-            placeholder = { Text(stringResource(R.string.message_placeholder)) },
-            shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius)
-        )
-
-        IconButton(
-            onClick = { onSendMessage("") },
-            modifier = Modifier.padding(start = MaterialTheme.spacing.small)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Send,
-                contentDescription = stringResource(R.string.send),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
+        onSendMessage = { text ->
+            viewModel.onSendMessage(text)
+        },
+        onCancel = viewModel::onCancel,
+        onRendered = viewModel::onRendered,
+    )
 }
 
 @ThemePreviews
+@Preview
 @Composable
 fun ActiveChatScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
+    val dummyChat = Chat.restore(
+        id = 1,
+        title = "Preview Chat",
+        history = listOf(
+            "Hello! Can you explain how Jetpack Compose handles state?",
+            "Sure! In Jetpack Compose, state drives the UI. When state changes," +
+                    " Compose automatically recomposes only the affected composables.",
+            "That sounds efficient. What about StateFlow in ViewModels?",
+            "StateFlow is a state-holding observable flow that emits state updates" +
+                    " to its collectors, making it ideal for Compose UIs.",
+            "Can you explain state machines in mobile apps?",
+            "A state machine models an application or screen as a finite set of" +
+                    " explicit states and transitions triggered by actions.",
+            "How do we handle errors in state machines?",
+            "Errors can be represented as distinct error states (e.g. DisplayError)" +
+                    " or side effects to show messages.",
+            "What about pagination in chat lists?",
+            "Pagination loads chat items in chunks or pages," +
+                    " keeping memory usage low.",
+            "How does LazyColumn handle large chat histories?",
+            "LazyColumn only renders the items currently visible on screen," +
+                    " reusing item slots dynamically as the user scrolls.",
+            "That's awesome! Thanks for explaining everything.",
+            "You're very welcome! Let me know if you have any questions.",
+        ),
+    ).fold(
+        onFailure = { Chat(1, "Preview Chat") },
+        onSuccess = { it },
+    )
+
+    val dummyRepository = FakeChatRepository(listOf(dummyChat))
+    val dummyViewModel = ActiveChatViewModel.factory(
+        chat = dummyChat,
+        chatRepository = dummyRepository,
+    )
+
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
-        ActiveChatScreen(onBack = {}, onSendMessage = {})
+        ActiveChatScreen(
+            viewModel = dummyViewModel,
+            onBack = {},
+        )
     }
 }

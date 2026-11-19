@@ -319,4 +319,35 @@ class ChatTests {
         assertEquals("Msg 1", messages[0].content)
         assertEquals("Msg 2", messages[1].content)
     }
+
+    // -------------------------------------------------------------------------
+    // removeCascade
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun `removeCascade by message should remove target message and all subsequent messages`() {
+        val chat = Chat.restore(1, "Test", listOf("Msg 1", "Msg 2", "Msg 3", "Msg 4"))
+            .fold({ throw AssertionError("Restore failed") }, { it })
+
+        val msg3 = chat.toList()[2]
+        val result =
+            chat.removeCascade(msg3).fold({ throw AssertionError("removeCascade failed") }, { it })
+
+        assertEquals(2, result.size)
+        assertEquals("Msg 1", result.toList()[0].content)
+        assertEquals("Msg 2", result.toList()[1].content)
+    }
+
+    @Test
+    fun `removeCascade by index should remove target message and all subsequent messages`() {
+        val chat = Chat.restore(1, "Test", listOf("Msg 1", "Msg 2", "Msg 3", "Msg 4"))
+            .fold({ throw AssertionError("Restore failed") }, { it })
+
+        val result =
+            chat.removeCascade(2).fold({ throw AssertionError("removeCascade failed") }, { it })
+
+        assertEquals(2, result.size)
+        assertEquals("Msg 1", result.toList()[0].content)
+        assertEquals("Msg 2", result.toList()[1].content)
+    }
 }
