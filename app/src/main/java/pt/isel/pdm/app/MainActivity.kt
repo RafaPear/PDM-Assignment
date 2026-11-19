@@ -14,8 +14,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
-import pt.isel.pdm.app.ui.screens.SettingsScreenState
-import pt.isel.pdm.app.ui.screens.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
