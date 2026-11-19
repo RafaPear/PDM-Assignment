@@ -155,10 +155,6 @@
           "type": "arrow"
         },
         {
-          "id": "lR5PWoZ7alsEyh7Q9s4md",
-          "type": "arrow"
-        },
-        {
           "id": "nYcX4BYWVH8BpM81VWGdz",
           "type": "arrow"
         }
@@ -1253,7 +1249,7 @@
       "id": "G7gO_GZsztq2WTPAg9aAl",
       "type": "arrow",
       "x": 669.1903809899857,
-      "y": 619.9501607343159,
+      "y": 621.5263737878819,
       "width": 811.0032295675683,
       "height": 276.5374742088636,
       "angle": 0,
@@ -1271,11 +1267,11 @@
         "type": 2
       },
       "seed": 1946826149,
-      "version": 285,
-      "versionNonce": 1360601899,
+      "version": 288,
+      "versionNonce": 2086308441,
       "isDeleted": false,
-      "boundElements": null,
-      "updated": 1795042761747,
+      "boundElements": [],
+      "updated": 1795046379235,
       "link": null,
       "locked": false,
       "points": [
@@ -1299,13 +1295,13 @@
       "lastCommittedPoint": null,
       "startBinding": {
         "elementId": "W3TOb9jm9rgyHyY8ekahu",
-        "focus": 0.23158729436429215,
-        "gap": 5.448759390824421
+        "focus": 0.22830444139598752,
+        "gap": 7.024972444390414
       },
       "endBinding": {
         "elementId": "CP2vE4gJaL2Lqc4tsf7-q",
-        "focus": 0.5589628050400849,
-        "gap": 10.055284414815674
+        "focus": 0.5618406698766442,
+        "gap": 11.631497468381667
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
@@ -1336,7 +1332,7 @@
       "version": 204,
       "versionNonce": 26367493,
       "isDeleted": false,
-      "boundElements": null,
+      "boundElements": [],
       "updated": 1795042794267,
       "link": null,
       "locked": false,
@@ -1396,7 +1392,7 @@
       "version": 69,
       "versionNonce": 593696517,
       "isDeleted": false,
-      "boundElements": null,
+      "boundElements": [],
       "updated": 1795042802865,
       "link": null,
       "locked": false,
