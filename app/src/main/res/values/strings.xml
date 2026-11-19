@@ -34,6 +34,12 @@
     <string name="gemini_api_configuration">Gemini API Configuration</string>
     <string name="api_key">API Key</string>
     <string name="api_key_storage_info">Your API key is securely stored locally using DataStore.</string>
+    <string name="api_key_error_blank">API key cannot be blank.</string>
+    <string name="api_key_saved">API key saved.</string>
+    <string name="saving">Saving&#8230;</string>
+    <string name="settings_load_error">Failed to load settings.</string>
+    <string name="settings_save_error">Failed to save the API key.</string>
+    <string name="dismiss">Dismiss</string>
 
     <!-- About Screen -->
     <string name="about_assignment">About PDM Assignment</string>

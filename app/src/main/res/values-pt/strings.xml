@@ -34,6 +34,12 @@
     <string name="gemini_api_configuration">Configuração da API Gemini</string>
     <string name="api_key">Chave da API</string>
     <string name="api_key_storage_info">A sua chave da API é guardada localmente de forma segura usando DataStore.</string>
+    <string name="api_key_error_blank">A chave de API não pode estar vazia.</string>
+    <string name="api_key_saved">Chave de API guardada.</string>
+    <string name="saving">A guardar&#8230;</string>
+    <string name="settings_load_error">Falha ao carregar as definições.</string>
+    <string name="settings_save_error">Falha ao guardar a chave de API.</string>
+    <string name="dismiss">Fechar</string>
 
     <!-- About Screen -->
     <string name="about_assignment">Sobre o Trabalho Prático de PDM</string>
