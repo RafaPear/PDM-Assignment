@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.SaveError
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Saving
 import pt.isel.pdm.core.repositorys.CredentialsRepository
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 
 class SettingsViewModel(
     private val repository: CredentialsRepository
@@ -58,6 +60,7 @@ class SettingsViewModel(
         _state.value = Saving(apiKey = currentState.apiKey)
 
         viewModelScope.launch {
+            delay(1.seconds) // Simulate a saving delay
             _state.value = try {
                 repository.setApiKey(keyToSave)
                 persistedApiKey = keyToSave

@@ -1,46 +1,28 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
-import pt.isel.pdm.app.ui.theme.dimensions
+import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
+import pt.isel.pdm.app.ui.screens.activechat.utils.MessageBubble
+import pt.isel.pdm.app.ui.theme.DynamicColorProvider
+import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
+import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
-import kotlin.time.Duration.Companion.seconds
+import pt.isel.pdm.core.fold
 
 @Composable
 fun ActiveChatView(
@@ -71,7 +53,8 @@ fun ActiveChatView(
                 .padding(innerPadding)
                 .padding(horizontal = MaterialTheme.spacing.medium),
             state = rememberLazyListState(),
-            reverseLayout = true
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            reverseLayout = true,
         ) {
             itemsIndexed(state.chat.toList().reversed()) { index, message ->
                 val isAnimated =
@@ -87,159 +70,92 @@ fun ActiveChatView(
     }
 }
 
+private fun createDummyChat(): Chat = Chat.restore(
+    id = 1,
+    title = "Preview Chat",
+    history = listOf(
+        "Hello! Can you help me with Jetpack Compose?",
+        "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
+    ),
+).fold(
+    onFailure = { Chat(1, "Preview Chat") },
+    onSuccess = { it },
+)
+
+@ThemePreviews
+@Preview
 @Composable
-fun TypewriterText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    style: TextStyle = LocalTextStyle.current,
-    delayMillis: Long = 35L,
-    onAnimationComplete: (() -> Unit)? = null,
+fun ActiveChatViewIdlePreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
 ) {
-    var displayedText by remember(text) { mutableStateOf("") }
-
-    LaunchedEffect(text) {
-        displayedText = ""
-        for (i in text.indices) {
-            displayedText = text.substring(0, i + 1)
-            delay(delayMillis)
-        }
-        onAnimationComplete?.invoke()
-    }
-
-    Text(
-        text = displayedText,
-        modifier = modifier,
-        color = color,
-        style = style,
-    )
-}
-
-@Composable
-fun MessageBubble(
-    text: String,
-    isUser: Boolean,
-    isAnimated: Boolean = false,
-    onAnimationComplete: (() -> Unit)? = null,
-) {
-    val backgroundColor = if (isUser) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer
-    }
-
-    val textColor = if (isUser) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    }
-
-    val alignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
-
-    val shape = if (isUser) {
-        RoundedCornerShape(
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            0.dp,
-            MaterialTheme.dimensions.cornerRadius
+    val dummyChat = createDummyChat()
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ActiveChatView(
+            state = ActiveChatUiState.Idle(dummyChat),
+            onBack = {},
+            onSendMessage = {},
+            onCancel = {},
         )
-    } else {
-        RoundedCornerShape(
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            MaterialTheme.dimensions.cornerRadius,
-            0.dp
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = MaterialTheme.spacing.extraSmall),
-        contentAlignment = alignment
-    ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = MaterialTheme.dimensions.messageMaxWidth)
-                .clip(shape)
-                .background(backgroundColor)
-                .padding(MaterialTheme.dimensions.messagePaddingHorizontal)
-        ) {
-            if (isAnimated && !isUser) {
-                TypewriterText(
-                    text = text,
-                    color = textColor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    delayMillis = 1.seconds.inWholeMilliseconds / text.length.toLong(),
-                    onAnimationComplete = onAnimationComplete,
-                )
-            } else {
-                Text(
-                    text = text,
-                    color = textColor,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-        }
     }
 }
 
+@ThemePreviews
+@Preview
 @Composable
-fun ChatInputBar(
-    onSendMessage: (String) -> Unit,
-    onCancel: () -> Unit,
-    isSending: Boolean = false,
+fun ActiveChatViewWaitingResponsePreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
 ) {
-    var inputText by rememberSaveable { mutableStateOf("") }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(MaterialTheme.spacing.small),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        OutlinedTextField(
-            value = inputText,
-            onValueChange = { inputText = it },
-            enabled = !isSending,
-            modifier = Modifier.weight(1f),
-            placeholder = { Text(stringResource(R.string.message_placeholder)) },
-            shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius)
+    val dummyChat = createDummyChat()
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ActiveChatView(
+            state = ActiveChatUiState.WaitingResponse(dummyChat),
+            onBack = {},
+            onSendMessage = {},
+            onCancel = {},
         )
+    }
+}
 
-        if (!isSending) {
-            IconButton(
-                onClick = {
-                    if (inputText.isNotBlank()) {
-                        onSendMessage(inputText)
-                        inputText = ""
-                    }
-                },
-                enabled = inputText.isNotBlank(),
-                modifier = Modifier.padding(start = MaterialTheme.spacing.small)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(R.string.send),
-                    tint = if (inputText.isNotBlank())
-                        MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface.copy(
-                        alpha = 0.38f
-                    )
-                )
-            }
-        } else {
-            IconButton(
-                onClick = onCancel,
-                modifier = Modifier.padding(start = MaterialTheme.spacing.small)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Stop,
-                    contentDescription = stringResource(R.string.cancel),
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
-        }
+@ThemePreviews
+@Preview
+@Composable
+fun ActiveChatViewDisplayingResponsePreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
+) {
+    val dummyChat = createDummyChat()
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ActiveChatView(
+            state = ActiveChatUiState.DisplayingResponse(
+                chat = dummyChat,
+                response = "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
+            ),
+            onBack = {},
+            onSendMessage = {},
+            onCancel = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Preview
+@Composable
+fun ActiveChatViewDisplayErrorPreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
+) {
+    val dummyChat = createDummyChat()
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ActiveChatView(
+            state = ActiveChatUiState.DisplayError(
+                chat = dummyChat,
+                errorMessage = "Failed to connect to assistant service.",
+            ),
+            onBack = {},
+            onSendMessage = {},
+            onCancel = {},
+        )
     }
 }
