@@ -27,7 +27,9 @@ fun AppScreen(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    isBackEnabled: Boolean = true,
     bottomBar: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
@@ -39,7 +41,10 @@ fun AppScreen(
                 title = { Text(title) },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(onClick = onBack) {
+                        IconButton(
+                            onClick = onBack,
+                            enabled = isBackEnabled
+                        ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.back)
@@ -54,6 +59,7 @@ fun AppScreen(
             )
         },
         bottomBar = bottomBar,
+        snackbarHost = snackbarHost,
         floatingActionButton = floatingActionButton,
         content = content
     )
@@ -68,7 +74,8 @@ fun AppScreenPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         AppScreen(
             title = stringResource(R.string.about),
-            onBack = {}) {
+            onBack = {}
+        ) {
             Text(text = "Hello Android!")
         }
     }

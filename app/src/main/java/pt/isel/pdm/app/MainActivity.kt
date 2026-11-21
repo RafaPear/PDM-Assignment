@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -15,8 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
-import pt.isel.pdm.app.ui.screens.SettingsScreenState
-import pt.isel.pdm.app.ui.screens.SettingsViewModel
+import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
@@ -102,19 +100,13 @@ fun DroidMentorNavigation() {
             )
             val state by viewModel.state.collectAsState()
 
-            LaunchedEffect(state) {
-                if (state is SettingsScreenState.Saved) {
-                    navController.popBackStack()
-                }
-            }
-
-            val editingState = state as? SettingsScreenState.Editing
             SettingsScreen(
+                state = state,
                 onBack = { navController.popBackStack() },
-                apiKey = editingState?.apiKey.orEmpty(),
-                isSaving = editingState?.isSaving ?: false,
-                onApiKeyChange = viewModel::updateApiKeyInput,
-                onSave = viewModel::saveApiKey
+                onApiKeyChange = viewModel::onApiKeyChange,
+                onSave = viewModel::onSave,
+                onSaveErrorDismissed = viewModel::onSaveErrorDismissed,
+                onSaveConfirmationShown = viewModel::onSaveConfirmationShown
             )
         }
 
