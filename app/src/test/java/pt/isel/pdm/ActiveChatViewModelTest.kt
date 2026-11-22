@@ -22,10 +22,9 @@ class ActiveChatViewModelTest {
     @Test
     fun `new empty chat is not saved to repository when initialized`() = runTest {
         val repository = FakeChatRepository()
-        val emptyChat = Chat(id = 0, title = "New Chat")
 
         val viewModel =
-            ActiveChatViewModel.factory(activeChat = emptyChat, chatRepository = repository)
+            ActiveChatViewModel.factory(activeChatId = null, chatRepository = repository)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
@@ -33,7 +32,7 @@ class ActiveChatViewModelTest {
 
         advanceUntilIdle()
 
-        assertEquals(0, viewModel.state.value.chat.size)
+        assertEquals(0, viewModel.chat.size)
         val savedChat = repository.getChatById(0).getOrNull()
         assertNull("Empty chat should not be saved in repository", savedChat)
     }
@@ -41,15 +40,15 @@ class ActiveChatViewModelTest {
     @Test
     fun `sending a first message should save the chat to repository`() = runTest {
         val repository = FakeChatRepository()
-        val emptyChat = Chat(id = 0, title = "New Chat")
 
         val viewModel =
-            ActiveChatViewModel.factory(activeChat = emptyChat, chatRepository = repository)
+            ActiveChatViewModel.factory(activeChatId = null, chatRepository = repository)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
                 )
 
+        advanceUntilIdle()
         viewModel.onSendMessage("Hello Assistant")
 
         advanceUntilIdle()
@@ -64,13 +63,16 @@ class ActiveChatViewModelTest {
         val repository = FakeChatRepository()
 
         val initialChat = Chat(id = 1, title = "Existing Chat")
+        repository.saveChat(initialChat)
+
         val viewModel =
-            ActiveChatViewModel.factory(activeChat = initialChat, chatRepository = repository)
+            ActiveChatViewModel.factory(activeChatId = initialChat.id, chatRepository = repository)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
                 )
 
+        advanceUntilIdle()
         viewModel.onSendMessage("Hello Assistant")
         advanceUntilIdle()
         viewModel.onRendered()
@@ -81,7 +83,6 @@ class ActiveChatViewModelTest {
         advanceUntilIdle()
 
         val savedChat = repository.getChatById(1).getOrNull()
-        // should only have 2 messages in the chat (first message sent and the response)
         assertEquals(2, savedChat?.size)
     }
 
@@ -90,12 +91,15 @@ class ActiveChatViewModelTest {
         val repository = FakeChatRepository()
 
         val initialChat = Chat(id = 2, title = "Chat to be saved")
+        repository.saveChat(initialChat)
 
         val viewModelStore = ViewModelStore()
         val viewModel = ViewModelProvider(
             viewModelStore,
-            ActiveChatViewModel.factory(activeChat = initialChat, chatRepository = repository)
+            ActiveChatViewModel.factory(activeChatId = initialChat.id, chatRepository = repository)
         )[ActiveChatViewModel::class.java]
+
+        advanceUntilIdle()
 
         viewModel.onSendMessage("Hello Assistant")
         advanceUntilIdle()

@@ -10,9 +10,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
@@ -21,7 +23,6 @@ import pt.isel.pdm.app.ui.screens.settings.SettingsScreen
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.title.TitleScreen
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.core.Chat
 
 const val APP_TAG: String = "Android_Mentor"
 class MainActivity : ComponentActivity() {
@@ -74,17 +75,28 @@ fun DroidMentorNavigation() {
 
         composable("chat_history") {
             ChatHistoryScreen(
-                onChatSelected = { _ -> navController.navigate("active_chat") },
+                onChatSelected = { chatId -> navController.navigate("active_chat?chatId=$chatId") },
                 onBack = { navController.popBackStack() },
                 onNewChat = { navController.navigate("active_chat") }
             )
         }
 
-        composable("active_chat") {
+        composable(
+            route = "active_chat?chatId={chatId}",
+            arguments = listOf(
+                navArgument("chatId") {
+                    type = NavType.IntType
+                    defaultValue = -1
+                }
+            )
+        ) { backStackEntry ->
+            val chatIdArg = backStackEntry.arguments?.getInt("chatId")
+            val chatId = if (chatIdArg != null && chatIdArg > 0) chatIdArg else null
             val app = LocalContext.current.applicationContext as DependenciesContainer
+
             val viewModel: ActiveChatViewModel = viewModel(
                 factory = ActiveChatViewModel.factory(
-                    activeChat = Chat(id = 0, title = "New Chat"),
+                    activeChatId = chatId,
                     chatRepository = app.chatRepository,
                 )
             )

@@ -35,9 +35,13 @@ class FakeChatRepository(
         return Result.success(Unit)
     }
 
-    override suspend fun getChatById(id: Int): Result<Chat?> {
+    override suspend fun getChatById(id: Int): Result<Chat> {
         val chat = chats.find { it.id == id }
-        return Result.success(chat)
+        return if (chat != null) {
+            Result.success(chat)
+        } else {
+            Result.failure(NoSuchElementException("Chat $id not found"))
+        }
     }
 
     override suspend fun getChatsPaged(page: Int, pageSize: Int): Result<List<Chat>> {

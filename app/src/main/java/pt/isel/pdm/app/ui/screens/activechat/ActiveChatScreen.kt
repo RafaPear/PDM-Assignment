@@ -21,6 +21,7 @@ fun ActiveChatScreen(
 
     ActiveChatView(
         state = currentState,
+        chat = viewModel.chat,
         onBack = onBack,
         onSendMessage = { text ->
             viewModel.onSendMessage(text)
@@ -70,7 +71,7 @@ fun ActiveChatScreenPreview(
     val dummyRepository = FakeChatRepository(listOf(dummyChat))
     val dummyViewModel: ActiveChatViewModel = viewModel(
         factory = ActiveChatViewModel.factory(
-            activeChat = dummyChat,
+            activeChatId = dummyChat.id,
             chatRepository = dummyRepository,
         )
     )

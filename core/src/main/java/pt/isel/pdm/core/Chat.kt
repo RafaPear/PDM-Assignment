@@ -216,5 +216,7 @@ data class Chat private constructor(
             }
             return success(chat)
         }
+
+        fun emptyChat(): Chat = Chat(id = 0, title = "")
     }
 }

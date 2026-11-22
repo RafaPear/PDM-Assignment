@@ -10,6 +10,7 @@
     <string name="send">Enviar</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
+    <string name="loading">A carregar&#8230;</string>
     <string name="info">Informação</string>
     <string name="warning">Aviso</string>
     <string name="critical_error">Erro Crítico</string>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,6 +23,7 @@ import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
+import pt.isel.pdm.app.ui.utils.LoadingPage
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
 import pt.isel.pdm.core.fold
@@ -29,6 +31,7 @@ import pt.isel.pdm.core.fold
 @Composable
 fun ActiveChatView(
     state: ActiveChatUiState,
+    chat: Chat,
     onBack: () -> Unit,
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
@@ -50,24 +53,37 @@ fun ActiveChatView(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = MaterialTheme.spacing.medium),
-            state = rememberLazyListState(),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            reverseLayout = true,
-        ) {
-            itemsIndexed(state.chat.toList().reversed()) { index, message ->
-                val isAnimated =
-                    index == 0 && isDisplayingResponse && message !is Message.MessageUser
-                MessageBubble(
-                    text = message.content,
-                    isUser = message is Message.MessageUser,
-                    isAnimated = isAnimated,
-                    onAnimationComplete = if (isAnimated) onRendered else null,
+        when (state) {
+            is ActiveChatUiState.Loading -> {
+                LoadingPage(
+                    modifier = Modifier.padding(innerPadding),
+                    description = stringResource(R.string.loading),
                 )
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(horizontal = MaterialTheme.spacing.medium),
+                    state = rememberLazyListState(),
+                    verticalArrangement = Arrangement.spacedBy(
+                        MaterialTheme.spacing.medium,
+                        Alignment.Bottom,
+                    ),
+                ) {
+                    itemsIndexed(chat.toList()) { index, message ->
+                        val isAnimated =
+                            index == chat.size - 1 && isDisplayingResponse && message !is Message.MessageUser
+                        MessageBubble(
+                            text = message.content,
+                            isUser = message is Message.MessageUser,
+                            isAnimated = isAnimated,
+                            onAnimationComplete = if (isAnimated) onRendered else null,
+                        )
+                    }
+                }
             }
         }
     }
@@ -88,6 +104,25 @@ private fun createDummyChat(): Chat = Chat.restore(
 @ThemePreviews
 @Preview
 @Composable
+fun ActiveChatViewLoadingPreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
+) {
+    val dummyChat = createDummyChat()
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ActiveChatView(
+            state = ActiveChatUiState.Loading(chatId = 1),
+            chat = dummyChat,
+            onBack = {},
+            onSendMessage = {},
+            onCancel = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Preview
+@Composable
 fun ActiveChatViewIdlePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
@@ -95,7 +130,8 @@ fun ActiveChatViewIdlePreview(
     val dummyChat = createDummyChat()
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
-            state = ActiveChatUiState.Idle(dummyChat),
+            state = ActiveChatUiState.Idle,
+            chat = dummyChat,
             onBack = {},
             onSendMessage = {},
             onCancel = {},
@@ -111,9 +147,11 @@ fun ActiveChatViewWaitingResponsePreview(
     dynamicColor: Boolean,
 ) {
     val dummyChat = createDummyChat()
+    val dummyUserMessage = dummyChat.last { it is Message.MessageUser } as Message.MessageUser
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
-            state = ActiveChatUiState.WaitingResponse(dummyChat),
+            state = ActiveChatUiState.WaitingResponse(messageSent = dummyUserMessage),
+            chat = dummyChat,
             onBack = {},
             onSendMessage = {},
             onCancel = {},
@@ -132,9 +170,9 @@ fun ActiveChatViewDisplayingResponsePreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
             state = ActiveChatUiState.DisplayingResponse(
-                chat = dummyChat,
                 response = "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
             ),
+            chat = dummyChat,
             onBack = {},
             onSendMessage = {},
             onCancel = {},
@@ -153,10 +191,10 @@ fun ActiveChatViewDisplayErrorPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
             state = ActiveChatUiState.DisplayError(
-                chat = dummyChat,
                 message = "Failed to connect to assistant service.",
                 severity = Severity.CRITICAL,
             ),
+            chat = dummyChat,
             onBack = {},
             onSendMessage = {},
             onCancel = {},

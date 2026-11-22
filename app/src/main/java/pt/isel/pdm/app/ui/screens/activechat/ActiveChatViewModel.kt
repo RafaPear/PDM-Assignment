@@ -20,58 +20,78 @@ import pt.isel.pdm.core.fold
 import pt.isel.pdm.core.repositorys.ChatRepository
 
 sealed interface ActiveChatUiState {
-    val chat: Chat
-
-    data class Idle(
-        override val chat: Chat,
+    data class Loading(
+        val chatId: Int?,
     ) : ActiveChatUiState
 
+    data object Idle : ActiveChatUiState
+
     data class WaitingResponse(
-        override val chat: Chat,
+        val messageSent: MessageUser
     ) : ActiveChatUiState
 
     data class DisplayingResponse(
-        override val chat: Chat,
         val response: String,
     ) : ActiveChatUiState
 
     data class DisplayError(
-        override val chat: Chat,
         override val message: String,
         override val severity: Severity = Severity.CRITICAL,
     ) : ActiveChatUiState, AppError
 }
 
 class ActiveChatViewModel private constructor(
-    activeChat: Chat,
+    activeChatId: Int?,
     private val repository: ChatRepository,
 ) : BasicViewModel() {
-    private val _state = MutableStateFlow<ActiveChatUiState>(ActiveChatUiState.Idle(activeChat))
+    private val _state = MutableStateFlow<ActiveChatUiState>(
+        if (activeChatId != null && activeChatId > 0) ActiveChatUiState.Loading(activeChatId)
+        else ActiveChatUiState.Idle
+    )
     val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
 
     private val _response = MutableStateFlow<String?>(null)
     val response: StateFlow<String?> = _response.asStateFlow()
 
+    var chat: Chat = Chat.emptyChat()
+        private set
+
+    init {
+        if (activeChatId != null && activeChatId > 0) {
+            viewModelScope.launch {
+                repository.getChatById(activeChatId).fold(
+                    onFailure = {
+                        chat = Chat.emptyChat()
+                        _state.value = ActiveChatUiState.Idle
+                    },
+                    onSuccess = { loadedChat ->
+                        chat = loadedChat
+                        _state.value = ActiveChatUiState.Idle
+                    }
+                )
+            }
+        } else {
+            chat = Chat.emptyChat()
+            _state.value = ActiveChatUiState.Idle
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         CoroutineScope(Dispatchers.Main.immediate + NonCancellable).launch {
-            val currentChat = _state.value.chat
-            if (currentChat.size > 0) {
-                repository.saveChat(currentChat)
+            if (chat.size > 0) {
+                repository.saveChat(chat)
             }
         }
     }
 
     private fun sendMessage() = viewModelScope.launch {
-        val currentState = _state.value
-
         // TODO: In the future, sending the message to the service will return the AI-generated title
         val responseText = "Response TODO" // TODO send message
 
-        val newChat = currentState.chat.appendAssistantMessage(responseText).fold(
+        val newChat = chat.appendAssistantMessage(responseText).fold(
             onFailure = {
                 _state.value = ActiveChatUiState.DisplayError(
-                    chat = currentState.chat,
                     message = "Failed to append message: ${it.message}",
                     severity = Severity.CRITICAL,
                 )
@@ -79,13 +99,15 @@ class ActiveChatViewModel private constructor(
             },
             onSuccess = { it }
         )
+
+        chat = newChat
+
         _state.value = ActiveChatUiState.DisplayingResponse(
-            chat = newChat,
             response = responseText,
         )
 
         // if is the first message save the chat
-        if (currentState.chat.size <= 1) {
+        if (chat.size <= 2) {
             repository.saveChat(newChat)
         }
     }
@@ -96,10 +118,9 @@ class ActiveChatViewModel private constructor(
         val currentState = _state.value
 
         if (currentState is ActiveChatUiState.Idle) {
-            val newChat = currentState.chat.appendUserMessage(messageText).fold(
+            val newChat = chat.appendUserMessage(messageText.trimEnd()).fold(
                 onFailure = {
                     _state.value = ActiveChatUiState.DisplayError(
-                        chat = currentState.chat,
                         message = "Failed to append message: ${it.message}",
                         severity = Severity.CRITICAL,
                     )
@@ -108,8 +129,11 @@ class ActiveChatViewModel private constructor(
                 onSuccess = { it }
             )
 
+            val userMessage = newChat.last { it is MessageUser } as MessageUser
+
+            chat = newChat
             _state.value = ActiveChatUiState.WaitingResponse(
-                chat = newChat,
+                messageSent = userMessage,
             )
 
             sendMessage()
@@ -121,22 +145,23 @@ class ActiveChatViewModel private constructor(
         if (currentState is ActiveChatUiState.WaitingResponse
             || currentState is ActiveChatUiState.DisplayingResponse
         ) {
-            val lastUserMessage = currentState.chat.lastOrNull { it is MessageUser }
+            val lastUserMessage = chat.lastOrNull { it is MessageUser }
 
             val newChat = if (lastUserMessage != null) {
-                currentState.chat.removeCascade(lastUserMessage).fold(
+                chat.removeCascade(lastUserMessage).fold(
                     onFailure = {
                         onError("Failed to remove message: ${it.message}")
-                        currentState.chat
+                        chat
                     },
                     onSuccess = { it }
                 )
             } else {
-                currentState.chat
+                chat
             }
 
+            chat = newChat
             _response.value = null
-            _state.value = ActiveChatUiState.Idle(newChat)
+            _state.value = ActiveChatUiState.Idle
         }
     }
 
@@ -152,15 +177,15 @@ class ActiveChatViewModel private constructor(
         val currentState = _state.value
         if (currentState is ActiveChatUiState.DisplayingResponse) {
             _response.value = null
-            _state.value = ActiveChatUiState.Idle(currentState.chat)
+            _state.value = ActiveChatUiState.Idle
         }
     }
 
     companion object {
-        fun factory(activeChat: Chat, chatRepository: ChatRepository): ViewModelProvider.Factory =
+        fun factory(activeChatId: Int?, chatRepository: ChatRepository): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    ActiveChatViewModel(activeChat, chatRepository)
+                    ActiveChatViewModel(activeChatId, chatRepository)
                 }
             }
     }
