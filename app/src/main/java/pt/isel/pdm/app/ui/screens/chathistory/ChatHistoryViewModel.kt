@@ -1,6 +1,9 @@
 package pt.isel.pdm.app.ui.screens.chathistory
 
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,8 +13,6 @@ import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.repositorys.ChatRepository
-
-private const val DEFAULT_PAGE_SIZE = 20
 
 sealed interface ChatHistoryUiState {
     data object Loading : ChatHistoryUiState
@@ -30,8 +31,12 @@ class ChatHistoryViewModel(
     private val _state = MutableStateFlow<ChatHistoryUiState>(ChatHistoryUiState.Loading)
     val state: StateFlow<ChatHistoryUiState> = _state.asStateFlow()
 
-    fun loadChats() = viewModelScope.launch {
-        val chats = chatRepository.getChatsPaged(0, DEFAULT_PAGE_SIZE).getOrNull().orEmpty()
+    fun loadChats(page: Int = 0, pageSize: Int) = viewModelScope.launch {
+        val chats = chatRepository.getChatsPaged(page, pageSize).getOrElse {
+            _state.value = ChatHistoryUiState.Error(it.message ?: "Unknown error")
+            return@launch
+        }
+
         _state.value = if (chats.isEmpty()) {
             ChatHistoryUiState.Empty
         } else {
@@ -39,11 +44,22 @@ class ChatHistoryViewModel(
         }
     }
 
-    fun onNewChat() {
-        TODO("Implement new chat creation transition")
+    fun onNewChat() = viewModelScope.launch {
+        // Do not create a new chat in memory here; just transition to the activeChat screen.
+        // Once the chat is no longer empty, save it there.
+        TODO("Implement new chat transition")
     }
 
     fun onChatSelected(chatId: Int) {
         TODO("Implement chat selection transition for chat $chatId")
+    }
+
+    companion object {
+        fun factory(chatRepository: ChatRepository): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    ChatHistoryViewModel(chatRepository)
+                }
+            }
     }
 }

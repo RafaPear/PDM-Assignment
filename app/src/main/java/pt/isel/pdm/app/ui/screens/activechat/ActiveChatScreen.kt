@@ -70,7 +70,7 @@ fun ActiveChatScreenPreview(
     val dummyRepository = FakeChatRepository(listOf(dummyChat))
     val dummyViewModel: ActiveChatViewModel = viewModel(
         factory = ActiveChatViewModel.factory(
-            chat = dummyChat,
+            activeChat = dummyChat,
             chatRepository = dummyRepository,
         )
     )

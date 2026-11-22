@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,10 +43,10 @@ sealed interface ActiveChatUiState {
 }
 
 class ActiveChatViewModel private constructor(
-    chat: Chat,
+    activeChat: Chat,
     private val repository: ChatRepository,
 ) : BasicViewModel() {
-    private val _state = MutableStateFlow<ActiveChatUiState>(ActiveChatUiState.Idle(chat))
+    private val _state = MutableStateFlow<ActiveChatUiState>(ActiveChatUiState.Idle(activeChat))
     val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
 
     private val _response = MutableStateFlow<String?>(null)
@@ -51,17 +54,18 @@ class ActiveChatViewModel private constructor(
 
     override fun onCleared() {
         super.onCleared()
-        viewModelScope.launch {
-            saveChat()
+        CoroutineScope(Dispatchers.Main.immediate + NonCancellable).launch {
+            val currentChat = _state.value.chat
+            if (currentChat.size > 0) {
+                repository.saveChat(currentChat)
+            }
         }
-    }
-
-    private suspend fun saveChat() {
-        repository.saveChat(_state.value.chat)
     }
 
     private fun sendMessage() = viewModelScope.launch {
         val currentState = _state.value
+
+        // TODO: In the future, sending the message to the service will return the AI-generated title
         val responseText = "Response TODO" // TODO send message
 
         val newChat = currentState.chat.appendAssistantMessage(responseText).fold(
@@ -79,6 +83,11 @@ class ActiveChatViewModel private constructor(
             chat = newChat,
             response = responseText,
         )
+
+        // if is the first message save the chat
+        if (currentState.chat.size <= 1) {
+            repository.saveChat(newChat)
+        }
     }
 
     fun onSendMessage(messageText: String) {
@@ -148,10 +157,10 @@ class ActiveChatViewModel private constructor(
     }
 
     companion object {
-        fun factory(chat: Chat, chatRepository: ChatRepository): ViewModelProvider.Factory =
+        fun factory(activeChat: Chat, chatRepository: ChatRepository): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    ActiveChatViewModel(chat, chatRepository)
+                    ActiveChatViewModel(activeChat, chatRepository)
                 }
             }
     }

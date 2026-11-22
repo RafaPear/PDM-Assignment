@@ -84,7 +84,7 @@ fun DroidMentorNavigation() {
             val app = LocalContext.current.applicationContext as DependenciesContainer
             val viewModel: ActiveChatViewModel = viewModel(
                 factory = ActiveChatViewModel.factory(
-                    chat = Chat(1, "TODO"), // TODO read from repository
+                    activeChat = Chat(id = 0, title = "New Chat"),
                     chatRepository = app.chatRepository,
                 )
             )
