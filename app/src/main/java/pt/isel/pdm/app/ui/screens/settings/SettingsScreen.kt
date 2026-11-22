@@ -57,7 +57,7 @@ fun SettingsScreen(
         title = stringResource(R.string.settings),
         onBack = onBack,
         isBackEnabled = state.isBackEnabled,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackBarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         val contentModifier = Modifier
             .fillMaxSize()

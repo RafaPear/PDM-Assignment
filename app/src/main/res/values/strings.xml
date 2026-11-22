@@ -9,6 +9,11 @@
     <string name="save">Save</string>
     <string name="send">Send</string>
     <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="info">Information</string>
+    <string name="warning">Warning</string>
+    <string name="critical_error">Critical Error</string>
+    <string name="close_app">Close Application</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Active Chat</string>

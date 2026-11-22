@@ -1,6 +1,5 @@
 package pt.isel.pdm.app.ui.screens.settings
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -10,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.LoadError
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Loading
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Modified
@@ -22,7 +22,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class SettingsViewModel(
     private val repository: CredentialsRepository
-) : ViewModel() {
+) : BasicViewModel() {
 
     private val _state = MutableStateFlow<SettingsScreenState>(Loading)
     val state: StateFlow<SettingsScreenState> = _state.asStateFlow()

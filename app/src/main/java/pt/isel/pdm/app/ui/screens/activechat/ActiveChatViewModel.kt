@@ -5,7 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.BasicViewModel
+import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message.MessageUser
 import pt.isel.pdm.core.fold
@@ -29,8 +31,9 @@ sealed interface ActiveChatUiState {
 
     data class DisplayError(
         override val chat: Chat,
-        val errorMessage: String,
-    ) : ActiveChatUiState
+        override val message: String,
+        override val severity: Severity = Severity.CRITICAL,
+    ) : ActiveChatUiState, AppError
 }
 
 class ActiveChatViewModel private constructor(
@@ -62,7 +65,8 @@ class ActiveChatViewModel private constructor(
             onFailure = {
                 _state.value = ActiveChatUiState.DisplayError(
                     chat = currentState.chat,
-                    errorMessage = "Failed to append message: ${it.message}",
+                    message = "Failed to append message: ${it.message}",
+                    severity = Severity.CRITICAL,
                 )
                 return@launch
             },
@@ -84,7 +88,8 @@ class ActiveChatViewModel private constructor(
                 onFailure = {
                     _state.value = ActiveChatUiState.DisplayError(
                         chat = currentState.chat,
-                        errorMessage = "Failed to append message: ${it.message}",
+                        message = "Failed to append message: ${it.message}",
+                        severity = Severity.CRITICAL,
                     )
                     return
                 },

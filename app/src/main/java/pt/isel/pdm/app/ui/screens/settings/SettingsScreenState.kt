@@ -1,10 +1,17 @@
 package pt.isel.pdm.app.ui.screens.settings
 
+import pt.isel.pdm.app.ui.screens.AppError
+import pt.isel.pdm.app.ui.screens.Severity
+
 sealed class SettingsScreenState {
 
     data object Loading : SettingsScreenState()
 
-    data class LoadError(val error: Throwable) : SettingsScreenState()
+    data class LoadError(
+        val error: Throwable,
+        override val message: String = error.message ?: "Failed to load settings",
+        override val severity: Severity = Severity.CRITICAL,
+    ) : SettingsScreenState(), AppError
 
     sealed class WithValue : SettingsScreenState() {
         abstract val apiKey: String
@@ -15,7 +22,7 @@ sealed class SettingsScreenState {
 
     data class Original(
         override val apiKey: String = "",
-        val showSaveConfirmation: Boolean = false
+        val showSaveConfirmation: Boolean = false,
     ) : WithValue()
 
     data class Modified(override val apiKey: String) : WithValue()
@@ -24,8 +31,10 @@ sealed class SettingsScreenState {
 
     data class SaveError(
         val error: Throwable,
-        override val apiKey: String
-    ) : WithValue()
+        override val apiKey: String,
+        override val message: String = error.message ?: "Failed to save settings",
+        override val severity: Severity = Severity.CRITICAL,
+    ) : WithValue(), AppError
 
     val isInputEnabled: Boolean
         get() = this is Original || this is Modified

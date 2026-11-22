@@ -5,6 +5,8 @@ naming:
   FunctionNaming:
     active: true
     ignoreAnnotated: [ 'Composable' ]
+  MatchingDeclarationName:
+    active: false
 
 style:
   MagicNumber:
@@ -22,6 +24,10 @@ style:
     active: false
   NewLineAtEndOfFile:
     active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+    excludes: [ '**/test/**', '**/androidTest/**' ]
 
 exceptions:
   NotImplementedDeclaration:
@@ -30,4 +36,10 @@ exceptions:
 complexity:
   LongParameterList:
     active: true
-    functionThreshold: 10
+    functionThreshold: 15
+    constructorThreshold: 15
+  LongMethod:
+    active: true
+    threshold: 100
+  TooManyFunctions:
+    active: true

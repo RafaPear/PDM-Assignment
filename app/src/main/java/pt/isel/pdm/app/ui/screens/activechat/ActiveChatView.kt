@@ -14,6 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
+import pt.isel.pdm.app.ui.screens.AppError
+import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
 import pt.isel.pdm.app.ui.screens.activechat.utils.MessageBubble
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
@@ -39,6 +41,7 @@ fun ActiveChatView(
     AppScreen(
         title = stringResource(R.string.active_chat),
         onBack = onBack,
+        error = state as? AppError,
         bottomBar = {
             ChatInputBar(
                 onSendMessage = onSendMessage,
@@ -151,7 +154,8 @@ fun ActiveChatViewDisplayErrorPreview(
         ActiveChatView(
             state = ActiveChatUiState.DisplayError(
                 chat = dummyChat,
-                errorMessage = "Failed to connect to assistant service.",
+                message = "Failed to connect to assistant service.",
+                severity = Severity.CRITICAL,
             ),
             onBack = {},
             onSendMessage = {},
