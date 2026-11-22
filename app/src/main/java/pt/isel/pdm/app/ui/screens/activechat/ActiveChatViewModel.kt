@@ -1,6 +1,9 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -145,8 +148,11 @@ class ActiveChatViewModel private constructor(
     }
 
     companion object {
-        fun factory(chat: Chat, chatRepository: ChatRepository): ActiveChatViewModel {
-            return ActiveChatViewModel(chat, chatRepository)
-        }
+        fun factory(chat: Chat, chatRepository: ChatRepository): ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    ActiveChatViewModel(chat, chatRepository)
+                }
+            }
     }
 }

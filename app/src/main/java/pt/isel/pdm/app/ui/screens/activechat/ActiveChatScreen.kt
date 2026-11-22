@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
@@ -67,10 +68,13 @@ fun ActiveChatScreenPreview(
     )
 
     val dummyRepository = FakeChatRepository(listOf(dummyChat))
-    val dummyViewModel = ActiveChatViewModel.factory(
-        chat = dummyChat,
-        chatRepository = dummyRepository,
+    val dummyViewModel: ActiveChatViewModel = viewModel(
+        factory = ActiveChatViewModel.factory(
+            chat = dummyChat,
+            chatRepository = dummyRepository,
+        )
     )
+
 
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatScreen(
