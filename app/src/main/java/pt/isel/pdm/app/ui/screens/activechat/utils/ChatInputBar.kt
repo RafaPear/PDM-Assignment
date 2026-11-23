@@ -35,6 +35,7 @@ private const val DISABLED_ICON_ALPHA = 0.38f
 
 @Composable
 fun ChatInputBar(
+    modifier: Modifier = Modifier,
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
     isSending: Boolean = false,
@@ -42,7 +43,7 @@ fun ChatInputBar(
     var inputText by rememberSaveable { mutableStateOf("") }
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
             .padding(MaterialTheme.spacing.small),

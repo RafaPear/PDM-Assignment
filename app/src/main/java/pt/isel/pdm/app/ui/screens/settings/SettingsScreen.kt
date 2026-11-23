@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -43,12 +44,12 @@ fun SettingsScreen(
 ) {
     BackHandler(enabled = !state.isBackEnabled) { }
 
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackBarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.api_key_saved)
 
     LaunchedEffect(state) {
         if (state is SettingsScreenState.Original && state.showSaveConfirmation) {
-            snackbarHostState.showSnackbar(savedMessage)
+            snackBarHostState.showSnackbar(savedMessage)
             onSaveConfirmationShown()
         }
     }
@@ -57,11 +58,12 @@ fun SettingsScreen(
         title = stringResource(R.string.settings),
         onBack = onBack,
         isBackEnabled = state.isBackEnabled,
-        snackBarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackBarHost = { SnackbarHost(hostState = snackBarHostState) }
     ) { innerPadding ->
         val contentModifier = Modifier
             .fillMaxSize()
             .padding(innerPadding)
+            .imePadding()
             .padding(horizontal = MaterialTheme.spacing.large)
 
         when (state) {

@@ -41,16 +41,20 @@ fun ActiveChatView(
         state is ActiveChatUiState.WaitingResponse || state is ActiveChatUiState.DisplayingResponse
     val isDisplayingResponse = state is ActiveChatUiState.DisplayingResponse
 
+    val isLoading = state is ActiveChatUiState.Loading
+
     AppScreen(
         title = stringResource(R.string.active_chat),
         onBack = onBack,
         error = state as? AppError,
         bottomBar = {
-            ChatInputBar(
-                onSendMessage = onSendMessage,
-                onCancel = onCancel,
-                isSending = isWaitingOrDisplaying,
-            )
+            if (!isLoading) {
+                ChatInputBar(
+                    onSendMessage = onSendMessage,
+                    onCancel = onCancel,
+                    isSending = isWaitingOrDisplaying,
+                )
+            }
         }
     ) { innerPadding ->
         when (state) {
