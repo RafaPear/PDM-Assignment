@@ -10,6 +10,8 @@
     <string name="send">Send</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
     <string name="loading">Loading&#8230;</string>
     <string name="info">Information</string>
     <string name="warning">Warning</string>

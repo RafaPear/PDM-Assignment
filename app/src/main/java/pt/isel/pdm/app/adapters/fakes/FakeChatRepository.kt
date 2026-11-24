@@ -1,5 +1,8 @@
 package pt.isel.pdm.app.adapters.fakes
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.repositorys.ChatRepository
 
@@ -7,36 +10,46 @@ class FakeChatRepository(
     initialChats: List<Chat> = emptyList()
 ) : ChatRepository {
 
-    private val chats = initialChats.toMutableList()
-    private var nextId = (chats.maxOfOrNull { it.id } ?: 0) + 1
+    private val chatsList = initialChats.toMutableList()
+    private var nextId = (chatsList.maxOfOrNull { it.id } ?: 0) + 1
+
+    private val _chatsFlow = MutableStateFlow(chatsList.toList())
+    override val chats: StateFlow<List<Chat>> = _chatsFlow.asStateFlow()
+
+    private fun notifyChanges() {
+        _chatsFlow.value = chatsList.toList()
+    }
 
     override suspend fun createChat(title: String): Result<Chat> {
         val newChat = Chat(nextId++, title)
-        chats.add(newChat)
+        chatsList.add(newChat)
+        notifyChanges()
         return Result.success(newChat)
     }
 
     override suspend fun removeChat(id: Int): Result<Unit> {
-        val removed = chats.removeIf { it.id == id }
-        return if (removed) {
-            Result.success(Unit)
+        val removed = chatsList.removeIf { it.id == id }
+        if (removed) {
+            notifyChanges()
+            return Result.success(Unit)
         } else {
-            Result.failure(IllegalArgumentException("Chat $id not found"))
+            return Result.failure(IllegalArgumentException("Chat $id not found"))
         }
     }
 
     override suspend fun saveChat(chat: Chat): Result<Unit> {
-        val index = chats.indexOfFirst { it.id == chat.id }
+        val index = chatsList.indexOfFirst { it.id == chat.id }
         if (index != -1) {
-            chats[index] = chat
+            chatsList[index] = chat
         } else {
-            chats.add(chat)
+            chatsList.add(chat)
         }
+        notifyChanges()
         return Result.success(Unit)
     }
 
     override suspend fun getChatById(id: Int): Result<Chat> {
-        val chat = chats.find { it.id == id }
+        val chat = chatsList.find { it.id == id }
         return if (chat != null) {
             Result.success(chat)
         } else {
@@ -46,8 +59,8 @@ class FakeChatRepository(
 
     override suspend fun getChatsPaged(page: Int, pageSize: Int): Result<List<Chat>> {
         val fromIndex = page * pageSize
-        if (fromIndex >= chats.size) return Result.success(emptyList())
-        val toIndex = minOf(fromIndex + pageSize, chats.size)
-        return Result.success(chats.subList(fromIndex, toIndex))
+        if (fromIndex >= chatsList.size) return Result.success(emptyList())
+        val toIndex = minOf(fromIndex + pageSize, chatsList.size)
+        return Result.success(chatsList.subList(fromIndex, toIndex))
     }
 }

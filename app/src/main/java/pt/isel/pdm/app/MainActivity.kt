@@ -19,6 +19,7 @@ import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryScreen
+import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreen
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
 import pt.isel.pdm.app.ui.screens.title.TitleScreen
@@ -74,10 +75,22 @@ fun DroidMentorNavigation() {
         }
 
         composable("chat_history") {
+            val app = LocalContext.current.applicationContext as DependenciesContainer
+            val viewModel: ChatHistoryViewModel = viewModel(
+                factory = ChatHistoryViewModel.factory(
+                    onChatSelected = { chatId ->
+                        if (chatId != null) {
+                            navController.navigate("active_chat?chatId=$chatId")
+                        } else {
+                            navController.navigate("active_chat")
+                        }
+                    },
+                    chatRepository = app.chatRepository,
+                )
+            )
             ChatHistoryScreen(
-                onChatSelected = { chatId -> navController.navigate("active_chat?chatId=$chatId") },
+                viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onNewChat = { navController.navigate("active_chat") }
             )
         }
 
