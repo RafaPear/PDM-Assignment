@@ -17,7 +17,7 @@ import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.fold
+import pt.isel.pdm.utils.onFailure
 
 @Composable
 fun ActiveChatScreen(
@@ -99,10 +99,8 @@ fun ActiveChatScreenPreview(
             "That's awesome! Thanks for explaining everything.",
             "You're very welcome! Let me know if you have any questions.",
         ),
-    ).fold(
-        onFailure = { Chat(1, "Preview Chat") },
-        onSuccess = { it },
-    )
+    ).onFailure { Chat(1, "Preview Chat") }
+
 
     val dummyRepository = FakeChatRepository(listOf(dummyChat))
     val dummyViewModel: ActiveChatViewModel = viewModel(

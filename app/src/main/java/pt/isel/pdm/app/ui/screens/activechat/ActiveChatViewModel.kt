@@ -17,8 +17,9 @@ import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message.MessageUser
-import pt.isel.pdm.core.fold
 import pt.isel.pdm.core.repositorys.ChatRepository
+import pt.isel.pdm.utils.fold
+import pt.isel.pdm.utils.onFailure
 
 sealed interface ActiveChatUiState {
     data class Loading(
@@ -50,7 +51,6 @@ class ActiveChatViewModel private constructor(
         else ActiveChatUiState.Idle
     )
     val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
-
 
 
     var chat: Chat = Chat.emptyChat()
@@ -148,13 +148,10 @@ class ActiveChatViewModel private constructor(
             val lastUserMessage = chat.lastOrNull { it is MessageUser }
 
             val newChat = if (lastUserMessage != null) {
-                chat.removeCascade(lastUserMessage).fold(
-                    onFailure = {
-                        onError("Failed to remove message: ${it.message}")
-                        chat
-                    },
-                    onSuccess = { it }
-                )
+                chat.removeCascade(lastUserMessage).onFailure {
+                    onError("Failed to remove message: ${it.message}")
+                    chat
+                }
             } else {
                 chat
             }

@@ -1,4 +1,4 @@
-package pt.isel.pdm
+package pt.isel.pdm.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -1,26 +1,10 @@
 package pt.isel.pdm.core
 
-sealed class ChatError(val message: String) {
-    data object EmptyMessage :
-        ChatError("Message content cannot be blank")
-
-    data object MessageDoesNotBelongToChat :
-        ChatError("The specified message does not belong to this chat")
-
-    data object MessageNotFound :
-        ChatError("The message was not found in this chat")
-
-    data class MessageIndexOutOfBounds(val index: Int) :
-        ChatError("Message index $index is out of bounds")
-
-    data class NotUserMessage(val index: Int) :
-        ChatError("Only user messages can be edited, but message at index $index is an assistant message")
-
-    data object InvalidMessageOrder :
-        ChatError("Invalid message order: messages must strictly alternate between user and assistant")
-}
-
-typealias ChatResult = Either<ChatError, Chat>
+import pt.isel.pdm.utils.Either
+import pt.isel.pdm.utils.NonSuccess
+import pt.isel.pdm.utils.Success
+import pt.isel.pdm.utils.failure
+import pt.isel.pdm.utils.success
 
 /**
  * Immutable conversation between the user and the assistant.
@@ -56,6 +40,11 @@ data class Chat private constructor(
 
     val size: Int
         get() = messages.size
+
+    /**
+     * A type alias for the result of a chat operation.
+     */
+    typealias ChatResult = Either<ChatError, Chat>
 
     /**
      * Appends a user message to the end of this chat.

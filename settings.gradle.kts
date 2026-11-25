@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "PDM-Assignment"
 include(":app")
 include(":core")
+include(":utils")
+include(":llm")
