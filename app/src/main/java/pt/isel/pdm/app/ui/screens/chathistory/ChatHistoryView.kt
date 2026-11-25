@@ -2,16 +2,20 @@ package pt.isel.pdm.app.ui.screens.chathistory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -34,6 +39,12 @@ import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
 import pt.isel.pdm.app.ui.utils.LoadingPage
 import pt.isel.pdm.core.Chat
+
+object ChatHistoryTestTags {
+    const val LIST = "ChatHistoryList"
+    const val EMPTY = "ChatHistoryEmptyView"
+    const val LOADING = "ChatHistoryLoadingView"
+}
 
 @Composable
 fun ChatHistoryView(
@@ -61,7 +72,9 @@ fun ChatHistoryView(
         when (state) {
             is ChatHistoryUiState.Loading -> {
                 LoadingPage(
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .testTag(ChatHistoryTestTags.LOADING),
                     description = stringResource(R.string.loading),
                 )
             }
@@ -70,8 +83,9 @@ fun ChatHistoryView(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding),
-                    contentAlignment = Alignment.Center
+                        .padding(innerPadding)
+                        .testTag(ChatHistoryTestTags.EMPTY),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.no_previous_conversations),
@@ -82,13 +96,28 @@ fun ChatHistoryView(
             }
 
             is ChatHistoryUiState.ShowChats -> {
-                ChatHistoryShowChatsView(
-                    modifier = Modifier.padding(innerPadding),
-                    chats = state.chats,
-                    onChatSelected = onChatSelected,
-                    onRemoveChat = onRemoveChat,
-                    onLoadNextPage = onLoadNextPage,
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    ChatHistoryShowChatsView(
+                        modifier = Modifier.weight(1f),
+                        chats = state.chats,
+                        onChatSelected = onChatSelected,
+                        onRemoveChat = onRemoveChat,
+                        onLoadNextPage = onLoadNextPage,
+                    )
+                    if (state.isLoadingNextPage) {
+                        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+                        LoadingIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(MaterialTheme.spacing.medium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             is ChatHistoryUiState.Error -> {
@@ -100,7 +129,7 @@ fun ChatHistoryView(
 
 @Composable
 fun ChatHistoryShowChatsView(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     chats: List<Chat>,
     onChatSelected: (chatId: Int) -> Unit,
     onRemoveChat: (chatId: Int) -> Unit,
@@ -113,6 +142,7 @@ fun ChatHistoryShowChatsView(
             val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
             lastVisibleItem != null && lastVisibleItem.index >= chats.size - 2
         }
+            // Emits only when the threshold state changes (false -> true or true -> false)
             .distinctUntilChanged()
             .collect { shouldLoad ->
                 if (shouldLoad) {
@@ -123,12 +153,17 @@ fun ChatHistoryShowChatsView(
 
     LazyColumn(
         modifier = modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .testTag(ChatHistoryTestTags.LIST),
         state = listState,
         contentPadding = PaddingValues(MaterialTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
-        items(chats) { chat ->
+        items(
+            items = chats,
+            key = { chat -> chat.id },
+            contentType = { "chat_item" },
+        ) { chat ->
             ChatHistoryItem(
                 chat = chat,
                 onClick = { onChatSelected(chat.id) },
@@ -188,13 +223,46 @@ fun ChatHistoryViewShowChatsPreview(
                 2 -> "Jetpack Compose State & Recomposition"
                 3 -> "DataStore vs Room for Persistence"
                 else -> "Architecture Components in Android"
-            }
+            },
         )
     }
 
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.ShowChats(chats = sampleChats),
+            onBack = {},
+            onChatSelected = {},
+            onNewChat = {},
+        )
+    }
+}
+
+@ThemePreviews
+@Preview
+@Composable
+fun ChatHistoryViewLoadingNextPagePreview(
+    @PreviewParameter(DynamicColorProvider::class)
+    dynamicColor: Boolean,
+) {
+    val sampleChats = (1..10).map { index ->
+        Chat(
+            id = index,
+            title = "Chat $index: " + when (index % 5) {
+                0 -> stringResource(R.string.chat_history_item_navigation)
+                1 -> stringResource(R.string.chat_history_item_coroutines)
+                2 -> "Jetpack Compose State & Recomposition"
+                3 -> "DataStore vs Room for Persistence"
+                else -> "Architecture Components in Android"
+            },
+        )
+    }
+
+    PDMAssignmentTheme(dynamicColor = dynamicColor) {
+        ChatHistoryView(
+            state = ChatHistoryUiState.ShowChats(
+                chats = sampleChats,
+                isLoadingNextPage = true,
+            ),
             onBack = {},
             onChatSelected = {},
             onNewChat = {},

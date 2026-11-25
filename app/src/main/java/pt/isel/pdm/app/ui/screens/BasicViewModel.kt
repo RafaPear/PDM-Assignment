@@ -16,10 +16,10 @@ interface AppError {
 
 abstract class BasicViewModel : ViewModel() {
     init {
-        runCatching { Log.v("${this::class.simpleName}", "Created") }
+        Log.v("${this::class.simpleName}", "Created")
     }
 
     override fun onCleared() {
-        runCatching { Log.v("${this::class.simpleName}", "Destroyed") }
+        Log.v("${this::class.simpleName}", "Destroyed")
     }
 }

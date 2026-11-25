@@ -63,6 +63,7 @@ tasks.named("check") {
 
 dependencies {
     implementation(libs.androidx.datastore.core)
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.ui)
     // Detekt Compose Rules
     detektPlugins(libs.detekt.compose.rules)

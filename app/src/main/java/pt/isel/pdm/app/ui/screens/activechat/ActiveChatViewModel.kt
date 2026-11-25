@@ -34,7 +34,7 @@ sealed interface ActiveChatUiState {
         val response: String,
     ) : ActiveChatUiState
 
-    data class DisplayError(
+    data class Error(
         override val message: String,
         override val severity: Severity = Severity.CRITICAL,
     ) : ActiveChatUiState, AppError
@@ -50,8 +50,7 @@ class ActiveChatViewModel private constructor(
     )
     val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
 
-    private val _response = MutableStateFlow<String?>(null)
-    val response: StateFlow<String?> = _response.asStateFlow()
+
 
     var chat: Chat = Chat.emptyChat()
         private set
@@ -91,7 +90,7 @@ class ActiveChatViewModel private constructor(
 
         val newChat = chat.appendAssistantMessage(responseText).fold(
             onFailure = {
-                _state.value = ActiveChatUiState.DisplayError(
+                _state.value = ActiveChatUiState.Error(
                     message = "Failed to append message: ${it.message}",
                     severity = Severity.CRITICAL,
                 )
@@ -120,7 +119,7 @@ class ActiveChatViewModel private constructor(
         if (currentState is ActiveChatUiState.Idle) {
             val newChat = chat.appendUserMessage(messageText.trimEnd()).fold(
                 onFailure = {
-                    _state.value = ActiveChatUiState.DisplayError(
+                    _state.value = ActiveChatUiState.Error(
                         message = "Failed to append message: ${it.message}",
                         severity = Severity.CRITICAL,
                     )
@@ -160,7 +159,6 @@ class ActiveChatViewModel private constructor(
             }
 
             chat = newChat
-            _response.value = null
             _state.value = ActiveChatUiState.Idle
         }
     }
@@ -176,7 +174,6 @@ class ActiveChatViewModel private constructor(
     fun onRendered() {
         val currentState = _state.value
         if (currentState is ActiveChatUiState.DisplayingResponse) {
-            _response.value = null
             _state.value = ActiveChatUiState.Idle
         }
     }

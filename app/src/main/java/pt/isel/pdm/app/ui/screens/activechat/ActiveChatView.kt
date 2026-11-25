@@ -77,7 +77,10 @@ fun ActiveChatView(
                         Alignment.Bottom,
                     ),
                 ) {
-                    itemsIndexed(chat.toList()) { index, message ->
+                    itemsIndexed(
+                        chat.toList(),
+                        key = { index, _ -> index }
+                    ) { index, message ->
                         val isAnimated =
                             index == chat.size - 1 && isDisplayingResponse && message !is Message.MessageUser
                         MessageBubble(
@@ -194,7 +197,7 @@ fun ActiveChatViewDisplayErrorPreview(
     val dummyChat = createDummyChat()
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
-            state = ActiveChatUiState.DisplayError(
+            state = ActiveChatUiState.Error(
                 message = "Failed to connect to assistant service.",
                 severity = Severity.CRITICAL,
             ),
