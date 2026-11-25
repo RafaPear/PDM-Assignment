@@ -1,11 +1,18 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
+import pt.isel.pdm.app.ui.screens.drawer.AppDrawerContent
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -14,21 +21,50 @@ import pt.isel.pdm.core.fold
 
 @Composable
 fun ActiveChatScreen(
+    modifier: Modifier = Modifier,
     viewModel: ActiveChatViewModel,
-    onBack: () -> Unit,
+    onSelectChat: (Int) -> Unit,
+    // onDeleteChat: (Int) -> Unit, TODO: Implement
+    onNavigateToSettings: () -> Unit,
+    onNavigateToAbout: () -> Unit,
+    onNewChat: () -> Unit,
 ) {
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val chatsPaged = viewModel.getChatPaged(pageSize = 20)
+        .collectAsStateWithLifecycle(initialValue = emptyList()).value
 
-    ActiveChatView(
-        state = currentState,
-        chat = viewModel.chat,
-        onBack = onBack,
-        onSendMessage = { text ->
-            viewModel.onSendMessage(text)
-        },
-        onCancel = viewModel::onCancel,
-        onRendered = viewModel::onRendered,
-    )
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = true,
+        drawerContent = {
+            AppDrawerContent(
+                chats = chatsPaged,
+                onNewChat = onNewChat,
+                onSelectChat = onSelectChat,
+                onNavigateToSettings = onNavigateToSettings,
+                onNavigateToAbout = onNavigateToAbout
+            )
+        }
+    ) {
+        ActiveChatView(
+            modifier = modifier,
+            state = currentState,
+            onOpenDrawer = {
+                scope.launch {
+                    drawerState.open()
+                }
+            },
+            chat = viewModel.chat,
+            onNewChat = onNewChat,
+            onSendMessage = { text ->
+                viewModel.onSendMessage(text)
+            },
+            onCancel = viewModel::onCancel,
+            onRendered = viewModel::onRendered,
+        )
+    }
 }
 
 @ThemePreviews
@@ -80,7 +116,10 @@ fun ActiveChatScreenPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatScreen(
             viewModel = dummyViewModel,
-            onBack = {},
+            onSelectChat = {},
+            onNavigateToSettings = {},
+            onNavigateToAbout = {},
+            onNewChat = {},
         )
     }
 }

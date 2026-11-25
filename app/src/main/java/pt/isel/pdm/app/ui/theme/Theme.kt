@@ -9,18 +9,45 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
+    primary = AppPurpleLight,
+    onPrimary = Color(0xFF381E72),
+    primaryContainer = AppPurpleContainer,
+    onPrimaryContainer = Color.White,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    tertiary = AppPurple,
+    onTertiary = Color.White,
+    background = ChatGptDarkBg,
+    onBackground = ChatGptDarkText,
+    surface = ChatGptDarkSurface,
+    onSurface = ChatGptDarkText,
+    surfaceVariant = ChatGptDarkSurfaceVariant,
+    onSurfaceVariant = ChatGptDarkTextSecondary,
+    secondaryContainer = ChatGptDarkSurface,
+    onSecondaryContainer = ChatGptDarkText,
+    inverseOnSurface = ChatGptDarkSurfaceVariant,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
+    primary = AppPurple,
+    onPrimary = Color.White,
+    primaryContainer = AppPurple,
+    onPrimaryContainer = Color.White,
     secondary = PurpleGrey40,
-    tertiary = Pink40
+    tertiary = AppPurple,
+    onTertiary = Color.White,
+    background = ChatGptLightBg,
+    onBackground = ChatGptLightText,
+    surface = ChatGptLightSurface,
+    onSurface = ChatGptLightText,
+    surfaceVariant = ChatGptLightSurfaceVariant,
+    onSurfaceVariant = ChatGptLightTextSecondary,
+    secondaryContainer = ChatGptLightSurface,
+    onSecondaryContainer = ChatGptLightText,
+    inverseOnSurface = ChatGptLightSurfaceVariant,
 )
 
 @Composable

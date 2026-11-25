@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -177,6 +178,10 @@ class ActiveChatViewModel private constructor(
             _state.value = ActiveChatUiState.Idle
         }
     }
+
+    fun getChatPaged(pageSize: Int): Flow<List<Chat>> =
+        repository.getChatsPagedFlow(page = 0, pageSize = pageSize)
+
 
     companion object {
         fun factory(activeChatId: Int?, chatRepository: ChatRepository): ViewModelProvider.Factory =

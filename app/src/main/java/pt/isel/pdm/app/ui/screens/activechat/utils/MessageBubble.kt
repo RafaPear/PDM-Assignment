@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,8 @@ fun MessageBubble(
 @Composable
 fun MessageBubbleUser(
     text: String,
+    backGroundColor: Color = MaterialTheme.colorScheme.primary,
+    textColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     val shape = RoundedCornerShape(
         MaterialTheme.dimensions.cornerRadius,
@@ -56,13 +59,13 @@ fun MessageBubbleUser(
             modifier = Modifier
                 .widthIn(max = MaterialTheme.dimensions.messageMaxWidth)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.primary)
+                .background(backGroundColor)
                 .padding(MaterialTheme.dimensions.messagePaddingHorizontal),
             contentAlignment = Alignment.CenterEnd,
         ) {
             Text(
                 text = text,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = textColor,
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -74,6 +77,8 @@ fun MessageBubbleAssistant(
     text: String,
     isAnimated: Boolean,
     onAnimationComplete: (() -> Unit)? = null,
+    backGroundColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
+    textColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val shape = RoundedCornerShape(
         MaterialTheme.dimensions.cornerRadius,
@@ -90,14 +95,14 @@ fun MessageBubbleAssistant(
             modifier = Modifier
                 .widthIn(max = MaterialTheme.dimensions.messageMaxWidth)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .background(backGroundColor)
                 .padding(MaterialTheme.dimensions.messagePaddingHorizontal),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (isAnimated) {
                 TypewriterText(
                     text = text,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = textColor,
                     style = MaterialTheme.typography.bodyLarge,
                     delayMillis = TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds / text.length,
                     onAnimationComplete = onAnimationComplete,
@@ -105,7 +110,7 @@ fun MessageBubbleAssistant(
             } else {
                 Text(
                     text = text,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = textColor,
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

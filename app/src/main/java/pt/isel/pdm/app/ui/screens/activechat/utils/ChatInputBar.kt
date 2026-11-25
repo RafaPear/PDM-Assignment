@@ -1,6 +1,5 @@
 package pt.isel.pdm.app.ui.screens.activechat.utils
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,7 +45,6 @@ fun ChatInputBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .padding(MaterialTheme.spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -54,7 +53,18 @@ fun ChatInputBar(
             onValueChange = { inputText = it },
             enabled = !isSending,
             modifier = Modifier.weight(1f),
-            placeholder = { Text(stringResource(R.string.message_placeholder)) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            placeholder = {
+                Text(
+                    text = stringResource(R.string.message_placeholder),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                )
+            },
             shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius),
         )
 

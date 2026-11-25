@@ -17,6 +17,8 @@
     <string name="warning">Aviso</string>
     <string name="critical_error">Erro Crítico</string>
     <string name="close_app">Fechar Aplicação</string>
+    <string name="open_drawer">Abrir menu</string>
+    <string name="recent_chats">Conversas recentes</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Chat Ativo</string>

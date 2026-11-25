@@ -65,7 +65,9 @@ class ChatHistoryViewModel(
                 chatRepository
                     .getChatsPagedFlow(0, limit)
                     .map { chats ->
-                        delay(1.seconds) // TODO FOR TEST
+                        if (page > 0) {
+                            delay(10.seconds) // TODO FOR TEST
+                        }
                         if (chats.isEmpty()) ChatHistoryUiState.Empty
                         else ChatHistoryUiState.ShowChats(chats = chats)
                     }

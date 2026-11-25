@@ -13,11 +13,13 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class Dimensions(
     val buttonHeight: Dp = 56.dp,
-    val cornerRadius: Dp = 16.dp,
     val cardElevation: Dp = 4.dp,
     val messageMaxWidth: Dp = 280.dp,
     val messagePaddingHorizontal: Dp = 12.dp,
     val screenBottomSpacer: Dp = 100.dp,
+    val smallCornerRadius: Dp = 8.dp,
+    val mediumCornerRadius: Dp = 12.dp,
+    val cornerRadius: Dp = 16.dp,
 )
 
 val LocalDimensions = staticCompositionLocalOf { Dimensions() }

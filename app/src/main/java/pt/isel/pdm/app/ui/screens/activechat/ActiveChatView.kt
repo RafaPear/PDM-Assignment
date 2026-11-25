@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -30,12 +35,15 @@ import pt.isel.pdm.core.fold
 
 @Composable
 fun ActiveChatView(
+    modifier: Modifier = Modifier,
     state: ActiveChatUiState,
     chat: Chat,
-    onBack: () -> Unit,
+    onOpenDrawer: () -> Unit,
+    onNewChat: (() -> Unit)? = null,
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
     onRendered: () -> Unit = {},
+    backgroundColor: Color = MaterialTheme.colorScheme.background,
 ) {
     val isWaitingOrDisplaying =
         state is ActiveChatUiState.WaitingResponse || state is ActiveChatUiState.DisplayingResponse
@@ -44,9 +52,24 @@ fun ActiveChatView(
     val isLoading = state is ActiveChatUiState.Loading
 
     AppScreen(
-        title = stringResource(R.string.active_chat),
-        onBack = onBack,
+        modifier = modifier,
+        backGroundColor = backgroundColor,
+        topBarColor = MaterialTheme.colorScheme.surface,
+        title = chat.title.ifBlank { stringResource(R.string.active_chat) },
+        onBack = null,
+        onOpenDrawer = onOpenDrawer,
         error = state as? AppError,
+        actions = {
+            if (onNewChat != null) {
+                IconButton(onClick = onNewChat) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.new_chat),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        },
         bottomBar = {
             if (!isLoading) {
                 ChatInputBar(
@@ -119,8 +142,8 @@ fun ActiveChatViewLoadingPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
             state = ActiveChatUiState.Loading(chatId = 1),
+            onOpenDrawer = {},
             chat = dummyChat,
-            onBack = {},
             onSendMessage = {},
             onCancel = {},
         )
@@ -139,7 +162,7 @@ fun ActiveChatViewIdlePreview(
         ActiveChatView(
             state = ActiveChatUiState.Idle,
             chat = dummyChat,
-            onBack = {},
+            onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
         )
@@ -159,7 +182,7 @@ fun ActiveChatViewWaitingResponsePreview(
         ActiveChatView(
             state = ActiveChatUiState.WaitingResponse(messageSent = dummyUserMessage),
             chat = dummyChat,
-            onBack = {},
+            onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
         )
@@ -180,7 +203,7 @@ fun ActiveChatViewDisplayingResponsePreview(
                 response = "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
             ),
             chat = dummyChat,
-            onBack = {},
+            onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
         )
@@ -202,7 +225,7 @@ fun ActiveChatViewDisplayErrorPreview(
                 severity = Severity.CRITICAL,
             ),
             chat = dummyChat,
-            onBack = {},
+            onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
         )

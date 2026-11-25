@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -11,11 +12,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,27 +46,33 @@ import pt.isel.pdm.app.ui.theme.spacing
 object AppScreenTestTags {
     const val TOP_BAR_TITLE = "app_screen_top_bar_title"
     const val BACK_BUTTON = "app_screen_back_button"
+    const val DRAWER_BUTTON = "app_screen_drawer_button"
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScreen(
     title: String,
     modifier: Modifier = Modifier,
+    backGroundColor: Color = MaterialTheme.colorScheme.background,
+    topBarColor: Color = MaterialTheme.colorScheme.primaryContainer,
     onBack: (() -> Unit)? = null,
+    onOpenDrawer: (() -> Unit)? = null,
     isBackEnabled: Boolean = true,
     error: AppError? = null,
     onDismissError: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     snackBarHost: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val topBarContentColor = contentColorFor(topBarColor)
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = backGroundColor,
         topBar = {
             TopAppBar(
                 title = {
@@ -74,7 +82,17 @@ fun AppScreen(
                     )
                 },
                 navigationIcon = {
-                    if (onBack != null) {
+                    if (onOpenDrawer != null) {
+                        IconButton(
+                            onClick = onOpenDrawer,
+                            modifier = Modifier.testTag(AppScreenTestTags.DRAWER_BUTTON)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.open_drawer),
+                            )
+                        }
+                    } else if (onBack != null) {
                         IconButton(
                             onClick = onBack,
                             enabled = isBackEnabled,
@@ -87,9 +105,12 @@ fun AppScreen(
                         }
                     }
                 },
+                actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = topBarColor,
+                    titleContentColor = topBarContentColor,
+                    navigationIconContentColor = topBarContentColor,
+                    actionIconContentColor = topBarContentColor,
                 )
             )
         },

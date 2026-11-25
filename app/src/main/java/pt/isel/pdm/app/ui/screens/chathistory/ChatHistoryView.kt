@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -20,13 +20,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
@@ -48,22 +59,29 @@ object ChatHistoryTestTags {
 
 @Composable
 fun ChatHistoryView(
+    modifier: Modifier = Modifier,
     state: ChatHistoryUiState,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
+    onOpenDrawer: (() -> Unit)? = null,
     onChatSelected: (chatId: Int) -> Unit,
     onNewChat: () -> Unit,
     onLoadNextPage: () -> Unit = {},
     onRemoveChat: (chatId: Int) -> Unit = {},
+    onRetry: () -> Unit = {},
+    newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     AppScreen(
         title = stringResource(R.string.chat_history),
         onBack = onBack,
+        onOpenDrawer = onOpenDrawer,
         error = state as? AppError,
+        onDismissError = onRetry,
         floatingActionButton = {
             FloatingActionButton(
+                modifier = modifier,
                 onClick = onNewChat,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = newChatButtonColor,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_chat))
             }
@@ -103,20 +121,12 @@ fun ChatHistoryView(
                 ) {
                     ChatHistoryShowChatsView(
                         modifier = Modifier.weight(1f),
+                        isLoadingNextPage = state.isLoadingNextPage,
                         chats = state.chats,
                         onChatSelected = onChatSelected,
                         onRemoveChat = onRemoveChat,
                         onLoadNextPage = onLoadNextPage,
                     )
-                    if (state.isLoadingNextPage) {
-                        @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-                        LoadingIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(MaterialTheme.spacing.medium),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
             }
 
@@ -130,12 +140,14 @@ fun ChatHistoryView(
 @Composable
 fun ChatHistoryShowChatsView(
     modifier: Modifier = Modifier,
+    isLoadingNextPage: Boolean,
     chats: List<Chat>,
     onChatSelected: (chatId: Int) -> Unit,
     onRemoveChat: (chatId: Int) -> Unit,
     onLoadNextPage: () -> Unit,
 ) {
     val listState = rememberLazyListState()
+    val overscrollEffect = rememberOverscrollEffect()
 
     LaunchedEffect(listState, chats.size) {
         snapshotFlow {
@@ -151,13 +163,48 @@ fun ChatHistoryShowChatsView(
             }
     }
 
+    val loadingPullThreshold = with(LocalDensity.current) {
+        LOADING_PULL_THRESHOLD.toPx()
+    }
+    var loadingPullDistance by remember(chats.size) { mutableFloatStateOf(0f) }
+    val showLoadingIndicator = loadingPullDistance >= loadingPullThreshold
+    val loadingPullConnection = remember(isLoadingNextPage, loadingPullThreshold) {
+        object : NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (isLoadingNextPage && source == NestedScrollSource.UserInput) {
+                    if (consumed.y > 0f) {
+                        loadingPullDistance = 0f
+                    }
+                    if (available.y < 0f) {
+                        loadingPullDistance =
+                            (loadingPullDistance - available.y * (1f - LOADING_SCROLL_RESISTANCE))
+                                .coerceAtMost(loadingPullThreshold)
+                        return Offset(0f, available.y * LOADING_SCROLL_RESISTANCE)
+                    }
+                }
+                return Offset.Zero
+            }
+        }
+    }
+
+    LaunchedEffect(isLoadingNextPage) {
+        if (!isLoadingNextPage) loadingPullDistance = 0f // reset loadingPullDistance
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag(ChatHistoryTestTags.LIST),
+            .testTag(ChatHistoryTestTags.LIST)
+            .nestedScroll(loadingPullConnection),
         state = listState,
+        overscrollEffect = if (isLoadingNextPage) null else overscrollEffect,
         contentPadding = PaddingValues(MaterialTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         items(
             items = chats,
@@ -170,8 +217,26 @@ fun ChatHistoryShowChatsView(
                 onDelete = { onRemoveChat(chat.id) },
             )
         }
+
+        if (isLoadingNextPage && showLoadingIndicator) {
+            item(
+                contentType = { "loading_item" },
+            ) {
+                @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+                LoadingIndicator(
+                    modifier = Modifier
+                        .padding(MaterialTheme.spacing.medium),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
+
+
 }
+
+private val LOADING_PULL_THRESHOLD = 64.dp
+private const val LOADING_SCROLL_RESISTANCE = 0.75f
 
 @ThemePreviews
 @Preview
