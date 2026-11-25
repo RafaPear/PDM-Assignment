@@ -35,16 +35,18 @@ fun ActiveChatScreen(
     val chatsPaged = viewModel.getChatPaged(pageSize = 20)
         .collectAsStateWithLifecycle(initialValue = emptyList()).value
 
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = true,
         drawerContent = {
             AppDrawerContent(
                 chats = chatsPaged,
+                activeChatId = viewModel.chat.id.takeIf { it > 0 },
                 onNewChat = onNewChat,
                 onSelectChat = onSelectChat,
                 onNavigateToSettings = onNavigateToSettings,
-                onNavigateToAbout = onNavigateToAbout
+                onNavigateToAbout = onNavigateToAbout,
             )
         }
     ) {

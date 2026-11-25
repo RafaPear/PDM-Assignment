@@ -104,14 +104,12 @@ fun SharedTransitionScope.DroidMentorNavigation() {
                 viewModel = viewModel,
                 onNewChat = {
                     navController.navigate(ActiveChatRoute(chatId = null)) {
-                        popUpTo(ActiveChatRoute()) { saveState = false } // remove backstack
-                        launchSingleTop = true
+                        popUpTo<ActiveChatRoute> { inclusive = true }
                     }
                 },
                 onSelectChat = { chatId ->
                     navController.navigate(ActiveChatRoute(chatId = chatId)) {
-                        popUpTo(ActiveChatRoute()) { saveState = false }
-                        launchSingleTop = true
+                        popUpTo<ActiveChatRoute> { inclusive = true }
                     }
                 },
                 onNavigateToAbout = {
