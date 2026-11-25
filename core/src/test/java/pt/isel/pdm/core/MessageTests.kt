@@ -1,9 +1,8 @@
-package pt.isel.core
+package pt.isel.pdm.core
 
 import pt.isel.pdm.core.ChatError.EmptyMessage
-import pt.isel.pdm.core.Message
-import pt.isel.pdm.core.NonSuccess
-import pt.isel.pdm.core.Success
+import pt.isel.pdm.utils.NonSuccess
+import pt.isel.pdm.utils.Success
 import kotlin.test.Test
 import kotlin.test.assertTrue
 

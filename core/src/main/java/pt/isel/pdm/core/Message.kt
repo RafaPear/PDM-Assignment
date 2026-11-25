@@ -1,5 +1,9 @@
 package pt.isel.pdm.core
 
+import pt.isel.pdm.utils.Either
+import pt.isel.pdm.utils.failure
+import pt.isel.pdm.utils.success
+
 /**
  * Base class for the messages of a [Chat].
  *

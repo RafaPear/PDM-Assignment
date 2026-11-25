@@ -31,7 +31,7 @@ import pt.isel.pdm.app.ui.theme.spacing
 import pt.isel.pdm.app.ui.utils.LoadingPage
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
-import pt.isel.pdm.core.fold
+import pt.isel.pdm.utils.fold
 
 @Composable
 fun ActiveChatView(

@@ -72,6 +72,7 @@ dependencies {
 
     // Modules
     implementation(project(":core"))
+    implementation(project(":utils"))
 
     // Compose/Android
     implementation(platform(libs.androidx.compose.bom))
@@ -87,8 +88,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.kotlinx.serialization.json)
+
+    // Testing
     implementation(libs.coil.compose)
     testImplementation(libs.junit)
+    testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -1,11 +1,8 @@
-package pt.isel.core
+package pt.isel.pdm.core
 
-import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.ChatError
-import pt.isel.pdm.core.Message
-import pt.isel.pdm.core.NonSuccess
-import pt.isel.pdm.core.Success
-import pt.isel.pdm.core.fold
+import pt.isel.pdm.utils.NonSuccess
+import pt.isel.pdm.utils.Success
+import pt.isel.pdm.utils.fold
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
