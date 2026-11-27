@@ -12,7 +12,7 @@ enum class Severity {
 
 interface AppError {
     val message: String
-    val severity: Severity get() = Severity.CRITICAL
+    val severity: Severity
 }
 
 abstract class BasicViewModel : ViewModel() {

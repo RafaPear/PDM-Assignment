@@ -35,9 +35,9 @@ private const val DISABLED_ICON_ALPHA = 0.38f
 
 @Composable
 fun ChatInputBar(
-    modifier: Modifier = Modifier,
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
     isSending: Boolean = false,
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
@@ -62,7 +62,7 @@ fun ChatInputBar(
             placeholder = {
                 Text(
                     text = stringResource(R.string.message_placeholder),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
             },
             shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius),
@@ -82,11 +82,13 @@ fun ChatInputBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = stringResource(R.string.send),
-                    tint = if (inputText.isNotBlank())
+                    tint = if (inputText.isNotBlank()) {
                         MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface.copy(
-                        alpha = DISABLED_ICON_ALPHA
-                    ),
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = DISABLED_ICON_ALPHA,
+                        )
+                    },
                 )
             }
         } else {
@@ -107,7 +109,7 @@ fun ChatInputBar(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatInputBarIdlePreview(
+private fun ChatInputBarIdlePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -125,7 +127,7 @@ fun ChatInputBarIdlePreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatInputBarSendingPreview(
+private fun ChatInputBarSendingPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

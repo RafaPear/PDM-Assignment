@@ -32,8 +32,8 @@ object LoadingPageTestTags {
 
 @Composable
 fun LoadingPage(
-    modifier: Modifier = Modifier,
     description: String,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
@@ -44,8 +44,8 @@ fun LoadingPage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
             MaterialTheme.spacing.medium,
-            Alignment.CenterVertically
-        )
+            Alignment.CenterVertically,
+        ),
     ) {
         CircularProgressIndicator(
             modifier = Modifier.testTag(LoadingPageTestTags.INDICATOR),
@@ -60,40 +60,42 @@ fun LoadingPage(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @Composable
 @ThemePreviews
 @Preview
-fun LoadingPagePreview(
+private fun LoadingPagePreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.background),
         ) {
             LoadingPage(
-                description = "Loading..."
+                description = "Loading...",
             )
         }
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @Composable
 @ThemePreviews
 @Preview
-fun LoadingPageOnRealScreenPreview(
+private fun LoadingPageOnRealScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatScreenPreview(
-            dynamicColor = dynamicColor
+            dynamicColor = dynamicColor,
         )
 
         LoadingPage(
-            description = "Loading..."
+            description = "Loading...",
         )
     }
 }

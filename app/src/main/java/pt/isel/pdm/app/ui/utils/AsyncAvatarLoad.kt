@@ -37,9 +37,9 @@ private val INDICATOR_STROKE_WIDTH = 2.dp
 
 @Composable
 fun AsyncAvatarLoad(
-    modifier: Modifier = Modifier,
     data: Any?,
     @StringRes description: Int,
+    modifier: Modifier = Modifier,
     onError: @Composable () -> Unit = {
         Icon(
             Icons.Default.AccountCircle,
@@ -92,9 +92,10 @@ fun AsyncAvatarLoad(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AsyncAvatarLoadImagePreview(
+private fun AsyncAvatarLoadImagePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -110,9 +111,10 @@ fun AsyncAvatarLoadImagePreview(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AsyncAvatarLoadIconPreview(
+private fun AsyncAvatarLoadIconPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

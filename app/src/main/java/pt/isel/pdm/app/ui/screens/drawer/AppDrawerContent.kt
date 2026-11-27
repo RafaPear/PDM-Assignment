@@ -52,11 +52,11 @@ private const val DEFAULT_DRAWER_WIDTH_FRACTION = 0.8f
 @Composable
 fun AppDrawerContent(
     chats: List<Chat>,
-    modifier: Modifier = Modifier,
     onNewChat: () -> Unit,
     onSelectChat: (Int) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
+    modifier: Modifier = Modifier,
     activeChatId: Int? = null,
     drawerWidthFraction: Float = DEFAULT_DRAWER_WIDTH_FRACTION,
 ) {
@@ -271,10 +271,11 @@ private fun DrawerFooter(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Preview
 @Composable
-fun AppDrawerContentPreview(
+private fun AppDrawerContentPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

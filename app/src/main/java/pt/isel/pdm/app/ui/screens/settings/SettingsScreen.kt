@@ -19,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,28 +39,30 @@ import pt.isel.pdm.app.ui.utils.LoadingPage
 fun SettingsScreen(
     state: SettingsScreenState,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     onApiKeyChange: (String) -> Unit = {},
     onSave: () -> Unit = {},
-    onSaveErrorDismissed: () -> Unit = {},
-    onSaveConfirmationShown: () -> Unit = {}
+    onSaveErrorDismiss: () -> Unit = {},
+    onSaveConfirmationShow: () -> Unit = {},
 ) {
     BackHandler(enabled = !state.isBackEnabled) { }
 
     val snackBarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.api_key_saved)
+    val currentOnSaveConfirmationShow by rememberUpdatedState(onSaveConfirmationShow)
 
     LaunchedEffect(state) {
         if (state is SettingsScreenState.Original && state.showSaveConfirmation) {
             snackBarHostState.showSnackbar(savedMessage)
-            onSaveConfirmationShown()
+            currentOnSaveConfirmationShow()
         }
     }
 
     AppScreen(
         title = stringResource(R.string.settings),
+        modifier = modifier,
         onBack = onBack,
-        //isBackEnabled = state.isBackEnabled, TODO
-        snackBarHost = { SnackbarHost(hostState = snackBarHostState) }
+        snackBarHost = { SnackbarHost(hostState = snackBarHostState) },
     ) { innerPadding ->
         val contentModifier = Modifier
             .fillMaxSize()
@@ -72,26 +76,26 @@ fun SettingsScreen(
             }
 
             is SettingsScreenState.LoadError -> {
-                LoadErrorContent(modifier = contentModifier, onBack = onBack)
+                LoadErrorContent(onBack = onBack, modifier = contentModifier)
             }
 
             is SettingsScreenState.WithValue -> {
                 SettingsForm(
                     state = state,
-                    modifier = contentModifier,
                     onApiKeyChange = onApiKeyChange,
-                    onSave = onSave
+                    onSave = onSave,
+                    modifier = contentModifier,
                 )
 
                 if (state is SettingsScreenState.SaveError) {
                     AlertDialog(
-                        onDismissRequest = onSaveErrorDismissed,
+                        onDismissRequest = onSaveErrorDismiss,
                         text = { Text(stringResource(R.string.settings_save_error)) },
                         confirmButton = {
-                            TextButton(onClick = onSaveErrorDismissed) {
+                            TextButton(onClick = onSaveErrorDismiss) {
                                 Text(stringResource(R.string.dismiss))
                             }
-                        }
+                        },
                     )
                 }
             }
@@ -101,18 +105,18 @@ fun SettingsScreen(
 
 @Composable
 private fun LoadErrorContent(
-    modifier: Modifier,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(R.string.settings_load_error),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.error
+            color = MaterialTheme.colorScheme.error,
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -126,9 +130,9 @@ private fun LoadErrorContent(
 @Composable
 private fun SettingsForm(
     state: SettingsScreenState.WithValue,
-    modifier: Modifier,
     onApiKeyChange: (String) -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val showValidationError = state.isValidationFeedbackVisible && !state.isApiKeyValid
 
@@ -136,7 +140,7 @@ private fun SettingsForm(
         Text(
             text = stringResource(R.string.gemini_api_configuration),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -154,7 +158,7 @@ private fun SettingsForm(
             } else {
                 null
             },
-            visualTransformation = PasswordVisualTransformation()
+            visualTransformation = PasswordVisualTransformation(),
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
@@ -162,7 +166,7 @@ private fun SettingsForm(
         Text(
             text = stringResource(R.string.api_key_storage_info),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
@@ -170,7 +174,7 @@ private fun SettingsForm(
         Button(
             onClick = onSave,
             enabled = state.isSaveEnabled,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
             val buttonLabel = if (state is SettingsScreenState.Saving) {
                 R.string.saving
@@ -182,16 +186,17 @@ private fun SettingsForm(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun SettingsScreenPreview(
+private fun SettingsScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean
+    dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         SettingsScreen(
             state = SettingsScreenState.Original(),
-            onBack = {}
+            onBack = {},
         )
     }
 }

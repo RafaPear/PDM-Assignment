@@ -41,7 +41,7 @@ object FadingBrush {
      */
     fun top(
         color: Color,
-        startY: Float = 0f,
+        startY: Float = 0.0f,
         endY: Float = Float.POSITIVE_INFINITY,
     ): Brush = Brush.verticalGradient(
         colorStops = arrayOf(
@@ -109,11 +109,11 @@ fun Modifier.fadingEdge(
 
         FadingEdge.BOTTOM -> {
             val startY = -extraPx
-            val endY = height
+
             Triple(
                 Offset(0f, startY),
                 Size(width, height + extraPx),
-                FadingBrush.bottom(color, startY = startY, endY = endY),
+                FadingBrush.bottom(color, startY = startY, endY = height),
             )
         }
     }

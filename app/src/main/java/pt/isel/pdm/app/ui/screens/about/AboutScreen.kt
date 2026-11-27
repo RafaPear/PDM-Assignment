@@ -22,14 +22,18 @@ import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
 
-
 @Composable
 fun AboutScreen(
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     authors: List<Author> = Author.DEFAULT_AUTHORS,
     withAvatar: Boolean = true,
 ) {
-    AppScreen(title = stringResource(R.string.about), onBack = onBack) { innerPadding ->
+    AppScreen(
+        title = stringResource(R.string.about),
+        modifier = modifier,
+        onBack = onBack,
+    ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -73,7 +77,7 @@ fun AboutScreen(
 @Preview
 @ThemePreviews
 @Composable
-fun AboutScreenPreview(
+private fun AboutScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -85,7 +89,7 @@ fun AboutScreenPreview(
 @Preview
 @ThemePreviews
 @Composable
-fun AboutScreenPreviewWithIcon(
+private fun AboutScreenPreviewWithIcon(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -93,4 +97,3 @@ fun AboutScreenPreviewWithIcon(
         AboutScreen(onBack = {}, withAvatar = false)
     }
 }
-

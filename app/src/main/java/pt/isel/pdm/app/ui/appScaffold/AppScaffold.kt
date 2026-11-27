@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ object AppScreenTestTags {
  * @param floatingActionButton Optional composable for a floating action button.
  * @param content The main screen content composable receiving scaffold [PaddingValues].
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScreen(
     title: String,
@@ -119,7 +121,7 @@ fun AppScreen(
     if (error != null) {
         AppErrorDialog(
             error = error,
-            onDismissError = onDismissError ?: { },
+            onDismissError = onDismissError ?: {},
         )
     }
 }
@@ -127,12 +129,14 @@ fun AppScreen(
 /**
  * Renders the navigation icon (Drawer menu icon or Back arrow) in the top app bar.
  *
+ * @param modifier The modifier to apply to the navigation icon container.
  * @param onOpenDrawer Callback triggered when drawer icon is clicked.
  * @param onBack Callback triggered when back arrow is clicked.
  * @param isBackEnabled Whether the back button is enabled for user interaction.
  */
 @Composable
 fun NavigationIcon(
+    modifier: Modifier = Modifier,
     onOpenDrawer: (() -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     isBackEnabled: Boolean = true,
@@ -141,7 +145,7 @@ fun NavigationIcon(
         onOpenDrawer != null -> {
             IconButton(
                 onClick = onOpenDrawer,
-                modifier = Modifier.testTag(AppScreenTestTags.DRAWER_BUTTON),
+                modifier = modifier.testTag(AppScreenTestTags.DRAWER_BUTTON),
             ) {
                 Icon(
                     imageVector = Icons.Default.Menu,
@@ -154,7 +158,7 @@ fun NavigationIcon(
             IconButton(
                 onClick = onBack,
                 enabled = isBackEnabled,
-                modifier = Modifier.testTag(AppScreenTestTags.BACK_BUTTON),
+                modifier = modifier.testTag(AppScreenTestTags.BACK_BUTTON),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -170,9 +174,10 @@ private data class SampleError(
     override val severity: Severity,
 ) : AppError
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AppScreenPreview(
+private fun AppScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -186,9 +191,10 @@ fun AppScreenPreview(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AppScreenInfoPreview(
+private fun AppScreenInfoPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -203,9 +209,10 @@ fun AppScreenInfoPreview(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AppScreenWarningPreview(
+private fun AppScreenWarningPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -223,9 +230,10 @@ fun AppScreenWarningPreview(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun AppScreenCriticalPreview(
+private fun AppScreenCriticalPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

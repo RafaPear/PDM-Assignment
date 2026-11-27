@@ -93,7 +93,7 @@ fun AuthorCard(
 @Preview
 @ThemePreviews
 @Composable
-fun AuthorCardPreview(
+private fun AuthorCardPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -108,7 +108,7 @@ fun AuthorCardPreview(
 @Preview
 @ThemePreviews
 @Composable
-fun AuthorCardPreviewWithIcon(
+private fun AuthorCardPreviewWithIcon(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

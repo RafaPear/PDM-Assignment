@@ -30,17 +30,24 @@ private val TOTAL_RESPONSE_ANIMATION_DURATION = 1.seconds
 fun MessageBubble(
     text: String,
     isUser: Boolean,
+    modifier: Modifier = Modifier,
     isAnimated: Boolean = false,
     onAnimationComplete: (() -> Unit)? = null,
 ) = if (isUser) {
-    MessageBubbleUser(text)
+    MessageBubbleUser(text = text, modifier = modifier)
 } else {
-    MessageBubbleAssistant(text, isAnimated, onAnimationComplete)
+    MessageBubbleAssistant(
+        text = text,
+        isAnimated = isAnimated,
+        modifier = modifier,
+        onAnimationComplete = onAnimationComplete,
+    )
 }
 
 @Composable
 fun MessageBubbleUser(
     text: String,
+    modifier: Modifier = Modifier,
     backGroundColor: Color = MaterialTheme.colorScheme.primary,
     textColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
@@ -52,7 +59,7 @@ fun MessageBubbleUser(
     )
 
     Box(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.CenterEnd,
     ) {
         Box(
@@ -76,6 +83,7 @@ fun MessageBubbleUser(
 fun MessageBubbleAssistant(
     text: String,
     isAnimated: Boolean,
+    modifier: Modifier = Modifier,
     onAnimationComplete: (() -> Unit)? = null,
     backGroundColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
     textColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -88,7 +96,7 @@ fun MessageBubbleAssistant(
     )
 
     Box(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
@@ -121,7 +129,7 @@ fun MessageBubbleAssistant(
 @ThemePreviews
 @Preview
 @Composable
-fun MessageBubbleUserPreview(
+private fun MessageBubbleUserPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -139,7 +147,7 @@ fun MessageBubbleUserPreview(
 @ThemePreviews
 @Preview
 @Composable
-fun MessageBubbleAssistantPreview(
+private fun MessageBubbleAssistantPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

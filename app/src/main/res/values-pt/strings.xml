@@ -10,8 +10,6 @@
     <string name="send">Enviar</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
-    <string name="previous">Anterior</string>
-    <string name="next">Seguinte</string>
     <string name="loading">A carregar&#8230;</string>
     <string name="info">Informação</string>
     <string name="warning">Aviso</string>
@@ -38,8 +36,6 @@
 
     <!-- Active Chat Screen -->
     <string name="message_placeholder">Mensagem para o DroidMentor&#8230;</string>
-    <string name="sample_assistant_message">Olá! Claro que posso ajudar com isso.</string>
-    <string name="sample_user_message">Preciso de ajuda com PDM.</string>
 
     <!-- Settings Screen -->
     <string name="gemini_api_configuration">Configuração da API Gemini</string>

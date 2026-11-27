@@ -29,8 +29,12 @@ fun TitleScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AppScreen(title = stringResource(R.string.app_title)) { innerPadding ->
+    AppScreen(
+        title = stringResource(R.string.app_title),
+        modifier = modifier,
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -90,9 +94,10 @@ fun TitleScreen(
     }
 }
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Composable
-fun TitleScreenPreview(
+private fun TitleScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

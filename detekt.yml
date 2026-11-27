@@ -19,6 +19,9 @@ style:
     excludes: [ '**/ui/theme/**', '**/test/**', '**/androidTest/**' ]
   UnusedImports:
     active: true
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated: [ 'Preview', 'ThemePreviews', 'Composable' ]
   WildcardImport:
     active: false
   ForbiddenComment:

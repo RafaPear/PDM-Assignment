@@ -26,6 +26,11 @@ import pt.isel.pdm.utils.success
  * produce new immutable instances. Outside this module, use the public constructor
  * (empty chat) or [Chat.restore] (chat with pre-selected messages).
  */
+/**
+ * A type alias for the result of a chat operation.
+ */
+typealias ChatResult = Either<ChatError, Chat>
+
 // @ConsistentCopyVisibility makes the generated copy() (and componentN) follow the
 // visibility of the constructor
 @ConsistentCopyVisibility
@@ -40,11 +45,6 @@ data class Chat private constructor(
 
     val size: Int
         get() = messages.size
-
-    /**
-     * A type alias for the result of a chat operation.
-     */
-    typealias ChatResult = Either<ChatError, Chat>
 
     /**
      * Appends a user message to the end of this chat.

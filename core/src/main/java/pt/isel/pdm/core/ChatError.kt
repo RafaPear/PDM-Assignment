@@ -1,7 +1,5 @@
 package pt.isel.pdm.core
 
-import pt.isel.pdm.utils.Either
-
 sealed class ChatError(val message: String) {
     data object EmptyMessage :
         ChatError("Message content cannot be blank")
@@ -21,5 +19,3 @@ sealed class ChatError(val message: String) {
     data object InvalidMessageOrder :
         ChatError("Invalid message order: messages must strictly alternate between user and assistant")
 }
-
-typealias ChatResult = Either<ChatError, Chat>

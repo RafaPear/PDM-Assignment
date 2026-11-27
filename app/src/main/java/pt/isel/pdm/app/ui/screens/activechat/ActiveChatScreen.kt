@@ -21,20 +21,18 @@ import pt.isel.pdm.utils.onFailure
 
 @Composable
 fun ActiveChatScreen(
-    modifier: Modifier = Modifier,
     viewModel: ActiveChatViewModel,
     onSelectChat: (Int) -> Unit,
-    // onDeleteChat: (Int) -> Unit, TODO: Implement
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
     onNewChat: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val chatsPaged = viewModel.getChatPaged(pageSize = 20)
         .collectAsStateWithLifecycle(initialValue = emptyList()).value
-
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -48,7 +46,7 @@ fun ActiveChatScreen(
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToAbout = onNavigateToAbout,
             )
-        }
+        },
     ) {
         ActiveChatView(
             modifier = modifier,
@@ -64,15 +62,16 @@ fun ActiveChatScreen(
                 viewModel.onSendMessage(text)
             },
             onCancel = viewModel::onCancel,
-            onRendered = viewModel::onRendered,
+            onRender = viewModel::onRendered,
         )
     }
 }
 
+@Suppress("ViewModelInjection")
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatScreenPreview(
+internal fun ActiveChatScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -103,15 +102,13 @@ fun ActiveChatScreenPreview(
         ),
     ).onFailure { Chat(1, "Preview Chat") }
 
-
     val dummyRepository = FakeChatRepository(listOf(dummyChat))
     val dummyViewModel: ActiveChatViewModel = viewModel(
         factory = ActiveChatViewModel.factory(
             activeChatId = dummyChat.id,
             chatRepository = dummyRepository,
-        )
+        ),
     )
-
 
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatScreen(

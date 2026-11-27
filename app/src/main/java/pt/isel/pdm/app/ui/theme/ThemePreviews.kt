@@ -8,16 +8,17 @@ class DynamicColorProvider : PreviewParameterProvider<Boolean> {
     override val values: Sequence<Boolean> = sequenceOf(false, true)
 }
 
+@Suppress("PreviewAnnotationNaming")
 @Preview(
     name = "Light Mode",
     group = "Themes",
     showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_NO
+    uiMode = Configuration.UI_MODE_NIGHT_NO,
 )
 @Preview(
     name = "Dark Mode",
     group = "Themes",
     showBackground = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
 )
 annotation class ThemePreviews

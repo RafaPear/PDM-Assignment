@@ -22,11 +22,10 @@ data class Dimensions(
     val cornerRadius: Dp = 16.dp,
 )
 
+@Suppress("CompositionLocalAllowlist")
 val LocalDimensions = staticCompositionLocalOf { Dimensions() }
-
 
 // How you can access the dimensions:
 val MaterialTheme.dimensions: Dimensions
     @Composable
     get() = LocalDimensions.current
-

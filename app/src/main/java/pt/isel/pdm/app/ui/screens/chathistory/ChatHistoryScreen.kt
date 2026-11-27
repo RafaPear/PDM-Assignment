@@ -17,8 +17,8 @@ import pt.isel.pdm.core.Chat
 
 @Composable
 fun ChatHistoryScreen(
-    modifier: Modifier = Modifier,
     viewModel: ChatHistoryViewModel,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onOpenDrawer: (() -> Unit)? = null,
     newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
@@ -30,7 +30,7 @@ fun ChatHistoryScreen(
         state = state,
         onBack = onBack,
         onOpenDrawer = onOpenDrawer,
-        onChatSelected = { chatId -> viewModel.onChatSelected(chatId) },
+        onChatSelect = { chatId -> viewModel.onChatSelected(chatId) },
         onNewChat = viewModel::onNewChat,
         onLoadNextPage = viewModel::loadNextPage,
         onRemoveChat = viewModel::onRemoveChat,
@@ -39,10 +39,11 @@ fun ChatHistoryScreen(
     )
 }
 
+@Suppress("UnusedPrivateMember", "ViewModelInjection")
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryScreenPreview(
+private fun ChatHistoryScreenPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -54,7 +55,7 @@ fun ChatHistoryScreenPreview(
         factory = ChatHistoryViewModel.factory(
             onChatSelected = {},
             chatRepository = dummyRepository,
-        )
+        ),
     )
 
     PDMAssignmentTheme(dynamicColor = dynamicColor) {

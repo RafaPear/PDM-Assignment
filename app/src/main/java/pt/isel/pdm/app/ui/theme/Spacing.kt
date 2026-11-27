@@ -21,12 +21,10 @@ data class Spacing(
     val huge: Dp = 48.dp,        // 48dp
 )
 
+@Suppress("CompositionLocalAllowlist")
 val LocalSpacing = staticCompositionLocalOf { Spacing() }
-
 
 // How you can access the spacing:
 val MaterialTheme.spacing: Spacing
     @Composable
     get() = LocalSpacing.current
-
-

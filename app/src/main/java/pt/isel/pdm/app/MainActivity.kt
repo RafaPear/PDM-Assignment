@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
@@ -31,12 +32,13 @@ import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 const val APP_TAG: String = "Android_Mentor"
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalSharedTransitionApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             PDMAssignmentTheme(
-                dynamicColor = false
+                dynamicColor = false,
             ) {
                 SharedTransitionLayout {
                     DroidMentorNavigation()
@@ -73,18 +75,21 @@ data object SettingsRoute
 @Serializable
 data object AboutRoute
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun SharedTransitionScope.DroidMentorNavigation() {
+fun SharedTransitionScope.DroidMentorNavigation(
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val app = LocalContext.current.applicationContext as DependenciesContainer
 
     // Initial screen is now a brand-new chat session (like ChatGPT Android app)
     val startDestination = ActiveChatRoute(chatId = null)
 
-
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
+        modifier = modifier,
     ) {
         composable<ActiveChatRoute> { backStackEntry ->
             val route: ActiveChatRoute = backStackEntry.toRoute()
@@ -92,32 +97,32 @@ fun SharedTransitionScope.DroidMentorNavigation() {
                 factory = ActiveChatViewModel.factory(
                     activeChatId = route.chatId,
                     chatRepository = app.chatRepository,
-                )
+                ),
             )
 
             ActiveChatScreen(
-                modifier = Modifier.sharedBounds(
-                    sharedContentState =
-                        rememberSharedContentState(key = ChatHistoryRoute.KEY_BOUNDS_ANIMATION),
-                    animatedVisibilityScope = this,
-                ),
                 viewModel = viewModel,
-                onNewChat = {
-                    navController.navigate(ActiveChatRoute(chatId = null)) {
-                        popUpTo<ActiveChatRoute> { inclusive = true }
-                    }
-                },
                 onSelectChat = { chatId ->
                     navController.navigate(ActiveChatRoute(chatId = chatId)) {
                         popUpTo<ActiveChatRoute> { inclusive = true }
                     }
                 },
+                onNavigateToSettings = {
+                    navController.navigate(SettingsRoute)
+                },
                 onNavigateToAbout = {
                     navController.navigate(AboutRoute)
                 },
-                onNavigateToSettings = {
-                    navController.navigate(SettingsRoute)
-                }
+                onNewChat = {
+                    navController.navigate(ActiveChatRoute(chatId = null)) {
+                        popUpTo<ActiveChatRoute> { inclusive = true }
+                    }
+                },
+                modifier = Modifier.sharedBounds(
+                    sharedContentState =
+                        rememberSharedContentState(key = ChatHistoryRoute.KEY_BOUNDS_ANIMATION),
+                    animatedVisibilityScope = this,
+                ),
             )
         }
 
@@ -125,7 +130,7 @@ fun SharedTransitionScope.DroidMentorNavigation() {
             TitleScreen(
                 onNavigateToHistory = { navController.navigate(ChatHistoryRoute) },
                 onNavigateToSettings = { navController.navigate(SettingsRoute) },
-                onNavigateToAbout = { navController.navigate(AboutRoute) }
+                onNavigateToAbout = { navController.navigate(AboutRoute) },
             )
         }
 
@@ -136,22 +141,22 @@ fun SharedTransitionScope.DroidMentorNavigation() {
                         navController.navigate(ActiveChatRoute(chatId = chatId))
                     },
                     chatRepository = app.chatRepository,
-                )
+                ),
             )
             ChatHistoryScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
                 modifier = Modifier.sharedBounds(
                     sharedContentState =
                         rememberSharedContentState(key = ChatHistoryRoute.KEY_BOUNDS_ANIMATION),
                     animatedVisibilityScope = this,
                 ),
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() },
             )
         }
 
         composable<SettingsRoute> {
             val viewModel: SettingsViewModel = viewModel(
-                factory = SettingsViewModel.factory(app.credentialsRepository)
+                factory = SettingsViewModel.factory(app.credentialsRepository),
             )
             val state by viewModel.state.collectAsState()
 
@@ -160,8 +165,8 @@ fun SharedTransitionScope.DroidMentorNavigation() {
                 onBack = { navController.popBackStack() },
                 onApiKeyChange = viewModel::onApiKeyChange,
                 onSave = viewModel::onSave,
-                onSaveErrorDismissed = viewModel::onSaveErrorDismissed,
-                onSaveConfirmationShown = viewModel::onSaveConfirmationShown
+                onSaveErrorDismiss = viewModel::onSaveErrorDismissed,
+                onSaveConfirmationShow = viewModel::onSaveConfirmationShown,
             )
         }
 

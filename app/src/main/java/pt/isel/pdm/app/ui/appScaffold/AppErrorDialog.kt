@@ -36,14 +36,15 @@ object AppErrorDialogTestTags {
 @Composable
 fun AppErrorDialog(
     error: AppError,
-    onDismissError: (() -> Unit),
+    modifier: Modifier = Modifier,
+    onDismissError: (() -> Unit) = {},
 ) {
     val context = LocalContext.current
 
     when (error.severity) {
         Severity.INFO -> {
             ErrorAlert(
-                modifier = Modifier.testTag(AppErrorDialogTestTags.INFO_DIALOG),
+                modifier = modifier.testTag(AppErrorDialogTestTags.INFO_DIALOG),
                 title = stringResource(R.string.info),
                 message = error.message,
                 icon = Icons.Default.Info,
@@ -56,7 +57,7 @@ fun AppErrorDialog(
 
         Severity.WARNING -> {
             ErrorAlert(
-                modifier = Modifier.testTag(AppErrorDialogTestTags.WARNING_DIALOG),
+                modifier = modifier.testTag(AppErrorDialogTestTags.WARNING_DIALOG),
                 title = stringResource(R.string.warning),
                 message = error.message,
                 icon = Icons.Default.Warning,
@@ -70,7 +71,7 @@ fun AppErrorDialog(
 
         Severity.CRITICAL -> {
             ErrorAlert(
-                modifier = Modifier.testTag(AppErrorDialogTestTags.CRITICAL_DIALOG),
+                modifier = modifier.testTag(AppErrorDialogTestTags.CRITICAL_DIALOG),
                 title = stringResource(R.string.critical_error),
                 message = error.message,
                 icon = Icons.Default.Error,

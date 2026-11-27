@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -59,12 +58,12 @@ object ChatHistoryTestTags {
 
 @Composable
 fun ChatHistoryView(
-    modifier: Modifier = Modifier,
     state: ChatHistoryUiState,
+    onChatSelect: (chatId: Int) -> Unit,
+    onNewChat: () -> Unit,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onOpenDrawer: (() -> Unit)? = null,
-    onChatSelected: (chatId: Int) -> Unit,
-    onNewChat: () -> Unit,
     onLoadNextPage: () -> Unit = {},
     onRemoveChat: (chatId: Int) -> Unit = {},
     onRetry: () -> Unit = {},
@@ -120,11 +119,11 @@ fun ChatHistoryView(
                         .padding(innerPadding),
                 ) {
                     ChatHistoryShowChatsView(
+                        chats = state.chats,
+                        onChatSelect = onChatSelect,
+                        onRemoveChat = onRemoveChat,
                         modifier = Modifier.weight(1f),
                         isLoadingNextPage = state.isLoadingNextPage,
-                        chats = state.chats,
-                        onChatSelected = onChatSelected,
-                        onRemoveChat = onRemoveChat,
                         onLoadNextPage = onLoadNextPage,
                     )
                 }
@@ -139,15 +138,15 @@ fun ChatHistoryView(
 
 @Composable
 fun ChatHistoryShowChatsView(
-    modifier: Modifier = Modifier,
-    isLoadingNextPage: Boolean,
     chats: List<Chat>,
-    onChatSelected: (chatId: Int) -> Unit,
+    onChatSelect: (chatId: Int) -> Unit,
     onRemoveChat: (chatId: Int) -> Unit,
-    onLoadNextPage: () -> Unit,
+    modifier: Modifier = Modifier,
+    isLoadingNextPage: Boolean = false,
+    onLoadNextPage: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
-    val overscrollEffect = rememberOverscrollEffect()
+    val currentOnLoadNextPage by rememberUpdatedState(onLoadNextPage)
 
     LaunchedEffect(listState, chats.size) {
         snapshotFlow {
@@ -158,7 +157,7 @@ fun ChatHistoryShowChatsView(
             .distinctUntilChanged()
             .collect { shouldLoad ->
                 if (shouldLoad) {
-                    onLoadNextPage()
+                    currentOnLoadNextPage()
                 }
             }
     }
@@ -201,7 +200,6 @@ fun ChatHistoryShowChatsView(
             .testTag(ChatHistoryTestTags.LIST)
             .nestedScroll(loadingPullConnection),
         state = listState,
-        overscrollEffect = if (isLoadingNextPage) null else overscrollEffect,
         contentPadding = PaddingValues(MaterialTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -213,7 +211,7 @@ fun ChatHistoryShowChatsView(
         ) { chat ->
             ChatHistoryItem(
                 chat = chat,
-                onClick = { onChatSelected(chat.id) },
+                onClick = { onChatSelect(chat.id) },
                 onDelete = { onRemoveChat(chat.id) },
             )
         }
@@ -222,8 +220,7 @@ fun ChatHistoryShowChatsView(
             item(
                 contentType = { "loading_item" },
             ) {
-                @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-                LoadingIndicator(
+                CircularProgressIndicator(
                     modifier = Modifier
                         .padding(MaterialTheme.spacing.medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -238,10 +235,11 @@ fun ChatHistoryShowChatsView(
 private val LOADING_PULL_THRESHOLD = 64.dp
 private const val LOADING_SCROLL_RESISTANCE = 0.75f
 
+@Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryViewLoadingPreview(
+private fun ChatHistoryViewLoadingPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -249,7 +247,7 @@ fun ChatHistoryViewLoadingPreview(
         ChatHistoryView(
             state = ChatHistoryUiState.Loading,
             onBack = {},
-            onChatSelected = {},
+            onChatSelect = {},
             onNewChat = {},
         )
     }
@@ -258,7 +256,7 @@ fun ChatHistoryViewLoadingPreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryViewEmptyPreview(
+private fun ChatHistoryViewEmptyPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -266,7 +264,7 @@ fun ChatHistoryViewEmptyPreview(
         ChatHistoryView(
             state = ChatHistoryUiState.Empty,
             onBack = {},
-            onChatSelected = {},
+            onChatSelect = {},
             onNewChat = {},
         )
     }
@@ -275,7 +273,7 @@ fun ChatHistoryViewEmptyPreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryViewShowChatsPreview(
+private fun ChatHistoryViewShowChatsPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -296,7 +294,7 @@ fun ChatHistoryViewShowChatsPreview(
         ChatHistoryView(
             state = ChatHistoryUiState.ShowChats(chats = sampleChats),
             onBack = {},
-            onChatSelected = {},
+            onChatSelect = {},
             onNewChat = {},
         )
     }
@@ -305,7 +303,7 @@ fun ChatHistoryViewShowChatsPreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryViewLoadingNextPagePreview(
+private fun ChatHistoryViewLoadingNextPagePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -329,7 +327,7 @@ fun ChatHistoryViewLoadingNextPagePreview(
                 isLoadingNextPage = true,
             ),
             onBack = {},
-            onChatSelected = {},
+            onChatSelect = {},
             onNewChat = {},
         )
     }
@@ -338,7 +336,7 @@ fun ChatHistoryViewLoadingNextPagePreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryViewErrorPreview(
+private fun ChatHistoryViewErrorPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -349,7 +347,7 @@ fun ChatHistoryViewErrorPreview(
                 severity = Severity.CRITICAL,
             ),
             onBack = {},
-            onChatSelected = {},
+            onChatSelect = {},
             onNewChat = {},
         )
     }

@@ -31,10 +31,11 @@ import pt.isel.pdm.core.Chat
 fun ChatHistoryItem(
     chat: Chat,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     onDelete: () -> Unit = {},
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
@@ -70,7 +71,7 @@ fun ChatHistoryItem(
 @ThemePreviews
 @Preview
 @Composable
-fun ChatHistoryItemPreview(
+private fun ChatHistoryItemPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

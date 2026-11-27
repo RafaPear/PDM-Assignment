@@ -39,14 +39,14 @@ import pt.isel.pdm.utils.fold
 
 @Composable
 fun ActiveChatView(
-    modifier: Modifier = Modifier,
     state: ActiveChatUiState,
     chat: Chat,
     onOpenDrawer: () -> Unit,
-    onNewChat: (() -> Unit)? = null,
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
-    onRendered: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    onNewChat: (() -> Unit)? = null,
+    onRender: () -> Unit = {},
     backGroundColor: Color = MaterialTheme.colorScheme.background,
 ) {
     val isWaitingOrDisplaying =
@@ -125,7 +125,7 @@ fun ActiveChatView(
                             text = message.content,
                             isUser = message is Message.MessageUser,
                             isAnimated = isAnimated,
-                            onAnimationComplete = if (isAnimated) onRendered else null,
+                            onAnimationComplete = if (isAnimated) onRender else null,
                         )
                     }
                 }
@@ -149,7 +149,7 @@ private fun createDummyChat(): Chat = Chat.restore(
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatViewLoadingPreview(
+private fun ActiveChatViewLoadingPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -168,7 +168,7 @@ fun ActiveChatViewLoadingPreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatViewIdlePreview(
+private fun ActiveChatViewIdlePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -187,7 +187,7 @@ fun ActiveChatViewIdlePreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatViewWaitingResponsePreview(
+private fun ActiveChatViewWaitingResponsePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -207,7 +207,7 @@ fun ActiveChatViewWaitingResponsePreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatViewDisplayingResponsePreview(
+private fun ActiveChatViewDisplayingResponsePreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {
@@ -228,7 +228,7 @@ fun ActiveChatViewDisplayingResponsePreview(
 @ThemePreviews
 @Preview
 @Composable
-fun ActiveChatViewDisplayErrorPreview(
+private fun ActiveChatViewDisplayErrorPreview(
     @PreviewParameter(DynamicColorProvider::class)
     dynamicColor: Boolean,
 ) {

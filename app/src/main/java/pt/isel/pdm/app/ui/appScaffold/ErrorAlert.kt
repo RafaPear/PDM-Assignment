@@ -27,15 +27,15 @@ object ErrorAlertTestTags {
 
 @Composable
 fun ErrorAlert(
-    modifier: Modifier = Modifier,
     title: String,
     message: String,
     icon: ImageVector,
     iconTint: Color,
+    confirmButtonText: String,
+    modifier: Modifier = Modifier,
     titleColor: Color = Color.Unspecified,
     messageColor: Color = Color.Unspecified,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    confirmButtonText: String,
     confirmButtonColor: Color = Color.Unspecified,
     isCriticalButton: Boolean = false,
     onConfirm: () -> Unit,
