@@ -52,11 +52,13 @@ private const val DEFAULT_DRAWER_WIDTH_FRACTION = 0.8f
 @Composable
 fun AppDrawerContent(
     chats: List<Chat>,
+    onNavigateToChatHistory: () -> Unit,
     onNewChat: () -> Unit,
     onSelectChat: (Int) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    newChatButtonModifier: Modifier = Modifier,
     activeChatId: Int? = null,
     drawerWidthFraction: Float = DEFAULT_DRAWER_WIDTH_FRACTION,
 ) {
@@ -74,7 +76,7 @@ fun AppDrawerContent(
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-            NewChatButton(onClick = onNewChat)
+            NewChatButton(onClick = onNewChat, modifier = newChatButtonModifier)
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
 
@@ -95,6 +97,7 @@ fun AppDrawerContent(
             DrawerFooter(
                 onNavigateToSettings = onNavigateToSettings,
                 onNavigateToAbout = onNavigateToAbout,
+                onNavigateToChatHistory = onNavigateToChatHistory,
             )
         }
     }
@@ -242,6 +245,7 @@ private fun ChatItemRow(
 private fun DrawerFooter(
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
+    onNavigateToChatHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -262,6 +266,18 @@ private fun DrawerFooter(
             icon = { Icon(Icons.Default.Info, contentDescription = null) },
             selected = false,
             onClick = onNavigateToAbout,
+            colors = NavigationDrawerItemDefaults.colors(
+                unselectedContainerColor = MaterialTheme.colorScheme.surface,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurface,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        )
+
+        NavigationDrawerItem(
+            label = { Text(stringResource(R.string.chat_history)) },
+            icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
+            selected = false,
+            onClick = onNavigateToChatHistory,
             colors = NavigationDrawerItemDefaults.colors(
                 unselectedContainerColor = MaterialTheme.colorScheme.surface,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurface,
@@ -291,6 +307,7 @@ private fun AppDrawerContentPreview(
             onSelectChat = {},
             onNavigateToSettings = {},
             onNavigateToAbout = {},
+            onNavigateToChatHistory = {},
         )
     }
 }

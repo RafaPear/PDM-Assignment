@@ -82,7 +82,8 @@ fun ActiveChatView(
                             backGroundColor,
                             extraFadeHeight = 1f,
                         )
-                        .navigationBarsPadding(),
+                        .navigationBarsPadding()
+                        .padding(MaterialTheme.spacing.medium),
                     onSendMessage = onSendMessage,
                     onCancel = onCancel,
                     isSending = isWaitingOrDisplaying,

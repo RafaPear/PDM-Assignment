@@ -22,6 +22,7 @@ import pt.isel.pdm.utils.onFailure
 @Composable
 fun ActiveChatScreen(
     viewModel: ActiveChatViewModel,
+    onNavigateToChatHistory: () -> Unit,
     onSelectChat: (Int) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAbout: () -> Unit,
@@ -41,10 +42,26 @@ fun ActiveChatScreen(
             AppDrawerContent(
                 chats = chatsPaged,
                 activeChatId = viewModel.chat.id.takeIf { it > 0 },
-                onNewChat = onNewChat,
-                onSelectChat = onSelectChat,
-                onNavigateToSettings = onNavigateToSettings,
-                onNavigateToAbout = onNavigateToAbout,
+                onNavigateToChatHistory = {
+                    scope.launch { drawerState.close() }
+                    onNavigateToChatHistory()
+                },
+                onNewChat = {
+                    scope.launch { drawerState.close() }
+                    onNewChat()
+                },
+                onSelectChat = { id ->
+                    scope.launch { drawerState.close() }
+                    onSelectChat(id)
+                },
+                onNavigateToSettings = {
+                    scope.launch { drawerState.close() }
+                    onNavigateToSettings()
+                },
+                onNavigateToAbout = {
+                    scope.launch { drawerState.close() }
+                    onNavigateToAbout()
+                },
             )
         },
     ) {
@@ -72,8 +89,7 @@ fun ActiveChatScreen(
 @Preview
 @Composable
 internal fun ActiveChatScreenPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     val dummyChat = Chat.restore(
         id = 1,
@@ -86,17 +102,13 @@ internal fun ActiveChatScreenPreview(
             "StateFlow is a state-holding observable flow that emits state updates" +
                     " to its collectors, making it ideal for Compose UIs.",
             "Can you explain state machines in mobile apps?",
-            "A state machine models an application or screen as a finite set of" +
-                    " explicit states and transitions triggered by actions.",
+            "A state machine models an application or screen as a finite set of" + " explicit states and transitions triggered by actions.",
             "How do we handle errors in state machines?",
-            "Errors can be represented as distinct error states (e.g. DisplayError)" +
-                    " or side effects to show messages.",
+            "Errors can be represented as distinct error states (e.g. DisplayError)" + " or side effects to show messages.",
             "What about pagination in chat lists?",
-            "Pagination loads chat items in chunks or pages," +
-                    " keeping memory usage low.",
+            "Pagination loads chat items in chunks or pages," + " keeping memory usage low.",
             "How does LazyColumn handle large chat histories?",
-            "LazyColumn only renders the items currently visible on screen," +
-                    " reusing item slots dynamically as the user scrolls.",
+            "LazyColumn only renders the items currently visible on screen," + " reusing item slots dynamically as the user scrolls.",
             "That's awesome! Thanks for explaining everything.",
             "You're very welcome! Let me know if you have any questions.",
         ),
@@ -113,6 +125,7 @@ internal fun ActiveChatScreenPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatScreen(
             viewModel = dummyViewModel,
+            onNavigateToChatHistory = {},
             onSelectChat = {},
             onNavigateToSettings = {},
             onNavigateToAbout = {},

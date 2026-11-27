@@ -20,7 +20,6 @@ fun ChatHistoryScreen(
     viewModel: ChatHistoryViewModel,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    onOpenDrawer: (() -> Unit)? = null,
     newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -29,7 +28,6 @@ fun ChatHistoryScreen(
         modifier = modifier,
         state = state,
         onBack = onBack,
-        onOpenDrawer = onOpenDrawer,
         onChatSelect = { chatId -> viewModel.onChatSelected(chatId) },
         onNewChat = viewModel::onNewChat,
         onLoadNextPage = viewModel::loadNextPage,

@@ -2,7 +2,6 @@ package pt.isel.pdm.app.ui.screens.chathistory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -63,7 +62,6 @@ fun ChatHistoryView(
     onNewChat: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    onOpenDrawer: (() -> Unit)? = null,
     onLoadNextPage: () -> Unit = {},
     onRemoveChat: (chatId: Int) -> Unit = {},
     onRetry: () -> Unit = {},
@@ -72,7 +70,6 @@ fun ChatHistoryView(
     AppScreen(
         title = stringResource(R.string.chat_history),
         onBack = onBack,
-        onOpenDrawer = onOpenDrawer,
         error = state as? AppError,
         onDismissError = onRetry,
         floatingActionButton = {
@@ -113,20 +110,14 @@ fun ChatHistoryView(
             }
 
             is ChatHistoryUiState.ShowChats -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                ) {
-                    ChatHistoryShowChatsView(
-                        chats = state.chats,
-                        onChatSelect = onChatSelect,
-                        onRemoveChat = onRemoveChat,
-                        modifier = Modifier.weight(1f),
-                        isLoadingNextPage = state.isLoadingNextPage,
-                        onLoadNextPage = onLoadNextPage,
-                    )
-                }
+                ChatHistoryShowChatsView(
+                    chats = state.chats,
+                    onChatSelect = onChatSelect,
+                    onRemoveChat = onRemoveChat,
+                    modifier = Modifier,
+                    isLoadingNextPage = state.isLoadingNextPage,
+                    onLoadNextPage = onLoadNextPage,
+                )
             }
 
             is ChatHistoryUiState.Error -> {

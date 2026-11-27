@@ -62,12 +62,14 @@ class MainActivity : ComponentActivity() {
 data object TitleRoute
 
 @Serializable
-data object ChatHistoryRoute {
-    const val KEY_BOUNDS_ANIMATION = "KEY_BOUNDS_ANIMATION"
-}
+data object ChatHistoryRoute
 
 @Serializable
-data class ActiveChatRoute(val chatId: Int? = null)
+data class ActiveChatRoute(val chatId: Int? = null) {
+    companion object {
+        const val KEY_BOUNDS_ANIMATION = "KEY_BOUNDS_ANIMATION"
+    }
+}
 
 @Serializable
 data object SettingsRoute
@@ -102,6 +104,9 @@ fun SharedTransitionScope.DroidMentorNavigation(
 
             ActiveChatScreen(
                 viewModel = viewModel,
+                onNavigateToChatHistory = {
+                    navController.navigate(ChatHistoryRoute)
+                },
                 onSelectChat = { chatId ->
                     navController.navigate(ActiveChatRoute(chatId = chatId)) {
                         popUpTo<ActiveChatRoute> { inclusive = true }
@@ -120,7 +125,7 @@ fun SharedTransitionScope.DroidMentorNavigation(
                 },
                 modifier = Modifier.sharedBounds(
                     sharedContentState =
-                        rememberSharedContentState(key = ChatHistoryRoute.KEY_BOUNDS_ANIMATION),
+                        rememberSharedContentState(key = ActiveChatRoute.KEY_BOUNDS_ANIMATION),
                     animatedVisibilityScope = this,
                 ),
             )
@@ -148,7 +153,7 @@ fun SharedTransitionScope.DroidMentorNavigation(
                 onBack = { navController.popBackStack() },
                 modifier = Modifier.sharedBounds(
                     sharedContentState =
-                        rememberSharedContentState(key = ChatHistoryRoute.KEY_BOUNDS_ANIMATION),
+                        rememberSharedContentState(key = ActiveChatRoute.KEY_BOUNDS_ANIMATION),
                     animatedVisibilityScope = this,
                 ),
             )
