@@ -37,7 +37,6 @@ import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
-import pt.isel.pdm.app.ui.utils.LoadingPage
 import pt.isel.pdm.core.Chat
 
 object ChatHistoryTestTags {
@@ -76,11 +75,14 @@ fun ChatHistoryView(
     ) { innerPadding ->
         when (state) {
             is ChatHistoryUiState.Loading -> {
-                LoadingPage(
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .testTag(ChatHistoryTestTags.LOADING),
-                    description = stringResource(R.string.loading),
+                ChatHistoryShowChatsView(
+                    chats = emptyList(),
+                    innerPadding = innerPadding,
+                    onChatSelect = {},
+                    onRemoveChat = {},
+                    modifier = Modifier,
+                    skeletonCount = ChatHistoryViewModel.PAGE_SIZE,
+                    onLoadNextPage = {},
                 )
             }
 
@@ -101,12 +103,16 @@ fun ChatHistoryView(
             }
 
             is ChatHistoryUiState.ShowChats -> {
+                val skeletonCount =
+                    if (state.isLoadingNextPage) ChatHistoryViewModel.PAGE_SIZE / 2
+                    else 0
                 ChatHistoryShowChatsView(
                     chats = state.chats,
+                    innerPadding = innerPadding,
                     onChatSelect = onChatSelect,
                     onRemoveChat = onRemoveChat,
                     modifier = Modifier,
-                    isLoadingNextPage = state.isLoadingNextPage,
+                    skeletonCount = skeletonCount,
                     onLoadNextPage = onLoadNextPage,
                 )
             }
@@ -121,10 +127,11 @@ fun ChatHistoryView(
 @Composable
 fun ChatHistoryShowChatsView(
     chats: List<Chat>,
+    innerPadding: PaddingValues,
     onChatSelect: (chatId: Int) -> Unit,
     onRemoveChat: (chatId: Int) -> Unit,
     modifier: Modifier = Modifier,
-    isLoadingNextPage: Boolean = false,
+    skeletonCount: Int = 0,
     onLoadNextPage: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
@@ -138,7 +145,7 @@ fun ChatHistoryShowChatsView(
             // Emits only when the threshold state changes (false -> true or true -> false)
             .distinctUntilChanged()
             .collect { shouldLoad ->
-                if (shouldLoad && !isLoadingNextPage) {
+                if (shouldLoad && skeletonCount == 0) {
                     currentOnLoadNextPage()
                 }
             }
@@ -147,9 +154,10 @@ fun ChatHistoryShowChatsView(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
+            .padding(all = MaterialTheme.spacing.medium)
             .testTag(ChatHistoryTestTags.LIST),
         state = listState,
-        contentPadding = PaddingValues(MaterialTheme.spacing.medium),
+        contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -165,9 +173,9 @@ fun ChatHistoryShowChatsView(
             )
         }
 
-        if (isLoadingNextPage) {
+        if (skeletonCount > 0) {
             items(
-                count = ChatHistoryViewModel.PAGE_SIZE / 2,
+                count = skeletonCount,
                 key = { "loading_$it" },
                 contentType = { "loading_item" },
             ) {

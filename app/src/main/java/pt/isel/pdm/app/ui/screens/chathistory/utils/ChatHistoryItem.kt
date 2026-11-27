@@ -43,7 +43,7 @@ fun ChatHistoryItem(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(enabled = chat != null, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -90,11 +90,18 @@ fun ChatHistoryItem(
             }
 
 
-            IconButton(onClick = onDelete) {
+
+            IconButton(
+                onClick = onDelete,
+                enabled = chat != null,
+            ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringResource(R.string.cancel),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = if (chat != null)
+                        MaterialTheme.colorScheme.error
+                    else
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                 )
             }
         }
