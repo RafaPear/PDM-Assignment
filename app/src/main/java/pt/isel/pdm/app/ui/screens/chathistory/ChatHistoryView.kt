@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -18,24 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pt.isel.pdm.R
 import pt.isel.pdm.app.ui.appScaffold.AppScreen
@@ -60,11 +51,11 @@ fun ChatHistoryView(
     state: ChatHistoryUiState,
     onChatSelect: (chatId: Int) -> Unit,
     onNewChat: () -> Unit,
+    onBack: (() -> Unit),
+    onLoadNextPage: () -> Unit,
+    onRemoveChat: (chatId: Int) -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
-    onLoadNextPage: () -> Unit = {},
-    onRemoveChat: (chatId: Int) -> Unit = {},
-    onRetry: () -> Unit = {},
     newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     AppScreen(
@@ -147,49 +138,16 @@ fun ChatHistoryShowChatsView(
             // Emits only when the threshold state changes (false -> true or true -> false)
             .distinctUntilChanged()
             .collect { shouldLoad ->
-                if (shouldLoad) {
+                if (shouldLoad && !isLoadingNextPage) {
                     currentOnLoadNextPage()
                 }
             }
     }
 
-    val loadingPullThreshold = with(LocalDensity.current) {
-        LOADING_PULL_THRESHOLD.toPx()
-    }
-    var loadingPullDistance by remember(chats.size) { mutableFloatStateOf(0f) }
-    val showLoadingIndicator = loadingPullDistance >= loadingPullThreshold
-    val loadingPullConnection = remember(isLoadingNextPage, loadingPullThreshold) {
-        object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (isLoadingNextPage && source == NestedScrollSource.UserInput) {
-                    if (consumed.y > 0f) {
-                        loadingPullDistance = 0f
-                    }
-                    if (available.y < 0f) {
-                        loadingPullDistance =
-                            (loadingPullDistance - available.y * (1f - LOADING_SCROLL_RESISTANCE))
-                                .coerceAtMost(loadingPullThreshold)
-                        return Offset(0f, available.y * LOADING_SCROLL_RESISTANCE)
-                    }
-                }
-                return Offset.Zero
-            }
-        }
-    }
-
-    LaunchedEffect(isLoadingNextPage) {
-        if (!isLoadingNextPage) loadingPullDistance = 0f // reset loadingPullDistance
-    }
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .testTag(ChatHistoryTestTags.LIST)
-            .nestedScroll(loadingPullConnection),
+            .testTag(ChatHistoryTestTags.LIST),
         state = listState,
         contentPadding = PaddingValues(MaterialTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
@@ -197,7 +155,7 @@ fun ChatHistoryShowChatsView(
     ) {
         items(
             items = chats,
-            key = { chat -> chat.id },
+            key = { chat -> "showing_chat_${chat.id}" },
             contentType = { "chat_item" },
         ) { chat ->
             ChatHistoryItem(
@@ -207,24 +165,19 @@ fun ChatHistoryShowChatsView(
             )
         }
 
-        if (isLoadingNextPage && showLoadingIndicator) {
-            item(
+        if (isLoadingNextPage) {
+            items(
+                count = ChatHistoryViewModel.PAGE_SIZE / 2,
+                key = { "loading_$it" },
                 contentType = { "loading_item" },
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .padding(MaterialTheme.spacing.medium),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                ChatHistoryItem(chat = null, modifier = Modifier.fillMaxWidth())
             }
         }
     }
 
 
 }
-
-private val LOADING_PULL_THRESHOLD = 64.dp
-private const val LOADING_SCROLL_RESISTANCE = 0.75f
 
 @Suppress("UnusedPrivateMember")
 @ThemePreviews
@@ -237,9 +190,14 @@ private fun ChatHistoryViewLoadingPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.Loading,
-            onBack = {},
             onChatSelect = {},
             onNewChat = {},
+            onBack = {},
+            onLoadNextPage = {},
+            onRemoveChat = {},
+            onRetry = {},
+            modifier = Modifier,
+            newChatButtonColor = MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -254,9 +212,12 @@ private fun ChatHistoryViewEmptyPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.Empty,
-            onBack = {},
             onChatSelect = {},
             onNewChat = {},
+            onBack = {},
+            onLoadNextPage = {},
+            onRemoveChat = {},
+            onRetry = {},
         )
     }
 }
@@ -284,9 +245,12 @@ private fun ChatHistoryViewShowChatsPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.ShowChats(chats = sampleChats),
-            onBack = {},
             onChatSelect = {},
             onNewChat = {},
+            onBack = {},
+            onLoadNextPage = {},
+            onRemoveChat = {},
+            onRetry = {},
         )
     }
 }
@@ -317,9 +281,12 @@ private fun ChatHistoryViewLoadingNextPagePreview(
                 chats = sampleChats,
                 isLoadingNextPage = true,
             ),
-            onBack = {},
             onChatSelect = {},
             onNewChat = {},
+            onBack = {},
+            onLoadNextPage = {},
+            onRemoveChat = {},
+            onRetry = {},
         )
     }
 }
@@ -337,9 +304,12 @@ private fun ChatHistoryViewErrorPreview(
                 message = "Failed to load chat history.",
                 severity = Severity.CRITICAL,
             ),
-            onBack = {},
             onChatSelect = {},
             onNewChat = {},
+            onBack = {},
+            onLoadNextPage = {},
+            onRemoveChat = {},
+            onRetry = {},
         )
     }
 }

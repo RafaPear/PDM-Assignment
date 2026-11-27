@@ -39,8 +39,6 @@ sealed interface ChatHistoryUiState {
     ) : ChatHistoryUiState, AppError
 }
 
-const val PAGE_SIZE = 10
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryViewModel(
     val onChatSelected: (chatId: Int?) -> Unit,
@@ -120,7 +118,7 @@ class ChatHistoryViewModel(
 
     companion object {
         val STOP_TIMEOUT: Duration = 5.seconds
-
+        const val PAGE_SIZE = 10
         fun factory(
             onChatSelected: (chatId: Int?) -> Unit,
             chatRepository: ChatRepository,

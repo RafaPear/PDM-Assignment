@@ -18,8 +18,8 @@ import pt.isel.pdm.core.Chat
 @Composable
 fun ChatHistoryScreen(
     viewModel: ChatHistoryViewModel,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
     newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
