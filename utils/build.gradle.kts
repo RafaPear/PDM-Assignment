@@ -1,7 +1,6 @@
 plugins {
     id("java-library")
     alias(libs.plugins.jetbrains.kotlin.jvm)
-    alias(libs.plugins.kotlin.serialization)
 }
 java {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -14,6 +13,5 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.kotlin.serialization.json)
     testImplementation(kotlin("test"))
 }

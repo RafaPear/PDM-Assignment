@@ -57,7 +57,7 @@ fun SettingsScreen(
     AppScreen(
         title = stringResource(R.string.settings),
         onBack = onBack,
-        isBackEnabled = state.isBackEnabled,
+        //isBackEnabled = state.isBackEnabled, TODO
         snackBarHost = { SnackbarHost(hostState = snackBarHostState) }
     ) { innerPadding ->
         val contentModifier = Modifier

@@ -1,7 +1,9 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -20,6 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
 import pt.isel.pdm.app.AppScreen
+import pt.isel.pdm.app.FadingEdge
+import pt.isel.pdm.app.fadingEdge
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
@@ -43,7 +47,7 @@ fun ActiveChatView(
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
     onRendered: () -> Unit = {},
-    backgroundColor: Color = MaterialTheme.colorScheme.background,
+    backGroundColor: Color = MaterialTheme.colorScheme.background,
 ) {
     val isWaitingOrDisplaying =
         state is ActiveChatUiState.WaitingResponse || state is ActiveChatUiState.DisplayingResponse
@@ -53,8 +57,7 @@ fun ActiveChatView(
 
     AppScreen(
         modifier = modifier,
-        backGroundColor = backgroundColor,
-        topBarColor = MaterialTheme.colorScheme.surface,
+        backGroundColor = backGroundColor,
         title = chat.title.ifBlank { stringResource(R.string.active_chat) },
         onBack = null,
         onOpenDrawer = onOpenDrawer,
@@ -73,6 +76,13 @@ fun ActiveChatView(
         bottomBar = {
             if (!isLoading) {
                 ChatInputBar(
+                    modifier = Modifier
+                        .fadingEdge(
+                            FadingEdge.BOTTOM,
+                            backGroundColor,
+                            extraFadeHeight = 1f,
+                        )
+                        .navigationBarsPadding(),
                     onSendMessage = onSendMessage,
                     onCancel = onCancel,
                     isSending = isWaitingOrDisplaying,
@@ -89,23 +99,28 @@ fun ActiveChatView(
             }
 
             else -> {
+                val listState = rememberLazyListState()
+
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(horizontal = MaterialTheme.spacing.medium),
-                    state = rememberLazyListState(),
+                        .fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                     verticalArrangement = Arrangement.spacedBy(
                         MaterialTheme.spacing.medium,
-                        Alignment.Bottom,
+                        Alignment.Top,
                     ),
+                    reverseLayout = true,
                 ) {
                     itemsIndexed(
-                        chat.toList(),
+                        chat.toList().reversed(),
                         key = { index, _ -> index }
                     ) { index, message ->
                         val isAnimated =
-                            index == chat.size - 1 && isDisplayingResponse && message !is Message.MessageUser
+                            index == 0 && isDisplayingResponse && message !is Message.MessageUser
                         MessageBubble(
                             text = message.content,
                             isUser = message is Message.MessageUser,
