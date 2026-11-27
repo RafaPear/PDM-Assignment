@@ -27,7 +27,7 @@ import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
-import pt.isel.pdm.app.utils.AsyncAvatarLoad
+import pt.isel.pdm.app.ui.utils.AsyncAvatarLoad
 
 private const val CARD_AVATAR_WEIGHT = 0.2f
 private const val CARD_CONTENT_WEIGHT = 0.8f

@@ -1,4 +1,4 @@
-package pt.isel.pdm.app
+package pt.isel.pdm.app.ui.appScaffold
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -28,14 +28,37 @@ import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Loading.isBackEna
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
-import pt.isel.pdm.app.ui.utils.AppErrorDialog
+import pt.isel.pdm.app.ui.utils.FadingEdge
+import pt.isel.pdm.app.ui.utils.fadingEdge
 
+/**
+ * Test tags used for identifying UI components in automated UI tests.
+ */
 object AppScreenTestTags {
     const val TOP_BAR_TITLE = "app_screen_top_bar_title"
     const val BACK_BUTTON = "app_screen_back_button"
     const val DRAWER_BUTTON = "app_screen_drawer_button"
 }
 
+/**
+ * Main root scaffold composable for screens in the application.
+ *
+ * Provides standardized layout structure including top bar, bottom bar, snackbar host,
+ * navigation icon (drawer or back button), automatic fading edge effects, and error dialog handling.
+ *
+ * @param title The title text to display in the top app bar.
+ * @param modifier The modifier to apply to the root layout container.
+ * @param backGroundColor The background color for the screen and bars.
+ * @param onBack Optional callback triggered when the back navigation button is clicked.
+ * @param onOpenDrawer Optional callback triggered when the navigation drawer button is clicked.
+ * @param error Optional [AppError] instance to render an error dialog when present.
+ * @param onDismissError Optional callback triggered when an error dialog is dismissed.
+ * @param actions Composable row scope for actions to display at the end of the top app bar.
+ * @param bottomBar Optional composable for the bottom navigation or action bar.
+ * @param snackBarHost Optional composable for hosting snackbars.
+ * @param floatingActionButton Optional composable for a floating action button.
+ * @param content The main screen content composable receiving scaffold [PaddingValues].
+ */
 @Composable
 fun AppScreen(
     title: String,
@@ -61,39 +84,22 @@ fun AppScreen(
         topBar = {
             TopAppBar(
                 modifier = Modifier.fadingEdge(
-                    FadingEdge.TOP,
-                    backGroundColor,
-                    extraFadeHeight = 1f,
+                    edge = FadingEdge.TOP,
+                    color = backGroundColor,
+                    extraFadeHeight = 1.0f,
                 ),
                 title = {
                     Text(
                         text = title,
-                        modifier = Modifier.testTag(AppScreenTestTags.TOP_BAR_TITLE)
+                        modifier = Modifier.testTag(AppScreenTestTags.TOP_BAR_TITLE),
                     )
                 },
                 navigationIcon = {
-                    if (onOpenDrawer != null) {
-                        IconButton(
-                            onClick = onOpenDrawer,
-                            modifier = Modifier.testTag(AppScreenTestTags.DRAWER_BUTTON)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = stringResource(R.string.open_drawer),
-                            )
-                        }
-                    } else if (onBack != null) {
-                        IconButton(
-                            onClick = onBack,
-                            enabled = isBackEnabled,
-                            modifier = Modifier.testTag(AppScreenTestTags.BACK_BUTTON)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
-                        }
-                    }
+                    NavigationIcon(
+                        onOpenDrawer = onOpenDrawer,
+                        onBack = onBack,
+                        isBackEnabled = isBackEnabled,
+                    )
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -101,7 +107,7 @@ fun AppScreen(
                     titleContentColor = topBarContentColor,
                     navigationIconContentColor = topBarContentColor,
                     actionIconContentColor = topBarContentColor,
-                )
+                ),
             )
         },
         bottomBar = bottomBar,
@@ -113,8 +119,49 @@ fun AppScreen(
     if (error != null) {
         AppErrorDialog(
             error = error,
-            onDismissError = onDismissError,
+            onDismissError = onDismissError ?: { },
         )
+    }
+}
+
+/**
+ * Renders the navigation icon (Drawer menu icon or Back arrow) in the top app bar.
+ *
+ * @param onOpenDrawer Callback triggered when drawer icon is clicked.
+ * @param onBack Callback triggered when back arrow is clicked.
+ * @param isBackEnabled Whether the back button is enabled for user interaction.
+ */
+@Composable
+fun NavigationIcon(
+    onOpenDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    isBackEnabled: Boolean = true,
+) {
+    when {
+        onOpenDrawer != null -> {
+            IconButton(
+                onClick = onOpenDrawer,
+                modifier = Modifier.testTag(AppScreenTestTags.DRAWER_BUTTON),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Menu,
+                    contentDescription = stringResource(R.string.open_drawer),
+                )
+            }
+        }
+
+        onBack != null -> {
+            IconButton(
+                onClick = onBack,
+                enabled = isBackEnabled,
+                modifier = Modifier.testTag(AppScreenTestTags.BACK_BUTTON),
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                )
+            }
+        }
     }
 }
 
@@ -167,8 +214,8 @@ fun AppScreenWarningPreview(
             title = stringResource(R.string.about),
             onBack = {},
             error = SampleError(
-                "API key is invalid. Please check your settings.",
-                Severity.WARNING
+                message = "API key is invalid. Please check your settings.",
+                severity = Severity.WARNING,
             ),
         ) {
             Text(text = "Hello Android!")

@@ -13,9 +13,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import pt.isel.pdm.app.ui.appScaffold.ErrorAlert
+import pt.isel.pdm.app.ui.appScaffold.ErrorAlertTestTags
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.app.ui.utils.ErrorAlert
-import pt.isel.pdm.app.ui.utils.ErrorAlertTestTags
 
 @RunWith(AndroidJUnit4::class)
 class ErrorAlertTest {

@@ -1,4 +1,4 @@
-package pt.isel.pdm.app
+package pt.isel.pdm.app.ui.utils
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -16,12 +16,29 @@ private const val FADE_STOP_REVERSE_MIDDLE = 0.6f
 private const val FADE_STOP_REVERSE_END = 0.9f
 private const val DEFAULT_EXTRA_FADE_HEIGHT_FACTOR = 0.5f
 
+/**
+ * Specifies the target edge for applying a vertical fading gradient effect.
+ */
 enum class FadingEdge {
+    /** Fading gradient extending downwards from the top edge. */
     TOP,
+
+    /** Fading gradient extending upwards from the bottom edge. */
     BOTTOM,
 }
 
+/**
+ * Factory object for building vertical gradient [Brush] instances configured for top and bottom fading edges.
+ */
 object FadingBrush {
+    /**
+     * Creates a vertical gradient brush fading from opaque color at top to transparent at bottom.
+     *
+     * @param color The base background color to fade from.
+     * @param startY Starting Y coordinate in pixels.
+     * @param endY Ending Y coordinate in pixels.
+     * @return A vertical gradient [Brush].
+     */
     fun top(
         color: Color,
         startY: Float = 0f,
@@ -36,6 +53,14 @@ object FadingBrush {
         endY = endY,
     )
 
+    /**
+     * Creates a vertical gradient brush fading from transparent at top to opaque color at bottom.
+     *
+     * @param color The base background color to fade into.
+     * @param startY Starting Y coordinate in pixels.
+     * @param endY Ending Y coordinate in pixels.
+     * @return A vertical gradient [Brush].
+     */
     fun bottom(
         color: Color,
         startY: Float = 0f,
@@ -52,6 +77,16 @@ object FadingBrush {
     )
 }
 
+/**
+ * Modifier extension that draws a vertical fading background gradient extending past the bounds of the component.
+ *
+ * Uses `drawBehind` so the visual gradient overlay extends into adjacent content without altering the measured
+ * layout bounds of the host component in Scaffold or layout parent.
+ *
+ * @param edge The [FadingEdge] direction ([FadingEdge.TOP] or [FadingEdge.BOTTOM]).
+ * @param color The base background color for the fading gradient.
+ * @param extraFadeHeight Factor relative to the component height specifying how far the fade extends.
+ */
 fun Modifier.fadingEdge(
     edge: FadingEdge,
     color: Color,

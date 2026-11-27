@@ -40,7 +40,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pt.isel.pdm.R
-import pt.isel.pdm.app.AppScreen
+import pt.isel.pdm.app.ui.appScaffold.AppScreen
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.chathistory.utils.ChatHistoryItem

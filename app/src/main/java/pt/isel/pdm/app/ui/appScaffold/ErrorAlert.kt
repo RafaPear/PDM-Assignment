@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.utils
+package pt.isel.pdm.app.ui.appScaffold
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

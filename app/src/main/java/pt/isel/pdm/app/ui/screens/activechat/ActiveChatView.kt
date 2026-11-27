@@ -21,9 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
-import pt.isel.pdm.app.AppScreen
-import pt.isel.pdm.app.FadingEdge
-import pt.isel.pdm.app.fadingEdge
+import pt.isel.pdm.app.ui.appScaffold.AppScreen
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
@@ -32,7 +30,9 @@ import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
+import pt.isel.pdm.app.ui.utils.FadingEdge
 import pt.isel.pdm.app.ui.utils.LoadingPage
+import pt.isel.pdm.app.ui.utils.fadingEdge
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
 import pt.isel.pdm.utils.fold

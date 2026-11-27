@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
-import pt.isel.pdm.app.AppScreen
+import pt.isel.pdm.app.ui.appScaffold.AppScreen
 import pt.isel.pdm.app.ui.screens.about.author.Author
 import pt.isel.pdm.app.ui.screens.about.author.AuthorCard
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider

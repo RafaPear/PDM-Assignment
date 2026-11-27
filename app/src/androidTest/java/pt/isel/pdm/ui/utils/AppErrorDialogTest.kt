@@ -10,12 +10,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import pt.isel.pdm.app.ui.appScaffold.AppErrorDialog
+import pt.isel.pdm.app.ui.appScaffold.AppErrorDialogTestTags
+import pt.isel.pdm.app.ui.appScaffold.ErrorAlertTestTags
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
-import pt.isel.pdm.app.ui.utils.AppErrorDialog
-import pt.isel.pdm.app.ui.utils.AppErrorDialogTestTags
-import pt.isel.pdm.app.ui.utils.ErrorAlertTestTags
 
 private data class TestAppError(
     override val message: String,

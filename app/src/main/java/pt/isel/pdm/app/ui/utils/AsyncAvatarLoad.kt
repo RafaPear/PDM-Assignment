@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.utils
+package pt.isel.pdm.app.ui.utils
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image

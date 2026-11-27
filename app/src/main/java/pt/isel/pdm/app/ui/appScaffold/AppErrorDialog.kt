@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.utils
+package pt.isel.pdm.app.ui.appScaffold
 
 import android.app.Activity
 import androidx.compose.material.icons.Icons
@@ -15,16 +15,28 @@ import pt.isel.pdm.R
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 
+/**
+ * Test tags used for identifying error dialogs in automated UI tests.
+ */
 object AppErrorDialogTestTags {
     const val INFO_DIALOG = "app_error_dialog_info"
     const val WARNING_DIALOG = "app_error_dialog_warning"
     const val CRITICAL_DIALOG = "app_error_dialog_critical"
 }
 
+/**
+ * Displays an error dialog formatted according to the severity level of the provided [AppError].
+ *
+ * Handles different UI representations for [Severity.INFO], [Severity.WARNING], and [Severity.CRITICAL] errors.
+ * Critical errors present a button that closes the application Activity when confirmed.
+ *
+ * @param error The [AppError] instance containing message and severity details.
+ * @param onDismissError Callback triggered when non-critical dialogs are dismissed.
+ */
 @Composable
 fun AppErrorDialog(
     error: AppError,
-    onDismissError: (() -> Unit)? = null,
+    onDismissError: (() -> Unit),
 ) {
     val context = LocalContext.current
 
@@ -38,7 +50,7 @@ fun AppErrorDialog(
                 iconTint = MaterialTheme.colorScheme.primary,
                 titleColor = MaterialTheme.colorScheme.primary,
                 confirmButtonText = stringResource(R.string.ok),
-                onConfirm = { onDismissError?.invoke() },
+                onConfirm = onDismissError,
             )
         }
 
@@ -52,7 +64,7 @@ fun AppErrorDialog(
                 titleColor = MaterialTheme.colorScheme.tertiary,
                 confirmButtonText = stringResource(R.string.ok),
                 confirmButtonColor = MaterialTheme.colorScheme.tertiary,
-                onConfirm = { onDismissError?.invoke() },
+                onConfirm = onDismissError,
             )
         }
 
@@ -68,7 +80,10 @@ fun AppErrorDialog(
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 confirmButtonText = stringResource(R.string.close_app),
                 isCriticalButton = true,
-                onConfirm = { (context as? Activity)?.finish() },
+                onConfirm = {
+                    onDismissError()
+                    (context as? Activity)?.finish()
+                },
             )
         }
     }
