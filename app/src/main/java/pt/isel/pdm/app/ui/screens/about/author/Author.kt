@@ -8,9 +8,9 @@ import pt.isel.pdm.R
  * Uses Android string resource IDs to prevent hardcoded text strings.
  */
 data class Author(
-    @StringRes val nameRes: Int,
-    @StringRes val numberRes: Int,
-    @StringRes val githubUsernameRes: Int,
+    @param:StringRes val nameRes: Int,
+    @param:StringRes val numberRes: Int,
+    @param:StringRes val githubUsernameRes: Int,
 ) {
     companion object {
         val DEFAULT_AUTHORS = listOf(
@@ -36,4 +36,4 @@ data class Author(
 /**
  * Helper function to compute avatar URL from GitHub username.
  */
-fun getAvatarUrl(githubUsername: String): String = "https://github.com/$githubUsername.png"
+internal fun getAvatarUrl(githubUsername: String): String = "https://github.com/$githubUsername.png"

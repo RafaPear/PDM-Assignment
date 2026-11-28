@@ -41,7 +41,7 @@ sealed interface ChatHistoryUiState {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryViewModel(
-    val onChatSelected: (chatId: Int?) -> Unit,
+    val onChatSelected: (chatId: Int?, Int) -> Unit,
     private val chatRepository: ChatRepository,
 ) : BasicViewModel() {
 
@@ -114,13 +114,13 @@ class ChatHistoryViewModel(
         chatRepository.removeChat(chatId)
     }
 
-    fun onNewChat() = onChatSelected(null)
+    fun onNewChat() = onChatSelected(null, 0)
 
     companion object {
         val STOP_TIMEOUT: Duration = 5.seconds
         const val PAGE_SIZE = 10
         fun factory(
-            onChatSelected: (chatId: Int?) -> Unit,
+            onChatSelected: (chatId: Int?, Int) -> Unit,
             chatRepository: ChatRepository,
         ): ViewModelProvider.Factory =
             viewModelFactory {

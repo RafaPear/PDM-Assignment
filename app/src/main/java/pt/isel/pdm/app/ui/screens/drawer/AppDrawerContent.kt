@@ -304,7 +304,7 @@ private fun AppDrawerContentPreview(
         AppDrawerContent(
             chats = sampleChats,
             onNewChat = {},
-            onSelectChat = {},
+            onSelectChat = { _ -> },
             onNavigateToSettings = {},
             onNavigateToAbout = {},
             onNavigateToChatHistory = {},

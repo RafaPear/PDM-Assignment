@@ -28,6 +28,7 @@ fun ActiveChatScreen(
     onNavigateToAbout: () -> Unit,
     onNewChat: () -> Unit,
     modifier: Modifier = Modifier,
+    skeletonCount: Int = 0,
 ) {
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -68,6 +69,7 @@ fun ActiveChatScreen(
         ActiveChatView(
             modifier = modifier,
             state = currentState,
+            skeletonCount = skeletonCount,
             onOpenDrawer = {
                 scope.launch {
                     drawerState.open()
@@ -126,7 +128,7 @@ internal fun ActiveChatScreenPreview(
         ActiveChatScreen(
             viewModel = dummyViewModel,
             onNavigateToChatHistory = {},
-            onSelectChat = {},
+            onSelectChat = { _ -> },
             onNavigateToSettings = {},
             onNavigateToAbout = {},
             onNewChat = {},

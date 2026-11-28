@@ -42,17 +42,24 @@ import pt.isel.pdm.core.Chat
 object ChatHistoryTestTags {
     const val LIST = "ChatHistoryList"
     const val EMPTY = "ChatHistoryEmptyView"
-    const val LOADING = "ChatHistoryLoadingView"
 }
 
+/**
+ * Main view component for the chat history screen.
+ *
+ * Displays previous user conversations in a list, supporting pagination,
+ * deletion, creation of new chats, and skeleton loading indicators.
+ *
+ * The [modifier] is applied to the [FloatingActionButton] to support shared bounds transitions.
+ */
 @Composable
 fun ChatHistoryView(
     state: ChatHistoryUiState,
-    onChatSelect: (chatId: Int) -> Unit,
+    onSelectChat: (chatId: Int, pageSize: Int) -> Unit,
     onNewChat: () -> Unit,
-    onBack: (() -> Unit),
+    onBack: () -> Unit,
     onLoadNextPage: () -> Unit,
-    onRemoveChat: (chatId: Int) -> Unit,
+    onDeleteChat: (chatId: Int) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
@@ -69,49 +76,39 @@ fun ChatHistoryView(
                 containerColor = newChatButtonColor,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_chat))
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(R.string.new_chat),
+                )
             }
         },
     ) { innerPadding ->
         when (state) {
             is ChatHistoryUiState.Loading -> {
-                ChatHistoryShowChatsView(
+                ChatHistoryList(
                     chats = emptyList(),
                     innerPadding = innerPadding,
-                    onChatSelect = {},
-                    onRemoveChat = {},
-                    modifier = Modifier,
+                    onSelectChat = { _, _ -> },
+                    onDeleteChat = {},
                     skeletonCount = ChatHistoryViewModel.PAGE_SIZE,
-                    onLoadNextPage = {},
                 )
             }
 
             is ChatHistoryUiState.Empty -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .testTag(ChatHistoryTestTags.EMPTY),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_previous_conversations),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                ChatHistoryEmptyContent(innerPadding = innerPadding)
             }
 
             is ChatHistoryUiState.ShowChats -> {
-                val skeletonCount =
-                    if (state.isLoadingNextPage) ChatHistoryViewModel.PAGE_SIZE / 2
-                    else 0
-                ChatHistoryShowChatsView(
+                val skeletonCount = if (state.isLoadingNextPage) {
+                    ChatHistoryViewModel.PAGE_SIZE / 2
+                } else {
+                    0
+                }
+                ChatHistoryList(
                     chats = state.chats,
                     innerPadding = innerPadding,
-                    onChatSelect = onChatSelect,
-                    onRemoveChat = onRemoveChat,
-                    modifier = Modifier,
+                    onSelectChat = onSelectChat,
+                    onDeleteChat = onDeleteChat,
                     skeletonCount = skeletonCount,
                     onLoadNextPage = onLoadNextPage,
                 )
@@ -124,12 +121,15 @@ fun ChatHistoryView(
     }
 }
 
+/**
+ * Renders the scrollable list of chats and bottom pagination skeleton items.
+ */
 @Composable
-fun ChatHistoryShowChatsView(
+private fun ChatHistoryList(
     chats: List<Chat>,
     innerPadding: PaddingValues,
-    onChatSelect: (chatId: Int) -> Unit,
-    onRemoveChat: (chatId: Int) -> Unit,
+    onSelectChat: (chatId: Int, pageSize: Int) -> Unit,
+    onDeleteChat: (chatId: Int) -> Unit,
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
     onLoadNextPage: () -> Unit = {},
@@ -142,7 +142,6 @@ fun ChatHistoryShowChatsView(
             val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
             lastVisibleItem != null && lastVisibleItem.index >= chats.size - 2
         }
-            // Emits only when the threshold state changes (false -> true or true -> false)
             .distinctUntilChanged()
             .collect { shouldLoad ->
                 if (shouldLoad && skeletonCount == 0) {
@@ -163,49 +162,79 @@ fun ChatHistoryShowChatsView(
     ) {
         items(
             items = chats,
-            key = { chat -> "showing_chat_${chat.id}" },
+            key = { chat -> chat.id },
             contentType = { "chat_item" },
         ) { chat ->
+            val pageSize = if (chat.size > ChatHistoryViewModel.PAGE_SIZE) {
+                ChatHistoryViewModel.PAGE_SIZE
+            } else {
+                chat.size
+            }
+
             ChatHistoryItem(
                 chat = chat,
-                onClick = { onChatSelect(chat.id) },
-                onDelete = { onRemoveChat(chat.id) },
+                onClick = { onSelectChat(chat.id, pageSize) },
+                onDelete = { onDeleteChat(chat.id) },
             )
         }
 
         if (skeletonCount > 0) {
             items(
                 count = skeletonCount,
-                key = { "loading_$it" },
-                contentType = { "loading_item" },
+                key = { index -> "skeleton_$index" },
+                contentType = { "skeleton_item" },
             ) {
-                ChatHistoryItem(chat = null, modifier = Modifier.fillMaxWidth())
+                ChatHistoryItem(
+                    chat = null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
-
-
 }
+
+/**
+ * Renders the empty state placeholder when no previous conversations exist.
+ */
+@Composable
+private fun ChatHistoryEmptyContent(
+    innerPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .testTag(ChatHistoryTestTags.EMPTY),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.no_previous_conversations),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+// region Previews
 
 @Suppress("UnusedPrivateMember")
 @ThemePreviews
 @Preview
 @Composable
 private fun ChatHistoryViewLoadingPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.Loading,
-            onChatSelect = {},
+            onSelectChat = { _, _ -> },
             onNewChat = {},
             onBack = {},
             onLoadNextPage = {},
-            onRemoveChat = {},
+            onDeleteChat = {},
             onRetry = {},
-            modifier = Modifier,
-            newChatButtonColor = MaterialTheme.colorScheme.primary
+            newChatButtonColor = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -214,17 +243,16 @@ private fun ChatHistoryViewLoadingPreview(
 @Preview
 @Composable
 private fun ChatHistoryViewEmptyPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.Empty,
-            onChatSelect = {},
+            onSelectChat = { _, _ -> },
             onNewChat = {},
             onBack = {},
             onLoadNextPage = {},
-            onRemoveChat = {},
+            onDeleteChat = {},
             onRetry = {},
         )
     }
@@ -234,8 +262,7 @@ private fun ChatHistoryViewEmptyPreview(
 @Preview
 @Composable
 private fun ChatHistoryViewShowChatsPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     val sampleChats = (1..20).map { index ->
         Chat(
@@ -253,11 +280,11 @@ private fun ChatHistoryViewShowChatsPreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
             state = ChatHistoryUiState.ShowChats(chats = sampleChats),
-            onChatSelect = {},
+            onSelectChat = { _, _ -> },
             onNewChat = {},
             onBack = {},
             onLoadNextPage = {},
-            onRemoveChat = {},
+            onDeleteChat = {},
             onRetry = {},
         )
     }
@@ -267,8 +294,7 @@ private fun ChatHistoryViewShowChatsPreview(
 @Preview
 @Composable
 private fun ChatHistoryViewLoadingNextPagePreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     val sampleChats = (1..10).map { index ->
         Chat(
@@ -289,11 +315,11 @@ private fun ChatHistoryViewLoadingNextPagePreview(
                 chats = sampleChats,
                 isLoadingNextPage = true,
             ),
-            onChatSelect = {},
+            onSelectChat = { _, _ -> },
             onNewChat = {},
             onBack = {},
             onLoadNextPage = {},
-            onRemoveChat = {},
+            onDeleteChat = {},
             onRetry = {},
         )
     }
@@ -303,8 +329,7 @@ private fun ChatHistoryViewLoadingNextPagePreview(
 @Preview
 @Composable
 private fun ChatHistoryViewErrorPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ChatHistoryView(
@@ -312,12 +337,14 @@ private fun ChatHistoryViewErrorPreview(
                 message = "Failed to load chat history.",
                 severity = Severity.CRITICAL,
             ),
-            onChatSelect = {},
+            onSelectChat = { _, _ -> },
             onNewChat = {},
             onBack = {},
             onLoadNextPage = {},
-            onRemoveChat = {},
+            onDeleteChat = {},
             onRetry = {},
         )
     }
 }
+
+// endregion

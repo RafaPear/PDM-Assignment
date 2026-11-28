@@ -37,8 +37,9 @@ private const val DISABLED_ICON_ALPHA = 0.38f
 fun ChatInputBar(
     onSendMessage: (String) -> Unit,
     onCancel: () -> Unit,
+    isSending: Boolean,
     modifier: Modifier = Modifier,
-    isSending: Boolean = false,
+    enabled: Boolean = true,
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
 
@@ -51,7 +52,7 @@ fun ChatInputBar(
         OutlinedTextField(
             value = inputText,
             onValueChange = { inputText = it },
-            enabled = !isSending,
+            enabled = enabled,
             modifier = Modifier.weight(1f),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,

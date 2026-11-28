@@ -8,6 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,7 +29,6 @@ import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryScreen
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreen
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
-import pt.isel.pdm.app.ui.screens.title.TitleScreen
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 const val APP_TAG: String = "Android_Mentor"
@@ -36,12 +38,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
-            PDMAssignmentTheme(
-                dynamicColor = false,
-            ) {
-                SharedTransitionLayout {
-                    DroidMentorNavigation()
+            PDMAssignmentTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    SharedTransitionLayout {
+                        DroidMentorNavigation()
+                    }
                 }
             }
         }
@@ -59,13 +65,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Serializable
-data object TitleRoute
-
-@Serializable
 data object ChatHistoryRoute
 
 @Serializable
-data class ActiveChatRoute(val chatId: Int? = null) {
+data class ActiveChatRoute(val chatId: Int? = null, val pageSize: Int = 0) {
     companion object {
         const val KEY_BOUNDS_ANIMATION = "KEY_BOUNDS_ANIMATION"
     }
@@ -104,11 +107,17 @@ fun SharedTransitionScope.DroidMentorNavigation(
 
             ActiveChatScreen(
                 viewModel = viewModel,
+                skeletonCount = route.pageSize,
                 onNavigateToChatHistory = {
                     navController.navigate(ChatHistoryRoute)
                 },
                 onSelectChat = { chatId ->
-                    navController.navigate(ActiveChatRoute(chatId = chatId)) {
+                    navController.navigate(
+                        ActiveChatRoute(
+                            chatId = chatId,
+                            pageSize = route.pageSize
+                        )
+                    ) {
                         popUpTo<ActiveChatRoute> { inclusive = true }
                     }
                 },
@@ -119,7 +128,7 @@ fun SharedTransitionScope.DroidMentorNavigation(
                     navController.navigate(AboutRoute)
                 },
                 onNewChat = {
-                    navController.navigate(ActiveChatRoute(chatId = null)) {
+                    navController.navigate(ActiveChatRoute(chatId = null, pageSize = 0)) {
                         popUpTo<ActiveChatRoute> { inclusive = true }
                     }
                 },
@@ -131,19 +140,16 @@ fun SharedTransitionScope.DroidMentorNavigation(
             )
         }
 
-        composable<TitleRoute> {
-            TitleScreen(
-                onNavigateToHistory = { navController.navigate(ChatHistoryRoute) },
-                onNavigateToSettings = { navController.navigate(SettingsRoute) },
-                onNavigateToAbout = { navController.navigate(AboutRoute) },
-            )
-        }
-
         composable<ChatHistoryRoute> {
             val viewModel: ChatHistoryViewModel = viewModel(
                 factory = ChatHistoryViewModel.factory(
-                    onChatSelected = { chatId ->
-                        navController.navigate(ActiveChatRoute(chatId = chatId))
+                    onChatSelected = { chatId, pageSize ->
+                        navController.navigate(
+                            ActiveChatRoute(
+                                chatId = chatId,
+                                pageSize = pageSize
+                            )
+                        )
                     },
                     chatRepository = app.chatRepository,
                 ),
@@ -176,7 +182,9 @@ fun SharedTransitionScope.DroidMentorNavigation(
         }
 
         composable<AboutRoute> {
-            AboutScreen(onBack = { navController.popBackStack() })
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

@@ -1,8 +1,10 @@
 package pt.isel.pdm.app.ui.screens.activechat.utils
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -22,6 +24,7 @@ import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.dimensions
 import pt.isel.pdm.app.ui.theme.spacing
+import pt.isel.pdm.app.ui.utils.TextLoading
 import kotlin.time.Duration.Companion.seconds
 
 private val TOTAL_RESPONSE_ANIMATION_DURATION = 1.seconds
@@ -34,22 +37,65 @@ fun MessageBubble(
     isAnimated: Boolean = false,
     onAnimationComplete: (() -> Unit)? = null,
 ) = if (isUser) {
-    MessageBubbleUser(text = text, modifier = modifier)
+    MessageBubbleUser(modifier = modifier) {
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onPrimary,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
 } else {
     MessageBubbleAssistant(
-        text = text,
-        isAnimated = isAnimated,
         modifier = modifier,
-        onAnimationComplete = onAnimationComplete,
-    )
+    ) {
+        if (isAnimated) {
+            TypewriterText(
+                text = text,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+                delayMillis = TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds / text.length,
+                onAnimationComplete = onAnimationComplete,
+            )
+        } else {
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
 }
 
 @Composable
-fun MessageBubbleUser(
-    text: String,
+fun LoadingMessageBubble(
+    isUser: Boolean,
+    modifier: Modifier = Modifier,
+) = if (isUser) {
+    MessageBubbleUser(modifier = modifier) {
+        TextLoading(
+            color = MaterialTheme.colorScheme.onPrimary,
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
+        )
+    }
+} else {
+    MessageBubbleAssistant(
+        modifier = modifier
+    ) {
+        TextLoading(
+            color = MaterialTheme.colorScheme.onSurface,
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
+        )
+    }
+}
+
+
+@Composable
+private fun MessageBubbleUser(
     modifier: Modifier = Modifier,
     backGroundColor: Color = MaterialTheme.colorScheme.primary,
-    textColor: Color = MaterialTheme.colorScheme.onPrimary,
+    content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(
         MaterialTheme.dimensions.cornerRadius,
@@ -70,23 +116,16 @@ fun MessageBubbleUser(
                 .padding(MaterialTheme.dimensions.messagePaddingHorizontal),
             contentAlignment = Alignment.CenterEnd,
         ) {
-            Text(
-                text = text,
-                color = textColor,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            content()
         }
     }
 }
 
 @Composable
-fun MessageBubbleAssistant(
-    text: String,
-    isAnimated: Boolean,
+private fun MessageBubbleAssistant(
     modifier: Modifier = Modifier,
-    onAnimationComplete: (() -> Unit)? = null,
     backGroundColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
-    textColor: Color = MaterialTheme.colorScheme.onSurface,
+    content: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(
         MaterialTheme.dimensions.cornerRadius,
@@ -107,21 +146,7 @@ fun MessageBubbleAssistant(
                 .padding(MaterialTheme.dimensions.messagePaddingHorizontal),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (isAnimated) {
-                TypewriterText(
-                    text = text,
-                    color = textColor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    delayMillis = TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds / text.length,
-                    onAnimationComplete = onAnimationComplete,
-                )
-            } else {
-                Text(
-                    text = text,
-                    color = textColor,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            content()
         }
     }
 }
@@ -129,9 +154,8 @@ fun MessageBubbleAssistant(
 @ThemePreviews
 @Preview
 @Composable
-private fun MessageBubbleUserPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+private fun MessageBubblePreview(
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         Column(
@@ -139,7 +163,17 @@ private fun MessageBubbleUserPreview(
                 .fillMaxWidth()
                 .padding(MaterialTheme.spacing.medium),
         ) {
-            MessageBubbleUser(text = "Hello! Can you help me with Jetpack Compose?")
+            MessageBubble(
+                text = "Hello! Can you help me with Jetpack Compose?",
+                isUser = true,
+            )
+
+            Spacer(Modifier.padding(MaterialTheme.spacing.medium))
+
+            MessageBubble(
+                text = "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
+                isUser = false,
+            )
         }
     }
 }
@@ -147,19 +181,24 @@ private fun MessageBubbleUserPreview(
 @ThemePreviews
 @Preview
 @Composable
-private fun MessageBubbleAssistantPreview(
-    @PreviewParameter(DynamicColorProvider::class)
-    dynamicColor: Boolean,
+private fun MessageBubbleSkeletonPreview(
+    @PreviewParameter(DynamicColorProvider::class) dynamicColor: Boolean,
 ) {
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         ) {
-            MessageBubbleAssistant(
-                text = "Sure! In Jetpack Compose, state drives the UI.",
-                isAnimated = false,
+            LoadingMessageBubble(
+                isUser = true,
+            )
+
+            Spacer(Modifier.padding(MaterialTheme.spacing.medium))
+
+            LoadingMessageBubble(
+                isUser = false,
             )
         }
     }

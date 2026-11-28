@@ -1,4 +1,4 @@
-package pt.isel.pdm.app.ui.screens.activechat.utils
+package pt.isel.pdm.app.ui.utils
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 private const val SHIMMER_OFFSET_START = -300f
 private const val SHIMMER_OFFSET_TARGET = 1000f
@@ -21,7 +22,7 @@ private const val SHIMMER_DURATION_MS = 1200
 
 @Suppress("ModifierComposable")
 @Composable
-fun Modifier.shimmer(): Modifier {
+fun Modifier.shimmer(color: Color = MaterialTheme.colorScheme.onSurfaceVariant): Modifier {
     val transition = rememberInfiniteTransition(label = "shimmer")
 
     val translateAnimation by transition.animateFloat(
@@ -39,9 +40,9 @@ fun Modifier.shimmer(): Modifier {
 
     val brush = Brush.linearGradient(
         colors = listOf(
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f),
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f),
+            color.copy(alpha = 0.15f),
+            color.copy(alpha = 0.35f),
+            color.copy(alpha = 0.15f),
         ),
         start = Offset(translateAnimation, 0f),
         end = Offset(translateAnimation + SHIMMER_WIDTH, 0f),

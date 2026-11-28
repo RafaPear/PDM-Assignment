@@ -25,7 +25,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
-import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Loading.isBackEnabled
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -67,6 +66,7 @@ fun AppScreen(
     modifier: Modifier = Modifier,
     backGroundColor: Color = MaterialTheme.colorScheme.background,
     onBack: (() -> Unit)? = null,
+    isBackEnabled: Boolean = true,
     onOpenDrawer: (() -> Unit)? = null,
     error: AppError? = null,
     onDismissError: (() -> Unit)? = null,

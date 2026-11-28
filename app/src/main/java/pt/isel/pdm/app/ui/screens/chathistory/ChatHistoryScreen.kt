@@ -28,10 +28,10 @@ fun ChatHistoryScreen(
         modifier = modifier,
         state = state,
         onBack = onBack,
-        onChatSelect = { chatId -> viewModel.onChatSelected(chatId) },
+        onSelectChat = { chatId, pageSize -> viewModel.onChatSelected(chatId, pageSize) },
         onNewChat = viewModel::onNewChat,
         onLoadNextPage = viewModel::loadNextPage,
-        onRemoveChat = viewModel::onRemoveChat,
+        onDeleteChat = viewModel::onRemoveChat,
         onRetry = viewModel::onRetry,
         newChatButtonColor = newChatButtonColor,
     )
@@ -51,7 +51,7 @@ private fun ChatHistoryScreenPreview(
     val dummyRepository = FakeChatRepository(initialChats = sampleChats)
     val dummyViewModel: ChatHistoryViewModel = viewModel(
         factory = ChatHistoryViewModel.factory(
-            onChatSelected = {},
+            onChatSelected = { _, _ -> },
             chatRepository = dummyRepository,
         ),
     )
