@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -38,6 +39,16 @@ import pt.isel.pdm.core.Message
 import pt.isel.pdm.utils.fold
 
 private const val DEFAULT_SKELETON_COUNT = 10
+
+object ActiveChatTestTags {
+    const val SCREEN_CONTENT = "active_chat_screen_content"
+    const val NEW_CHAT_BUTTON = "active_chat_new_chat_button"
+    const val MESSAGE_INPUT = "active_chat_message_input"
+    const val SEND_BUTTON = "active_chat_send_button"
+    const val CANCEL_BUTTON = "active_chat_cancel_button"
+    const val USER_MESSAGE = "active_chat_user_message"
+    const val ASSISTANT_MESSAGE = "active_chat_assistant_message"
+}
 
 /**
  * Main view component for the active chat screen.
@@ -64,7 +75,7 @@ fun ActiveChatView(
     val isLoading = state is ActiveChatUiState.Loading
 
     AppScreen(
-        modifier = modifier,
+        modifier = modifier.testTag(ActiveChatTestTags.SCREEN_CONTENT),
         backGroundColor = backGroundColor,
         title = chat.title.ifBlank { stringResource(R.string.active_chat) },
         onBack = null,
@@ -72,7 +83,10 @@ fun ActiveChatView(
         error = state as? AppError,
         actions = {
             if (onNewChat != null) {
-                IconButton(onClick = onNewChat) {
+                IconButton(
+                    onClick = onNewChat,
+                    modifier = Modifier.testTag(ActiveChatTestTags.NEW_CHAT_BUTTON),
+                ) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = stringResource(R.string.new_chat),
@@ -310,4 +324,3 @@ private fun ActiveChatViewDisplayErrorPreview(
         )
     }
 }
-

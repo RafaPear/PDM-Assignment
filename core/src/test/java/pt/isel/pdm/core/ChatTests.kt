@@ -14,7 +14,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `appendUserMessage should return EmptyMessage when message is blank`() {
+    fun append_user_message_returns_empty_message_error_when_message_is_blank() {
         val chat = Chat(id = 1, title = "Test Chat")
         val result = chat.appendUserMessage("   ")
         val result2 = chat.appendUserMessage("")
@@ -24,7 +24,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendUserMessage should return InvalidMessageOrder when preceding message is from user`() {
+    fun append_user_message_returns_invalid_message_order_when_preceding_message_is_from_user() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -35,7 +35,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendUserMessage should return new Chat with appended message when preceding message is from assistant`() {
+    fun append_user_message_returns_new_chat_with_appended_message_when_preceding_message_is_from_assistant() {
         val expectedContent = "How are you?"
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
@@ -53,7 +53,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendUserMessage should return new Chat with appended message when chat is empty`() {
+    fun append_user_message_returns_new_chat_with_appended_message_when_chat_is_empty() {
         val expectedContent = "Hello"
         val chat = Chat(id = 1, title = "Test Chat")
 
@@ -71,7 +71,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `appendAssistantMessage should return EmptyMessage when message is blank`() {
+    fun append_assistant_message_returns_empty_message_error_when_message_is_blank() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -84,7 +84,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendAssistantMessage should return InvalidMessageOrder when chat is empty`() {
+    fun append_assistant_message_returns_invalid_message_order_when_chat_is_empty() {
         val chat = Chat(id = 1, title = "Test Chat")
 
         val result = chat.appendAssistantMessage("Hi there!")
@@ -93,7 +93,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendAssistantMessage should return InvalidMessageOrder when preceding message is from assistant`() {
+    fun append_assistant_message_returns_invalid_message_order_when_preceding_message_is_from_assistant() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -106,7 +106,7 @@ class ChatTests {
     }
 
     @Test
-    fun `appendAssistantMessage should return new Chat with appended message when preceding message is from user`() {
+    fun append_assistant_message_returns_new_chat_with_appended_message_when_preceding_message_is_from_user() {
         val expectedContent = "I am an assistant"
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
@@ -126,7 +126,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `edit by message should return EmptyMessage when new content is blank`() {
+    fun edit_user_message_returns_empty_message_error_when_new_content_is_blank() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -138,7 +138,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by message should return MessageDoesNotBelongToChat when message has different chatId`() {
+    fun edit_user_message_returns_message_does_not_belong_to_chat_error_when_message_has_different_chat_id() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -151,7 +151,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit bye message should return MessageNotFound when message is not in the chat`() {
+    fun edit_user_message_returns_message_not_found_error_when_message_is_not_in_chat() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -163,7 +163,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by message should return new Chat with edited message and discard subsequent messages when valid`() {
+    fun edit_user_message_returns_new_chat_with_edited_message_and_discards_subsequent_messages() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Original User 1")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -186,7 +186,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `edit by index should return MessageIndexOutOfBounds when index is negative`() {
+    fun edit_by_index_returns_message_index_out_of_bounds_error_when_index_is_negative() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -197,7 +197,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by index should return MessageIndexOutOfBounds when index is greater than or equal to size`() {
+    fun edit_by_index_returns_message_index_out_of_bounds_error_when_index_is_greater_than_or_equal_to_size() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -208,7 +208,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by index should return NotUserMessage when message at index is from assistant`() {
+    fun edit_by_index_returns_not_user_message_error_when_message_at_index_is_from_assistant() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -221,7 +221,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by index should return EmptyMessage when new content is blank`() {
+    fun edit_by_index_returns_empty_message_error_when_new_content_is_blank() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Hello")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -232,7 +232,7 @@ class ChatTests {
     }
 
     @Test
-    fun `edit by index should return new Chat with edited message and discard subsequent messages when valid`() {
+    fun edit_by_index_returns_new_chat_with_edited_message_and_discards_subsequent_messages() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("User 1")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -254,7 +254,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `restore should return empty Chat when history is empty`() {
+    fun restore_returns_empty_chat_when_history_is_empty() {
         val result = Chat.restore(id = 1, title = "Test Chat", history = emptyList())
 
         assertTrue(result is Success)
@@ -263,7 +263,7 @@ class ChatTests {
     }
 
     @Test
-    fun `restore should return Chat with restored messages when history is valid`() {
+    fun restore_returns_chat_with_restored_messages_when_history_is_valid() {
         val history = listOf("Hello", "Hi there!", "How can you help?", "I can answer questions.")
 
         val result = Chat.restore(id = 1, title = "Test Chat", history = history)
@@ -278,7 +278,7 @@ class ChatTests {
     }
 
     @Test
-    fun `restore should alternate user and assistant messages for each item in history`() {
+    fun restore_alternates_user_and_assistant_messages_for_each_item_in_history() {
         val history = listOf("First message", "Second message")
 
         val result = Chat.restore(id = 1, title = "Test Chat", history = history)
@@ -290,7 +290,7 @@ class ChatTests {
     }
 
     @Test
-    fun `restore should return EmptyMessage when history contains a blank message`() {
+    fun restore_returns_empty_message_error_when_history_contains_blank_message() {
         val history = listOf("User 1", "  ")
 
         val result = Chat.restore(id = 1, title = "Test Chat", history = history)
@@ -303,7 +303,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `chat iterator should yield all messages in order`() {
+    fun chat_iterator_yields_all_messages_in_order() {
         val chat = Chat(id = 1, title = "Test Chat")
             .appendUserMessage("Msg 1")
             .fold({ throw AssertionError("Unexpected failure") }, { it })
@@ -322,7 +322,7 @@ class ChatTests {
     // -------------------------------------------------------------------------
 
     @Test
-    fun `removeCascade by message should remove target message and all subsequent messages`() {
+    fun remove_cascade_by_message_removes_target_message_and_all_subsequent_messages() {
         val chat = Chat.restore(1, "Test", listOf("Msg 1", "Msg 2", "Msg 3", "Msg 4"))
             .fold({ throw AssertionError("Restore failed") }, { it })
 
@@ -336,7 +336,7 @@ class ChatTests {
     }
 
     @Test
-    fun `removeCascade by index should remove target message and all subsequent messages`() {
+    fun remove_cascade_by_index_removes_target_message_and_all_subsequent_messages() {
         val chat = Chat.restore(1, "Test", listOf("Msg 1", "Msg 2", "Msg 3", "Msg 4"))
             .fold({ throw AssertionError("Restore failed") }, { it })
 

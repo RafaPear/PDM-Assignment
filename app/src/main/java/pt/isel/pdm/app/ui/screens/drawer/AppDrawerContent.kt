@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +49,15 @@ import pt.isel.pdm.core.Chat
 private const val DIVIDER_ALPHA = 0.2f
 private const val CHAT_TITLE_MAX_LINES = 1
 private const val DEFAULT_DRAWER_WIDTH_FRACTION = 0.8f
+
+object AppDrawerTestTags {
+    const val NEW_CHAT_BUTTON = "app_drawer_new_chat_button"
+    const val RECENT_CHATS_LIST = "app_drawer_recent_chats_list"
+    const val SETTINGS_ITEM = "app_drawer_settings_item"
+    const val ABOUT_ITEM = "app_drawer_about_item"
+    const val CHAT_HISTORY_ITEM = "app_drawer_chat_history_item"
+    fun recentChat(id: Int) = "app_drawer_recent_chat_$id"
+}
 
 @Composable
 fun AppDrawerContent(
@@ -76,7 +86,10 @@ fun AppDrawerContent(
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-            NewChatButton(onClick = onNewChat, modifier = newChatButtonModifier)
+            NewChatButton(
+                onClick = onNewChat,
+                modifier = newChatButtonModifier.testTag(AppDrawerTestTags.NEW_CHAT_BUTTON),
+            )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
 
@@ -180,7 +193,7 @@ private fun RecentChatsList(
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.testTag(AppDrawerTestTags.RECENT_CHATS_LIST),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
     ) {
         items(chats, key = { it.id }) { chat ->
@@ -212,6 +225,7 @@ private fun ChatItemRow(
             .clip(RoundedCornerShape(MaterialTheme.dimensions.smallCornerRadius))
             .background(itemBg)
             .clickable(onClick = onClick)
+            .testTag(AppDrawerTestTags.recentChat(chat.id))
             .padding(
                 horizontal = MaterialTheme.spacing.small,
                 vertical = MaterialTheme.spacing.small,
@@ -254,6 +268,7 @@ private fun DrawerFooter(
             icon = { Icon(Icons.Default.Settings, contentDescription = null) },
             selected = false,
             onClick = onNavigateToSettings,
+            modifier = Modifier.testTag(AppDrawerTestTags.SETTINGS_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
                 unselectedContainerColor = MaterialTheme.colorScheme.surface,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurface,
@@ -266,6 +281,7 @@ private fun DrawerFooter(
             icon = { Icon(Icons.Default.Info, contentDescription = null) },
             selected = false,
             onClick = onNavigateToAbout,
+            modifier = Modifier.testTag(AppDrawerTestTags.ABOUT_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
                 unselectedContainerColor = MaterialTheme.colorScheme.surface,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurface,
@@ -278,6 +294,7 @@ private fun DrawerFooter(
             icon = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
             selected = false,
             onClick = onNavigateToChatHistory,
+            modifier = Modifier.testTag(AppDrawerTestTags.CHAT_HISTORY_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
                 unselectedContainerColor = MaterialTheme.colorScheme.surface,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurface,

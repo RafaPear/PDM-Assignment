@@ -30,7 +30,7 @@ class AppScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun appScreen_displaysTitleAndContentWhenNoError() {
+    fun app_screen_displays_title_and_content_when_no_error() {
         val titleText = "Settings"
         val contentText = "Content Screen"
 
@@ -50,7 +50,7 @@ class AppScreenTest {
     }
 
     @Test
-    fun appScreen_displaysErrorAlertDialogWhenErrorProvided() {
+    fun app_screen_displays_error_alert_dialog_and_dismisses_when_error_provided() {
         val titleText = "Chat"
         val errorMessage = "ERROR"
         var dismissed = false

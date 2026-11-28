@@ -21,7 +21,7 @@ class SettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `initial state starts in Loading and loads existing api key into Original`() = runTest {
+    fun initial_state_starts_in_loading_and_loads_existing_api_key_into_original() = runTest {
         val repository = FakeCredentialsRepository(initialKey = "my-secret-key")
         val sut = SettingsViewModel(repository = repository)
 
@@ -36,7 +36,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `load failure transitions to LoadError`() = runTest {
+    fun load_failure_transitions_to_load_error_state() = runTest {
         val error = IOException("Disk read failed")
         val repository = failingRepository(getError = error)
         val sut = SettingsViewModel(repository = repository)
@@ -47,7 +47,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onApiKeyChange transitions from Original to Modified with save enabled when valid`() = runTest {
+    fun on_api_key_change_transitions_from_original_to_modified_with_save_enabled_when_valid() =
+        runTest {
         val repository = FakeCredentialsRepository()
         val sut = SettingsViewModel(repository = repository)
         advanceUntilIdle()
@@ -59,7 +60,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onApiKeyChange with blank input transitions to invalid Modified with save disabled`() = runTest {
+    fun on_api_key_change_with_blank_input_transitions_to_invalid_modified_with_save_disabled() =
+        runTest {
         val repository = FakeCredentialsRepository(initialKey = "existing-key")
         val sut = SettingsViewModel(repository = repository)
         advanceUntilIdle()
@@ -72,7 +74,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onApiKeyChange reverting to valid initial value transitions back to Original`() = runTest {
+    fun on_api_key_change_reverting_to_valid_initial_value_transitions_back_to_original() =
+        runTest {
         val repository = FakeCredentialsRepository(initialKey = "initial-key")
         val sut = SettingsViewModel(repository = repository)
         advanceUntilIdle()
@@ -85,7 +88,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onApiKeyChange reverting to empty initial value stays in Modified`() = runTest {
+    fun on_api_key_change_reverting_to_empty_initial_value_stays_in_modified() = runTest {
         val repository = FakeCredentialsRepository()
         val sut = SettingsViewModel(repository = repository)
         advanceUntilIdle()
@@ -98,7 +101,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onSave persists trimmed key and transitions through Saving to Original with confirmation`() = runTest {
+    fun on_save_persists_trimmed_key_and_transitions_through_saving_to_original_with_confirmation() =
+        runTest {
         val repository = FakeCredentialsRepository()
         val sut = SettingsViewModel(repository = repository)
         advanceUntilIdle()
@@ -134,7 +138,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onSave failure transitions to SaveError and dismiss restores Original`() = runTest {
+    fun on_save_failure_transitions_to_save_error_and_dismiss_restores_original() = runTest {
         val error = IOException("Disk write failed")
         val repository = failingRepository(initialKey = "old-key", setError = error)
         val sut = SettingsViewModel(repository = repository)

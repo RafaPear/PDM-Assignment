@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class MessageTests {
     @Test
-    fun `edit a MessageUser should return ChatError if the message is empty`() {
+    fun edit_user_message_returns_empty_message_error_when_content_is_blank() {
         val messageUser = Message.MessageUser(
             content = "Hello",
             chatId = 1
@@ -21,7 +21,7 @@ class MessageTests {
     }
 
     @Test
-    fun `edit a MessageUser should return success if the message is not empty`() {
+    fun edit_user_message_returns_success_with_updated_content_when_valid() {
         val messageUser = Message.MessageUser(
             content = "Hello",
             chatId = 1

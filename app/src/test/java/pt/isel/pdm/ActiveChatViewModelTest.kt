@@ -20,7 +20,7 @@ class ActiveChatViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `new empty chat is not saved to repository when initialized`() = runTest {
+    fun new_empty_chat_is_not_saved_to_repository_when_initialized() = runTest {
         val repository = FakeChatRepository()
 
         val viewModel =
@@ -38,7 +38,7 @@ class ActiveChatViewModelTest {
     }
 
     @Test
-    fun `sending a first message should save the chat to repository`() = runTest {
+    fun sending_first_message_saves_chat_and_assistant_response_to_repository() = runTest {
         val repository = FakeChatRepository()
 
         val viewModel =
@@ -59,7 +59,7 @@ class ActiveChatViewModelTest {
     }
 
     @Test
-    fun `should not save in repository if the message sending is not the first`() = runTest {
+    fun sending_subsequent_message_does_not_re_save_chat_to_repository() = runTest {
         val repository = FakeChatRepository()
 
         val initialChat = Chat(id = 1, title = "Existing Chat")
@@ -87,7 +87,7 @@ class ActiveChatViewModelTest {
     }
 
     @Test
-    fun `should save the chat when the viewModel is cleared`() = runTest {
+    fun clearing_view_model_saves_chat_history_to_repository() = runTest {
         val repository = FakeChatRepository()
 
         val initialChat = Chat(id = 2, title = "Chat to be saved")

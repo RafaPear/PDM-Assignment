@@ -21,10 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import pt.isel.pdm.R
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -53,7 +55,9 @@ fun ChatInputBar(
             value = inputText,
             onValueChange = { inputText = it },
             enabled = enabled,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .testTag(ActiveChatTestTags.MESSAGE_INPUT),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
                 unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
@@ -78,7 +82,9 @@ fun ChatInputBar(
                     }
                 },
                 enabled = inputText.isNotBlank(),
-                modifier = Modifier.padding(start = MaterialTheme.spacing.small),
+                modifier = Modifier
+                    .padding(start = MaterialTheme.spacing.small)
+                    .testTag(ActiveChatTestTags.SEND_BUTTON),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
@@ -95,7 +101,9 @@ fun ChatInputBar(
         } else {
             IconButton(
                 onClick = onCancel,
-                modifier = Modifier.padding(start = MaterialTheme.spacing.small),
+                modifier = Modifier
+                    .padding(start = MaterialTheme.spacing.small)
+                    .testTag(ActiveChatTestTags.CANCEL_BUTTON),
             ) {
                 Icon(
                     imageVector = Icons.Default.Stop,

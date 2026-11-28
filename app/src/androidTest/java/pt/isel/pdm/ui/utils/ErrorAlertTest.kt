@@ -24,7 +24,7 @@ class ErrorAlertTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun errorAlert_displaysTitleMessageAndConfirmButton() {
+    fun error_alert_displays_title_message_and_confirm_button() {
         val testTitle = "Aviso"
         val testMessage = "Operação concluída com sucesso."
         val confirmText = "Entendido"
@@ -53,7 +53,7 @@ class ErrorAlertTest {
     }
 
     @Test
-    fun errorAlert_displayCriticalButton() {
+    fun error_alert_displays_critical_button() {
         val testTitle = "Aviso"
         val testMessage = "Operação concluída com sucesso."
         val confirmText = "Entendido"

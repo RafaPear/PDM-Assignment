@@ -19,6 +19,7 @@ import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.utils.onFailure
 
+const val CHAT_HISTORY_PAGE_SIZE = 20
 @Composable
 fun ActiveChatScreen(
     viewModel: ActiveChatViewModel,
@@ -33,7 +34,7 @@ fun ActiveChatScreen(
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    val chatsPaged = viewModel.getChatPaged(pageSize = 20)
+    val chatsPaged = viewModel.getChatPaged(pageSize = CHAT_HISTORY_PAGE_SIZE)
         .collectAsStateWithLifecycle(initialValue = emptyList()).value
 
     ModalNavigationDrawer(

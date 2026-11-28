@@ -25,7 +25,7 @@ class LoadingPageTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun loadingPage_displaysCorrectlyWithDescription() {
+    fun loading_page_displays_container_indicator_and_description() {
         val testDescription = "Carregando dados..."
 
         composeTestRule.setContent {
@@ -43,7 +43,7 @@ class LoadingPageTest {
     }
 
     @Test
-    fun loadingPage_shouldDisableClickThrough() {
+    fun loading_page_blocks_click_events_to_underlying_views() {
         val testDescription = "Carregando dados..."
         val tagButton = "Button"
         var buttonClicked = false

@@ -29,7 +29,7 @@ class AppErrorDialogTest {
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun appError_DialogDisplaysInfoSeverityAndTriggersDismiss() {
+    fun app_error_dialog_displays_info_severity_and_triggers_dismiss() {
         val error = TestAppError("Definições guardadas.", Severity.INFO)
         var dismissed = false
 
@@ -51,7 +51,7 @@ class AppErrorDialogTest {
     }
 
     @Test
-    fun appErrorDialog_displays_Warning_Severity_And_Triggers_Dismiss() {
+    fun app_error_dialog_displays_warning_severity_and_triggers_dismiss() {
         val error = TestAppError("Chave de API inválida.", Severity.WARNING)
         var dismissed = false
 
@@ -73,7 +73,7 @@ class AppErrorDialogTest {
     }
 
     @Test
-    fun appErrorDialog_displays_Critical_Severity_And_Finishes_Activity() {
+    fun app_error_dialog_displays_critical_severity_and_finishes_activity() {
         val error = TestAppError("Erro crítico de banco de dados.", Severity.CRITICAL)
 
         composeTestRule.setContent {
