@@ -1,6 +1,5 @@
 package pt.isel.pdm.app.ui.screens.chathistory
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,7 +19,7 @@ fun ChatHistoryScreen(
     viewModel: ChatHistoryViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
+    newChatButtonColor: Color = ChatHistoryViewColors.newChatButtonBackground(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

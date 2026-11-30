@@ -33,6 +33,26 @@ private const val CARD_AVATAR_WEIGHT = 0.2f
 private const val CARD_CONTENT_WEIGHT = 0.8f
 private val AVATAR_BORDER_WIDTH = 2.dp
 
+object AuthorCardColors {
+    @Composable
+    fun cardBackground() = MaterialTheme.colorScheme.surfaceVariant
+
+    @Composable
+    fun cardContent() = MaterialTheme.colorScheme.onSurfaceVariant
+
+    @Composable
+    fun avatarBorder() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun avatarBackground() = MaterialTheme.colorScheme.primaryContainer
+
+    @Composable
+    fun authorName() = MaterialTheme.colorScheme.onSurface
+
+    @Composable
+    fun authorDetails() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
 @Composable
 fun AuthorCard(
     author: Author,
@@ -47,8 +67,8 @@ fun AuthorCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = AuthorCardColors.cardBackground(),
+            contentColor = AuthorCardColors.cardContent(),
         ),
     ) {
         Row(
@@ -65,10 +85,10 @@ fun AuthorCard(
                     .clip(CircleShape)
                     .border(
                         width = AVATAR_BORDER_WIDTH,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = AuthorCardColors.avatarBorder(),
                         shape = CircleShape,
                     )
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(AuthorCardColors.avatarBackground()),
                 data = if (!withAvatar) null else avatarUrl,
                 description = R.string.author_avatar_description,
             )
@@ -78,12 +98,12 @@ fun AuthorCard(
                     text = authorName,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = AuthorCardColors.authorName(),
                 )
                 Text(
                     text = "$authorNumber • @$githubUsername",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = AuthorCardColors.authorDetails(),
                 )
             }
         }

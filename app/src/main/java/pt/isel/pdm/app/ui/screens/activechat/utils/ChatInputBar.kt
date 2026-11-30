@@ -35,6 +35,33 @@ import pt.isel.pdm.app.ui.theme.spacing
 
 private const val DISABLED_ICON_ALPHA = 0.38f
 
+object ChatInputBarColors {
+    @Composable
+    fun focusedBorder() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun unfocusedBorder() =
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+
+    @Composable
+    fun container() = MaterialTheme.colorScheme.surfaceVariant
+
+    @Composable
+    fun placeholder() =
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+
+    @Composable
+    fun sendButton(inputText: String) =
+        if (inputText.isNotBlank()) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ICON_ALPHA)
+        }
+
+    @Composable
+    fun cancelButton() = MaterialTheme.colorScheme.error
+}
+
 @Composable
 fun ChatInputBar(
     onSendMessage: (String) -> Unit,
@@ -59,15 +86,15 @@ fun ChatInputBar(
                 .weight(1f)
                 .testTag(ActiveChatTestTags.MESSAGE_INPUT),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                focusedBorderColor = ChatInputBarColors.focusedBorder(),
+                unfocusedBorderColor = ChatInputBarColors.unfocusedBorder(),
+                focusedContainerColor = ChatInputBarColors.container(),
+                unfocusedContainerColor = ChatInputBarColors.container(),
             ),
             placeholder = {
                 Text(
                     text = stringResource(R.string.message_placeholder),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    color = ChatInputBarColors.placeholder(),
                 )
             },
             shape = RoundedCornerShape(MaterialTheme.dimensions.cornerRadius),
@@ -89,13 +116,7 @@ fun ChatInputBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = stringResource(R.string.send),
-                    tint = if (inputText.isNotBlank()) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(
-                            alpha = DISABLED_ICON_ALPHA,
-                        )
-                    },
+                    tint = ChatInputBarColors.sendButton(inputText),
                 )
             }
         } else {
@@ -108,7 +129,7 @@ fun ChatInputBar(
                 Icon(
                     imageVector = Icons.Default.Stop,
                     contentDescription = stringResource(R.string.cancel),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = ChatInputBarColors.cancelButton(),
                 )
             }
         }

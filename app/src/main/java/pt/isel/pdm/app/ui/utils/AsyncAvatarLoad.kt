@@ -35,6 +35,17 @@ import pt.isel.pdm.app.ui.theme.spacing
 private val PREVIEW_AVATAR_SIZE = 52.dp
 private val INDICATOR_STROKE_WIDTH = 2.dp
 
+object AsyncAvatarLoadColors {
+    @Composable
+    fun errorIcon() = MaterialTheme.colorScheme.onPrimaryContainer
+
+    @Composable
+    fun loadingIndicator() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun previewBackground() = MaterialTheme.colorScheme.primaryContainer
+}
+
 @Composable
 fun AsyncAvatarLoad(
     data: Any?,
@@ -44,7 +55,7 @@ fun AsyncAvatarLoad(
         Icon(
             Icons.Default.AccountCircle,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = AsyncAvatarLoadColors.errorIcon(),
             modifier = Modifier.fillMaxSize(),
         )
     },
@@ -83,7 +94,7 @@ fun AsyncAvatarLoad(
                     CircularProgressIndicator(
                         modifier = Modifier.padding(MaterialTheme.spacing.small),
                         strokeWidth = INDICATOR_STROKE_WIDTH,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = AsyncAvatarLoadColors.loadingIndicator(),
                     )
                 }
             },
@@ -104,7 +115,7 @@ private fun AsyncAvatarLoadImagePreview(
             modifier = Modifier
                 .size(PREVIEW_AVATAR_SIZE)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(AsyncAvatarLoadColors.previewBackground()),
             data = "preview_avatar_url",
             description = R.string.author_avatar_description,
         )
@@ -123,7 +134,7 @@ private fun AsyncAvatarLoadIconPreview(
             modifier = Modifier
                 .size(PREVIEW_AVATAR_SIZE)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(AsyncAvatarLoadColors.previewBackground()),
             data = null,
             description = R.string.author_avatar_description,
         )

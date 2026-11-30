@@ -18,6 +18,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import pt.isel.pdm.app.ui.theme.spacing
 
+object ErrorAlertColors {
+    @Composable
+    fun defaultText() = Color.Unspecified
+
+    @Composable
+    fun background() = MaterialTheme.colorScheme.surfaceContainerHigh
+
+    @Composable
+    fun criticalButtonBackground() = MaterialTheme.colorScheme.error
+
+    @Composable
+    fun criticalButtonContent() = MaterialTheme.colorScheme.onError
+}
+
 object ErrorAlertTestTags {
     const val TITLE = "error_alert_title"
     const val MESSAGE = "error_alert_message"
@@ -33,10 +47,10 @@ fun ErrorAlert(
     iconTint: Color,
     confirmButtonText: String,
     modifier: Modifier = Modifier,
-    titleColor: Color = Color.Unspecified,
-    messageColor: Color = Color.Unspecified,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    confirmButtonColor: Color = Color.Unspecified,
+    titleColor: Color = ErrorAlertColors.defaultText(),
+    messageColor: Color = ErrorAlertColors.defaultText(),
+    containerColor: Color = ErrorAlertColors.background(),
+    confirmButtonColor: Color = ErrorAlertColors.defaultText(),
     isCriticalButton: Boolean = false,
     onConfirm: () -> Unit,
 ) {
@@ -76,8 +90,8 @@ fun ErrorAlert(
                     modifier = Modifier.testTag(ErrorAlertTestTags.CRITICAL_BUTTON),
                     onClick = onConfirm,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
+                        containerColor = ErrorAlertColors.criticalButtonBackground(),
+                        contentColor = ErrorAlertColors.criticalButtonContent(),
                     ),
                 ) {
                     Text(confirmButtonText)

@@ -24,6 +24,17 @@ import pt.isel.pdm.app.ui.theme.spacing
 
 private const val SCRIM_ALPHA = 0.7f
 
+object LoadingPageColors {
+    @Composable
+    fun scrim() = MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA)
+
+    @Composable
+    fun content() = Color.White
+
+    @Composable
+    fun previewBackground() = MaterialTheme.colorScheme.background
+}
+
 object LoadingPageTestTags {
     const val CONTAINER = "loading_page_container"
     const val INDICATOR = "loading_page_indicator"
@@ -40,7 +51,7 @@ fun LoadingPage(
             .fillMaxSize()
             .testTag(LoadingPageTestTags.CONTAINER)
             .clickable(enabled = true, onClick = { /* Do nothing */ })
-            .background(color = MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA)),
+            .background(color = LoadingPageColors.scrim()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
             MaterialTheme.spacing.medium,
@@ -49,12 +60,12 @@ fun LoadingPage(
     ) {
         CircularProgressIndicator(
             modifier = Modifier.testTag(LoadingPageTestTags.INDICATOR),
-            color = Color.White,
+            color = LoadingPageColors.content(),
         )
         Text(
             modifier = Modifier.testTag(LoadingPageTestTags.TEXT),
             text = description,
-            color = Color.White,
+            color = LoadingPageColors.content(),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
@@ -72,7 +83,7 @@ private fun LoadingPagePreview(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
+                .background(LoadingPageColors.previewBackground()),
         ) {
             LoadingPage(
                 description = "Loading...",

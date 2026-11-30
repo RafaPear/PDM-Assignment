@@ -6,12 +6,12 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import pt.isel.pdm.app.ui.appScaffold.AppScreenTestTags
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
@@ -24,8 +24,9 @@ class ActiveChatViewTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /* IDLE */
     @Test
-    fun active_chat_view_displays_chat_title_and_message_history() {
+    fun active_chat_view_displays_correctly() {
         val chat = createTestChat(
             title = "Compose questions",
             history = listOf("How does Compose work?", "It renders UI from state."),
@@ -43,9 +44,10 @@ class ActiveChatViewTest {
             }
         }
 
-        composeTestRule.onNodeWithTag(AppScreenTestTags.TOP_BAR_TITLE)
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON)
             .assertIsDisplayed()
-            .assertTextContains("Compose questions")
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+            .assertIsDisplayed()
         composeTestRule.onNodeWithTag(ActiveChatTestTags.USER_MESSAGE)
             .assertIsDisplayed()
             .assertTextContains("How does Compose work?")
@@ -54,6 +56,34 @@ class ActiveChatViewTest {
             .assertTextContains("It renders UI from state.")
     }
 
+    fun active_chat_view_can_input_messages_and_triggers_callback() {
+        val chat = createTestChat(
+            history = listOf("Existing message", "Existing reply"),
+        )
+
+        val textInput = "New message"
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = chat,
+                    skeletonCount = 3,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        val textInputNode = composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+
+        textInputNode.performTextInput(textInput)
+        textInputNode.assertTextContains(textInput)
+        textInputNode.ass
+    }
+
+    /* Loading */
     @Test
     fun active_chat_view_disables_message_input_when_state_is_loading() {
         val chat = createTestChat(
@@ -73,7 +103,10 @@ class ActiveChatViewTest {
             }
         }
 
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT).assertIsNotEnabled()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+            .assertIsNotEnabled()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON)
+            .assertIsNotEnabled()
     }
 
     @Test

@@ -19,10 +19,15 @@ import pt.isel.pdm.app.ui.theme.spacing
 private const val SKELETON_TITLE_WIDTH_FRACTION = 0.8f
 private const val SKELETON_SUBTITLE_WIDTH_FRACTION = 0.5f
 
+object TextLoadingColors {
+    @Composable
+    fun default() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
 @Composable
 fun TextLoading(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    color: Color = TextLoadingColors.default(),
     horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     verticalArrangement: Arrangement.Vertical = Arrangement.Center,
 ) {

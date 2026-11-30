@@ -22,6 +22,17 @@ import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
 
+object AboutScreenColors {
+    @Composable
+    fun heading() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun description() = MaterialTheme.colorScheme.onBackground
+
+    @Composable
+    fun sectionHeading() = MaterialTheme.colorScheme.primary
+}
+
 @Composable
 fun AboutScreen(
     onBack: () -> Unit,
@@ -46,7 +57,7 @@ fun AboutScreen(
                     text = stringResource(R.string.app_title),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AboutScreenColors.heading(),
                 )
             }
 
@@ -54,7 +65,7 @@ fun AboutScreen(
                 Text(
                     text = stringResource(R.string.about_assignment),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = AboutScreenColors.description(),
                 )
             }
 
@@ -63,7 +74,7 @@ fun AboutScreen(
                     text = stringResource(R.string.authors),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = AboutScreenColors.sectionHeading(),
                 )
             }
 

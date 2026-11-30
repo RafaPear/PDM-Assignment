@@ -24,6 +24,20 @@ object AppErrorDialogTestTags {
     const val CRITICAL_DIALOG = "app_error_dialog_critical"
 }
 
+object AppErrorDialogColors {
+    @Composable
+    fun info() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun warning() = MaterialTheme.colorScheme.tertiary
+
+    @Composable
+    fun criticalText() = MaterialTheme.colorScheme.onErrorContainer
+
+    @Composable
+    fun criticalBackground() = MaterialTheme.colorScheme.errorContainer
+}
+
 /**
  * Displays an error dialog formatted according to the severity level of the provided [AppError].
  *
@@ -48,8 +62,8 @@ fun AppErrorDialog(
                 title = stringResource(R.string.info),
                 message = error.message,
                 icon = Icons.Default.Info,
-                iconTint = MaterialTheme.colorScheme.primary,
-                titleColor = MaterialTheme.colorScheme.primary,
+                iconTint = AppErrorDialogColors.info(),
+                titleColor = AppErrorDialogColors.info(),
                 confirmButtonText = stringResource(R.string.ok),
                 onConfirm = onDismissError,
             )
@@ -61,10 +75,10 @@ fun AppErrorDialog(
                 title = stringResource(R.string.warning),
                 message = error.message,
                 icon = Icons.Default.Warning,
-                iconTint = MaterialTheme.colorScheme.tertiary,
-                titleColor = MaterialTheme.colorScheme.tertiary,
+                iconTint = AppErrorDialogColors.warning(),
+                titleColor = AppErrorDialogColors.warning(),
                 confirmButtonText = stringResource(R.string.ok),
-                confirmButtonColor = MaterialTheme.colorScheme.tertiary,
+                confirmButtonColor = AppErrorDialogColors.warning(),
                 onConfirm = onDismissError,
             )
         }
@@ -75,10 +89,10 @@ fun AppErrorDialog(
                 title = stringResource(R.string.critical_error),
                 message = error.message,
                 icon = Icons.Default.Error,
-                iconTint = MaterialTheme.colorScheme.onErrorContainer,
-                titleColor = MaterialTheme.colorScheme.onErrorContainer,
-                messageColor = MaterialTheme.colorScheme.onErrorContainer,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
+                iconTint = AppErrorDialogColors.criticalText(),
+                titleColor = AppErrorDialogColors.criticalText(),
+                messageColor = AppErrorDialogColors.criticalText(),
+                containerColor = AppErrorDialogColors.criticalBackground(),
                 confirmButtonText = stringResource(R.string.close_app),
                 isCriticalButton = true,
                 onConfirm = {

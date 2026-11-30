@@ -12,42 +12,62 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+private object ThemeColors {
+    val White = Color.White
+    val BrandPrimary = Color(0xFF6750A4)
+    val BrandPrimaryLight = Color(0xFFD0BCFF)
+    val BrandPrimaryContainer = Color(0xFF7F56D9)
+    val DarkOnPrimary = Color(0xFF381E72)
+    val DarkSecondary = Color(0xFFCCC2DC)
+    val LightSecondary = Color(0xFF625b71)
+    val DarkBackground = Color(0xFF171717)
+    val DarkSurface = Color(0xFF212121)
+    val DarkSurfaceVariant = Color(0xFF2F2F2F)
+    val DarkText = Color(0xFFECECF1)
+    val DarkSecondaryText = Color(0xFFC5C5D2)
+    val LightBackground = Color(0xFFFFFFFF)
+    val LightSurface = Color(0xFFF9F9F9)
+    val LightSurfaceVariant = Color(0xFFF4F4F4)
+    val LightText = Color(0xFF0D0D0D)
+    val LightSecondaryText = Color(0xFF666666)
+}
+
 private val DarkColorScheme = darkColorScheme(
-    primary = AppPurpleLight,
-    onPrimary = Color(0xFF381E72),
-    primaryContainer = AppPurpleContainer,
-    onPrimaryContainer = Color.White,
-    secondary = PurpleGrey80,
-    tertiary = AppPurple,
-    onTertiary = Color.White,
-    background = ChatGptDarkBg,
-    onBackground = ChatGptDarkText,
-    surface = ChatGptDarkSurface,
-    onSurface = ChatGptDarkText,
-    surfaceVariant = ChatGptDarkSurfaceVariant,
-    onSurfaceVariant = ChatGptDarkTextSecondary,
-    secondaryContainer = ChatGptDarkSurface,
-    onSecondaryContainer = ChatGptDarkText,
-    inverseOnSurface = ChatGptDarkSurfaceVariant,
+    primary = ThemeColors.BrandPrimaryLight,
+    onPrimary = ThemeColors.DarkOnPrimary,
+    primaryContainer = ThemeColors.BrandPrimaryContainer,
+    onPrimaryContainer = ThemeColors.White,
+    secondary = ThemeColors.DarkSecondary,
+    tertiary = ThemeColors.BrandPrimary,
+    onTertiary = ThemeColors.White,
+    background = ThemeColors.DarkBackground,
+    onBackground = ThemeColors.DarkText,
+    surface = ThemeColors.DarkSurface,
+    onSurface = ThemeColors.DarkText,
+    surfaceVariant = ThemeColors.DarkSurfaceVariant,
+    onSurfaceVariant = ThemeColors.DarkSecondaryText,
+    secondaryContainer = ThemeColors.DarkSurface,
+    onSecondaryContainer = ThemeColors.DarkText,
+    inverseOnSurface = ThemeColors.DarkSurfaceVariant,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = AppPurple,
-    onPrimary = Color.White,
-    primaryContainer = AppPurple,
-    onPrimaryContainer = Color.White,
-    secondary = PurpleGrey40,
-    tertiary = AppPurple,
-    onTertiary = Color.White,
-    background = ChatGptLightBg,
-    onBackground = ChatGptLightText,
-    surface = ChatGptLightSurface,
-    onSurface = ChatGptLightText,
-    surfaceVariant = ChatGptLightSurfaceVariant,
-    onSurfaceVariant = ChatGptLightTextSecondary,
-    secondaryContainer = ChatGptLightSurface,
-    onSecondaryContainer = ChatGptLightText,
-    inverseOnSurface = ChatGptLightSurfaceVariant,
+    primary = ThemeColors.BrandPrimary,
+    onPrimary = ThemeColors.White,
+    primaryContainer = ThemeColors.BrandPrimary,
+    onPrimaryContainer = ThemeColors.White,
+    secondary = ThemeColors.LightSecondary,
+    tertiary = ThemeColors.BrandPrimary,
+    onTertiary = ThemeColors.White,
+    background = ThemeColors.LightBackground,
+    onBackground = ThemeColors.LightText,
+    surface = ThemeColors.LightSurface,
+    onSurface = ThemeColors.LightText,
+    surfaceVariant = ThemeColors.LightSurfaceVariant,
+    onSurfaceVariant = ThemeColors.LightSecondaryText,
+    secondaryContainer = ThemeColors.LightSurface,
+    onSecondaryContainer = ThemeColors.LightText,
+    inverseOnSurface = ThemeColors.LightSurfaceVariant,
 )
 
 @Composable

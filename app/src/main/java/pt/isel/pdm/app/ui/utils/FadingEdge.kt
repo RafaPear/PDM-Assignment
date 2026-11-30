@@ -16,6 +16,10 @@ private const val FADE_STOP_REVERSE_MIDDLE = 0.6f
 private const val FADE_STOP_REVERSE_END = 0.9f
 private const val DEFAULT_EXTRA_FADE_HEIGHT_FACTOR = 0.5f
 
+object FadingEdgeColors {
+    val Transparent = Color.Transparent
+}
+
 /**
  * Specifies the target edge for applying a vertical fading gradient effect.
  */
@@ -47,7 +51,7 @@ object FadingBrush {
         colorStops = arrayOf(
             FADE_STOP_START to color.copy(alpha = HIGH_ALPHA),
             FADE_STOP_MIDDLE to color.copy(alpha = MEDIUM_ALPHA),
-            1f to Color.Transparent,
+            1f to FadingEdgeColors.Transparent,
         ),
         startY = startY,
         endY = endY,
@@ -67,7 +71,7 @@ object FadingBrush {
         endY: Float = Float.POSITIVE_INFINITY,
     ): Brush = Brush.verticalGradient(
         colorStops = arrayOf(
-            0.0f to Color.Transparent,
+            0.0f to FadingEdgeColors.Transparent,
             FADE_STOP_REVERSE_MIDDLE to color.copy(alpha = MEDIUM_ALPHA),
             FADE_STOP_REVERSE_END to color.copy(alpha = HIGH_ALPHA),
             1.0f to color.copy(alpha = HIGH_ALPHA),

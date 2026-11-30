@@ -44,6 +44,17 @@ object ChatHistoryTestTags {
     const val EMPTY = "ChatHistoryEmptyView"
 }
 
+object ChatHistoryViewColors {
+    @Composable
+    fun newChatButtonBackground() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun newChatButtonContent() = MaterialTheme.colorScheme.onPrimary
+
+    @Composable
+    fun emptyText() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
 /**
  * Main view component for the chat history screen.
  *
@@ -62,7 +73,7 @@ fun ChatHistoryView(
     onDeleteChat: (chatId: Int) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    newChatButtonColor: Color = MaterialTheme.colorScheme.primary,
+    newChatButtonColor: Color = ChatHistoryViewColors.newChatButtonBackground(),
 ) {
     AppScreen(
         title = stringResource(R.string.chat_history),
@@ -74,7 +85,7 @@ fun ChatHistoryView(
                 modifier = modifier,
                 onClick = onNewChat,
                 containerColor = newChatButtonColor,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                contentColor = ChatHistoryViewColors.newChatButtonContent(),
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
@@ -211,7 +222,7 @@ private fun ChatHistoryEmptyContent(
         Text(
             text = stringResource(R.string.no_previous_conversations),
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = ChatHistoryViewColors.emptyText(),
         )
     }
 }
@@ -234,7 +245,7 @@ private fun ChatHistoryViewLoadingPreview(
             onLoadNextPage = {},
             onDeleteChat = {},
             onRetry = {},
-            newChatButtonColor = MaterialTheme.colorScheme.primary,
+            newChatButtonColor = ChatHistoryViewColors.newChatButtonBackground(),
         )
     }
 }

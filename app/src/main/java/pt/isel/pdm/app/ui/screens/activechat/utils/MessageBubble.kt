@@ -31,6 +31,20 @@ import kotlin.time.Duration.Companion.seconds
 
 private val TOTAL_RESPONSE_ANIMATION_DURATION = 1.seconds
 
+object MessageBubbleColors {
+    @Composable
+    fun userBackground() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun userText() = MaterialTheme.colorScheme.onPrimary
+
+    @Composable
+    fun assistantBackground() = MaterialTheme.colorScheme.inverseOnSurface
+
+    @Composable
+    fun assistantText() = MaterialTheme.colorScheme.onSurface
+}
+
 @Composable
 fun MessageBubble(
     text: String,
@@ -40,30 +54,33 @@ fun MessageBubble(
     onAnimationComplete: (() -> Unit)? = null,
 ) = if (isUser) {
     MessageBubbleUser(
-        modifier = modifier.testTag(ActiveChatTestTags.USER_MESSAGE),
+        modifier = modifier,
     ) {
         Text(
+            modifier = Modifier.testTag(ActiveChatTestTags.USER_MESSAGE),
             text = text,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = MessageBubbleColors.userText(),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
 } else {
     MessageBubbleAssistant(
-        modifier = modifier.testTag(ActiveChatTestTags.ASSISTANT_MESSAGE),
+        modifier = modifier,
     ) {
         if (isAnimated) {
             TypewriterText(
+                modifier = Modifier.testTag(ActiveChatTestTags.ASSISTANT_MESSAGE),
                 text = text,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MessageBubbleColors.assistantText(),
                 style = MaterialTheme.typography.bodyLarge,
                 delayMillis = TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds / text.length,
                 onAnimationComplete = onAnimationComplete,
             )
         } else {
             Text(
+                modifier = Modifier.testTag(ActiveChatTestTags.ASSISTANT_MESSAGE),
                 text = text,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MessageBubbleColors.assistantText(),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -77,7 +94,7 @@ fun LoadingMessageBubble(
 ) = if (isUser) {
     MessageBubbleUser(modifier = modifier) {
         TextLoading(
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = MessageBubbleColors.userText(),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
         )
@@ -87,7 +104,7 @@ fun LoadingMessageBubble(
         modifier = modifier
     ) {
         TextLoading(
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MessageBubbleColors.assistantText(),
             horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
         )
@@ -98,7 +115,7 @@ fun LoadingMessageBubble(
 @Composable
 private fun MessageBubbleUser(
     modifier: Modifier = Modifier,
-    backGroundColor: Color = MaterialTheme.colorScheme.primary,
+    backGroundColor: Color = MessageBubbleColors.userBackground(),
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(
@@ -128,7 +145,7 @@ private fun MessageBubbleUser(
 @Composable
 private fun MessageBubbleAssistant(
     modifier: Modifier = Modifier,
-    backGroundColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
+    backGroundColor: Color = MessageBubbleColors.assistantBackground(),
     content: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(

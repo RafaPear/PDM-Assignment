@@ -59,6 +59,53 @@ object AppDrawerTestTags {
     fun recentChat(id: Int) = "app_drawer_recent_chat_$id"
 }
 
+object AppDrawerColors {
+    @Composable
+    fun drawerBackground() = MaterialTheme.colorScheme.surface
+
+    @Composable
+    fun drawerContent() = MaterialTheme.colorScheme.onSurface
+
+    @Composable
+    fun divider() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DIVIDER_ALPHA)
+
+    @Composable
+    fun headerIcon() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun headerText() = MaterialTheme.colorScheme.onSurface
+
+    @Composable
+    fun newChatButtonBackground() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun newChatButtonContent() = MaterialTheme.colorScheme.onPrimary
+
+    @Composable
+    fun sectionHeader() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+object AppDrawerItemColors {
+    @Composable
+    fun recentChatBackground(isSelected: Boolean) =
+        if (isSelected) MaterialTheme.colorScheme.surfaceVariant
+        else MaterialTheme.colorScheme.surface
+
+    @Composable
+    fun recentChatIcon(isSelected: Boolean) =
+        if (isSelected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant
+
+    @Composable
+    fun recentChatText() = MaterialTheme.colorScheme.onSurface
+
+    @Composable
+    fun navigationItemBackground() = MaterialTheme.colorScheme.surface
+
+    @Composable
+    fun navigationItemContent() = MaterialTheme.colorScheme.onSurface
+}
+
 @Composable
 fun AppDrawerContent(
     chats: List<Chat>,
@@ -74,8 +121,8 @@ fun AppDrawerContent(
 ) {
     ModalDrawerSheet(
         modifier = modifier.fillMaxWidth(drawerWidthFraction),
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
-        drawerContentColor = MaterialTheme.colorScheme.onSurface,
+        drawerContainerColor = AppDrawerColors.drawerBackground(),
+        drawerContentColor = AppDrawerColors.drawerContent(),
     ) {
         Column(
             modifier = Modifier
@@ -104,7 +151,7 @@ fun AppDrawerContent(
 
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = MaterialTheme.spacing.small),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DIVIDER_ALPHA),
+                color = AppDrawerColors.divider(),
             )
 
             DrawerFooter(
@@ -129,14 +176,14 @@ private fun DrawerHeader(
         Icon(
             imageVector = Icons.Default.SmartToy,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = AppDrawerColors.headerIcon(),
             modifier = Modifier.padding(end = MaterialTheme.spacing.small),
         )
         Text(
             text = stringResource(R.string.app_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = AppDrawerColors.headerText(),
         )
     }
 }
@@ -152,8 +199,8 @@ private fun NewChatButton(
             .fillMaxWidth()
             .height(MaterialTheme.dimensions.buttonHeight),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = AppDrawerColors.newChatButtonBackground(),
+            contentColor = AppDrawerColors.newChatButtonContent(),
         ),
         shape = RoundedCornerShape(MaterialTheme.dimensions.mediumCornerRadius),
     ) {
@@ -177,7 +224,7 @@ private fun RecentChatsHeader(
     Text(
         text = stringResource(R.string.recent_chats),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = AppDrawerColors.sectionHeader(),
         modifier = modifier.padding(
             horizontal = MaterialTheme.spacing.small,
             vertical = MaterialTheme.spacing.extraSmall,
@@ -213,11 +260,7 @@ private fun ChatItemRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val itemBg = if (isSelected) {
-        MaterialTheme.colorScheme.surfaceVariant
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
+    val itemBg = AppDrawerItemColors.recentChatBackground(isSelected)
 
     Row(
         modifier = modifier
@@ -240,14 +283,13 @@ private fun ChatItemRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Chat,
                 contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = AppDrawerItemColors.recentChatIcon(isSelected),
                 modifier = Modifier.padding(end = MaterialTheme.spacing.small),
             )
             Text(
                 text = chat.title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = AppDrawerItemColors.recentChatText(),
                 maxLines = CHAT_TITLE_MAX_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -270,9 +312,9 @@ private fun DrawerFooter(
             onClick = onNavigateToSettings,
             modifier = Modifier.testTag(AppDrawerTestTags.SETTINGS_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
-                unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurface,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContainerColor = AppDrawerItemColors.navigationItemBackground(),
+                unselectedIconColor = AppDrawerItemColors.navigationItemContent(),
+                unselectedTextColor = AppDrawerItemColors.navigationItemContent(),
             ),
         )
 
@@ -283,9 +325,9 @@ private fun DrawerFooter(
             onClick = onNavigateToAbout,
             modifier = Modifier.testTag(AppDrawerTestTags.ABOUT_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
-                unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurface,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContainerColor = AppDrawerItemColors.navigationItemBackground(),
+                unselectedIconColor = AppDrawerItemColors.navigationItemContent(),
+                unselectedTextColor = AppDrawerItemColors.navigationItemContent(),
             ),
         )
 
@@ -296,9 +338,9 @@ private fun DrawerFooter(
             onClick = onNavigateToChatHistory,
             modifier = Modifier.testTag(AppDrawerTestTags.CHAT_HISTORY_ITEM),
             colors = NavigationDrawerItemDefaults.colors(
-                unselectedContainerColor = MaterialTheme.colorScheme.surface,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurface,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                unselectedContainerColor = AppDrawerItemColors.navigationItemBackground(),
+                unselectedIconColor = AppDrawerItemColors.navigationItemContent(),
+                unselectedTextColor = AppDrawerItemColors.navigationItemContent(),
             ),
         )
     }

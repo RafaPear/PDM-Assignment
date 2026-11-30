@@ -1,5 +1,6 @@
 package pt.isel.pdm.ui.screens.activeChat
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -10,12 +11,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
+import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBarColors
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 @RunWith(AndroidJUnit4::class)
@@ -49,6 +52,26 @@ class ChatInputBarTest {
 
         assertEquals("   Hello", sentMessage)
         input.assertTextEquals("")
+    }
+
+    @Test
+    fun send_button_color_changes_when_input_has_text() {
+        var colorWithoutText: Color? = null
+        var colorWithText: Color? = null
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                colorWithoutText = ChatInputBarColors.sendButton("")
+                colorWithText = ChatInputBarColors.sendButton("message")
+                ChatInputBar(
+                    onSendMessage = {},
+                    onCancel = {},
+                    isSending = false,
+                )
+            }
+        }
+
+        assertNotEquals(colorWithoutText, colorWithText)
     }
 
     @Test

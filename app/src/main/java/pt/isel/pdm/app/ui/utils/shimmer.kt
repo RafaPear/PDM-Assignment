@@ -20,9 +20,14 @@ private const val SHIMMER_OFFSET_TARGET = 1000f
 private const val SHIMMER_WIDTH = 300f
 private const val SHIMMER_DURATION_MS = 1200
 
+object ShimmerColors {
+    @Composable
+    fun default() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
 @Suppress("ModifierComposable")
 @Composable
-fun Modifier.shimmer(color: Color = MaterialTheme.colorScheme.onSurfaceVariant): Modifier {
+fun Modifier.shimmer(color: Color = ShimmerColors.default()): Modifier {
     val transition = rememberInfiniteTransition(label = "shimmer")
 
     val translateAnimation by transition.animateFloat(

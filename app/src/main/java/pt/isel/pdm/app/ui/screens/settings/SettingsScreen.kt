@@ -35,6 +35,17 @@ import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.app.ui.theme.spacing
 import pt.isel.pdm.app.ui.utils.LoadingPage
 
+object SettingsScreenColors {
+    @Composable
+    fun loadErrorText() = MaterialTheme.colorScheme.error
+
+    @Composable
+    fun sectionTitle() = MaterialTheme.colorScheme.primary
+
+    @Composable
+    fun supportingText() = MaterialTheme.colorScheme.onSurfaceVariant
+}
+
 @Composable
 fun SettingsScreen(
     state: SettingsScreenState,
@@ -116,7 +127,7 @@ private fun LoadErrorContent(
         Text(
             text = stringResource(R.string.settings_load_error),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.error,
+            color = SettingsScreenColors.loadErrorText(),
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -140,7 +151,7 @@ private fun SettingsForm(
         Text(
             text = stringResource(R.string.gemini_api_configuration),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = SettingsScreenColors.sectionTitle(),
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -166,7 +177,7 @@ private fun SettingsForm(
         Text(
             text = stringResource(R.string.api_key_storage_info),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = SettingsScreenColors.supportingText(),
         )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))

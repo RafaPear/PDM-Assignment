@@ -28,6 +28,22 @@ import pt.isel.pdm.app.ui.theme.spacing
 import pt.isel.pdm.app.ui.utils.TextLoading
 import pt.isel.pdm.core.Chat
 
+object ChatHistoryItemColors {
+    @Composable
+    fun cardBackground() = MaterialTheme.colorScheme.surfaceVariant
+
+    @Composable
+    fun cardContent() = MaterialTheme.colorScheme.onSurfaceVariant
+
+    @Composable
+    fun deleteButton(hasChat: Boolean) =
+        if (hasChat) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+        }
+}
+
 @Composable
 fun ChatHistoryItem(
     chat: Chat?,
@@ -40,8 +56,8 @@ fun ChatHistoryItem(
             .fillMaxWidth()
             .clickable(enabled = chat != null, onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = ChatHistoryItemColors.cardBackground(),
+            contentColor = ChatHistoryItemColors.cardContent(),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = MaterialTheme.dimensions.cardElevation),
     ) {
@@ -56,7 +72,7 @@ fun ChatHistoryItem(
                 Text(
                     text = chat.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = ChatHistoryItemColors.cardContent(),
                     modifier = Modifier.weight(1f),
                 )
             } else {
@@ -74,10 +90,7 @@ fun ChatHistoryItem(
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = stringResource(R.string.cancel),
-                    tint = if (chat != null)
-                        MaterialTheme.colorScheme.error
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                    tint = ChatHistoryItemColors.deleteButton(hasChat = chat != null),
                 )
             }
         }

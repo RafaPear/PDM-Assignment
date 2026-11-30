@@ -50,6 +50,14 @@ object ActiveChatTestTags {
     const val ASSISTANT_MESSAGE = "active_chat_assistant_message"
 }
 
+object ActiveChatColors {
+    @Composable
+    fun screenBackground() = MaterialTheme.colorScheme.background
+
+    @Composable
+    fun newChatButton() = MaterialTheme.colorScheme.primary
+}
+
 /**
  * Main view component for the active chat screen.
  *
@@ -67,7 +75,7 @@ fun ActiveChatView(
     skeletonCount: Int = 0,
     onNewChat: (() -> Unit)? = null,
     onRender: () -> Unit = {},
-    backGroundColor: Color = MaterialTheme.colorScheme.background,
+    backGroundColor: Color = ActiveChatColors.screenBackground(),
 ) {
     val isWaitingOrDisplaying =
         state is ActiveChatUiState.WaitingResponse || state is ActiveChatUiState.DisplayingResponse
@@ -77,7 +85,7 @@ fun ActiveChatView(
     AppScreen(
         modifier = modifier.testTag(ActiveChatTestTags.SCREEN_CONTENT),
         backGroundColor = backGroundColor,
-        title = chat.title.ifBlank { stringResource(R.string.active_chat) },
+//        title = chat.title.ifBlank { stringResource(R.string.active_chat) },
         onBack = null,
         onOpenDrawer = onOpenDrawer,
         error = state as? AppError,
@@ -90,7 +98,7 @@ fun ActiveChatView(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = stringResource(R.string.new_chat),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = ActiveChatColors.newChatButton(),
                     )
                 }
             }

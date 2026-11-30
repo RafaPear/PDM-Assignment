@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,14 @@ object AppScreenTestTags {
     const val DRAWER_BUTTON = "app_screen_drawer_button"
 }
 
+object AppScreenColors {
+    @Composable
+    fun background() = MaterialTheme.colorScheme.background
+
+    @Composable
+    fun topBarBackground() = Color.Transparent
+}
+
 /**
  * Main root scaffold composable for screens in the application.
  *
@@ -59,12 +66,11 @@ object AppScreenTestTags {
  * @param floatingActionButton Optional composable for a floating action button.
  * @param content The main screen content composable receiving scaffold [PaddingValues].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppScreen(
-    title: String,
     modifier: Modifier = Modifier,
-    backGroundColor: Color = MaterialTheme.colorScheme.background,
+    title: String = "",
+    backGroundColor: Color = AppScreenColors.background(),
     onBack: (() -> Unit)? = null,
     isBackEnabled: Boolean = true,
     onOpenDrawer: (() -> Unit)? = null,
@@ -91,10 +97,12 @@ fun AppScreen(
                     extraFadeHeight = 1.0f,
                 ),
                 title = {
-                    Text(
-                        text = title,
-                        modifier = Modifier.testTag(AppScreenTestTags.TOP_BAR_TITLE),
-                    )
+                    if (title.isNotBlank()) {
+                        Text(
+                            text = title,
+                            modifier = Modifier.testTag(AppScreenTestTags.TOP_BAR_TITLE),
+                        )
+                    }
                 },
                 navigationIcon = {
                     NavigationIcon(
@@ -105,7 +113,7 @@ fun AppScreen(
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
+                    containerColor = AppScreenColors.topBarBackground(),
                     titleContentColor = topBarContentColor,
                     navigationIconContentColor = topBarContentColor,
                     actionIconContentColor = topBarContentColor,
