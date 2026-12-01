@@ -82,7 +82,6 @@ fun ActiveChatView(
     val isWaitingOrDisplaying =
         state is ActiveChatUiState.WaitingResponse || state is ActiveChatUiState.DisplayingResponse
     val isDisplayingResponse = state is ActiveChatUiState.DisplayingResponse
-    val isLoading = state is ActiveChatUiState.Loading
 
     AppScreen(
         modifier = modifier.testTag(ActiveChatTestTags.SCREEN_CONTENT),
@@ -113,7 +112,7 @@ fun ActiveChatView(
                     )
                     .navigationBarsPadding()
                     .padding(MaterialTheme.spacing.medium),
-                enabled = !isLoading,
+                enabled = state is ActiveChatUiState.Idle,
                 onSendMessage = onSendMessage,
                 onCancel = onCancel,
                 isSending = isWaitingOrDisplaying,

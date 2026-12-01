@@ -3,10 +3,12 @@ package pt.isel.pdm.ui.screens.activeChat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -251,7 +253,7 @@ class ActiveChatViewTest {
 
     /* Waiting */
     @Test
-    fun active_chat_view_display_the_correct_number_of_loading_messages() {
+    fun active_chat_view_disables_message_input_when_waiting_response() {
         val chat = createTestChat(
             history = listOf("Question"),
         )
@@ -301,5 +303,58 @@ class ActiveChatViewTest {
 
         composeTestRule.waitForIdle()
         assertTrue(cancelled)
+    }
+
+    /* Displaying Response */
+    @Test
+    fun active_chat_view_animates_last_assistant_message_when_displaying_response() {
+        var onRenderCalled = false
+        val fullResponse = "This is a long animated assistant response message."
+        val chat = createTestChat(
+            history = listOf("User question", fullResponse),
+        )
+
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.DisplayingResponse(
+                        response = fullResponse,
+                    ),
+                    chat = chat,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                    onRender = { onRenderCalled = true },
+                )
+            }
+        }
+
+        composeTestRule.mainClock.advanceTimeByFrame()
+        composeTestRule.mainClock.advanceTimeBy(50L)
+
+        val assistantMessageNode =
+            composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0))
+        assistantMessageNode.assertIsDisplayed()
+
+        composeTestRule.mainClock.advanceTimeBy(100L)
+
+        val currentText = assistantMessageNode
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .firstOrNull()?.text ?: ""
+        assertTrue(
+            "Expected partial text, but got length ${currentText.length}",
+            currentText.length < fullResponse.length
+        )
+
+        composeTestRule.mainClock.autoAdvance = true
+        composeTestRule.waitUntil(timeoutMillis = 5000) { onRenderCalled }
+
+        composeTestRule.waitForIdle()
+
+        assertTrue(onRenderCalled)
+        assistantMessageNode.assertTextEquals(fullResponse)
     }
 }

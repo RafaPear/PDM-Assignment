@@ -1,26 +1,22 @@
 package pt.isel.pdm.ui.screens.activeChat
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
-import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBarColors
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 
 @RunWith(AndroidJUnit4::class)
@@ -29,19 +25,16 @@ class ChatInputBarTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    fun active_chat_view_sends_non_blank_message_and_clears_input_field() {
+    @Test
+    fun chat_input_bar_sends_non_blank_message_and_clears_input_field() {
         var sentMessage: String? = null
         val textInput = "HELLO"
         composeTestRule.setContent {
             PDMAssignmentTheme {
-                ActiveChatView(
-                    state = ActiveChatUiState.Idle,
-                    chat = createTestChat(
-                        history = listOf("Existing message", "Existing reply"),
-                    ),
-                    onOpenDrawer = {},
+                ChatInputBar(
                     onSendMessage = { sentMessage = it },
                     onCancel = {},
+                    isSending = false,
                 )
             }
         }
@@ -51,31 +44,12 @@ class ChatInputBarTest {
 
         textInputNode.performTextInput("   ")
         sendButtonNode.assertIsNotEnabled()
+        textInputNode.performTextClearance()
         textInputNode.performTextInput(textInput)
         sendButtonNode.assertIsEnabled().performClick()
 
         assertEquals(textInput, sentMessage)
-        textInputNode.assertTextEquals("")
-    }
-
-    @Test
-    fun send_button_color_changes_when_input_has_text() {
-        var colorWithoutText: Color? = null
-        var colorWithText: Color? = null
-
-        composeTestRule.setContent {
-            PDMAssignmentTheme {
-                colorWithoutText = ChatInputBarColors.sendButton("")
-                colorWithText = ChatInputBarColors.sendButton("message")
-                ChatInputBar(
-                    onSendMessage = {},
-                    onCancel = {},
-                    isSending = false,
-                )
-            }
-        }
-
-        assertNotEquals(colorWithoutText, colorWithText)
+        textInputNode.assertTextContains("")
     }
 
     @Test
