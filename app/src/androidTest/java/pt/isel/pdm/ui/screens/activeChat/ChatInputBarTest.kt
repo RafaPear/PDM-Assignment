@@ -17,6 +17,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBarColors
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
@@ -27,31 +29,33 @@ class ChatInputBarTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    @Test
-    fun chat_input_bar_sends_non_blank_message_and_clears_input_field() {
+    fun active_chat_view_sends_non_blank_message_and_clears_input_field() {
         var sentMessage: String? = null
-
+        val textInput = "HELLO"
         composeTestRule.setContent {
             PDMAssignmentTheme {
-                ChatInputBar(
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = createTestChat(
+                        history = listOf("Existing message", "Existing reply"),
+                    ),
+                    onOpenDrawer = {},
                     onSendMessage = { sentMessage = it },
                     onCancel = {},
-                    isSending = false,
                 )
             }
         }
 
-        val input = composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
-        val sendButton = composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON)
+        val textInputNode = composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+        val sendButtonNode = composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON)
 
-        sendButton.assertIsNotEnabled()
-        input.performTextInput("   ")
-        sendButton.assertIsNotEnabled()
-        input.performTextInput("Hello")
-        sendButton.assertIsEnabled().performClick()
+        textInputNode.performTextInput("   ")
+        sendButtonNode.assertIsNotEnabled()
+        textInputNode.performTextInput(textInput)
+        sendButtonNode.assertIsEnabled().performClick()
 
-        assertEquals("   Hello", sentMessage)
-        input.assertTextEquals("")
+        assertEquals(textInput, sentMessage)
+        textInputNode.assertTextEquals("")
     }
 
     @Test

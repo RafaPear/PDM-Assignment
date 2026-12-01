@@ -46,8 +46,10 @@ object ActiveChatTestTags {
     const val MESSAGE_INPUT = "active_chat_message_input"
     const val SEND_BUTTON = "active_chat_send_button"
     const val CANCEL_BUTTON = "active_chat_cancel_button"
-    const val USER_MESSAGE = "active_chat_user_message"
-    const val ASSISTANT_MESSAGE = "active_chat_assistant_message"
+    fun userMessage(index: Int) = "active_chat_user_message_$index"
+    fun assistantMessage(index: Int) = "active_chat_assistant_message_$index"
+    fun loadingMessage(index: Int) = "active_chat_loading_message_$index"
+    const val MESSAGE_LIST = "active_chat_message_list"
 }
 
 object ActiveChatColors {
@@ -73,7 +75,7 @@ fun ActiveChatView(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
-    onNewChat: (() -> Unit)? = null,
+    onNewChat: () -> Unit = {},
     onRender: () -> Unit = {},
     backGroundColor: Color = ActiveChatColors.screenBackground(),
 ) {
@@ -90,17 +92,15 @@ fun ActiveChatView(
         onOpenDrawer = onOpenDrawer,
         error = state as? AppError,
         actions = {
-            if (onNewChat != null) {
-                IconButton(
-                    onClick = onNewChat,
-                    modifier = Modifier.testTag(ActiveChatTestTags.NEW_CHAT_BUTTON),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.new_chat),
-                        tint = ActiveChatColors.newChatButton(),
-                    )
-                }
+            IconButton(
+                onClick = onNewChat,
+                modifier = Modifier.testTag(ActiveChatTestTags.NEW_CHAT_BUTTON),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(R.string.new_chat),
+                    tint = ActiveChatColors.newChatButton(),
+                )
             }
         },
         bottomBar = {
@@ -126,6 +126,7 @@ fun ActiveChatView(
                     skeletonCount
                 else DEFAULT_SKELETON_COUNT
                 ActiveChatMessageList(
+                    modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
                     chat = null,
                     isDisplayingResponse = false,
                     onRender = {},
@@ -136,6 +137,7 @@ fun ActiveChatView(
 
             else -> {
                 ActiveChatMessageList(
+                    modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
                     chat = chat,
                     isDisplayingResponse = isDisplayingResponse,
                     onRender = onRender,
@@ -182,10 +184,16 @@ private fun ActiveChatMessageList(
                 items = messages,
                 key = { index, _ -> index },
             ) { index, message ->
+                val testTag = if (message is Message.MessageUser)
+                    ActiveChatTestTags.userMessage(index)
+                else
+                    ActiveChatTestTags.assistantMessage(index)
+
                 val isAnimated =
                     index == 0 && isDisplayingResponse && message !is Message.MessageUser
                 MessageBubble(
                     text = message.content,
+                    modifierText = Modifier.testTag(testTag),
                     isUser = message is Message.MessageUser,
                     isAnimated = isAnimated,
                     onAnimationComplete = if (isAnimated) onRender else null,
@@ -199,7 +207,10 @@ private fun ActiveChatMessageList(
                 key = { "loading_$it" },
                 contentType = { "loading_item" },
             ) { index ->
-                LoadingMessageBubble(isUser = index % 2 == 1)
+                LoadingMessageBubble(
+                    isUser = index % 2 == 1,
+                    modifier = Modifier.testTag(ActiveChatTestTags.loadingMessage(index))
+                )
             }
         }
     }

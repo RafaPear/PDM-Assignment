@@ -16,11 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -50,6 +48,7 @@ fun MessageBubble(
     text: String,
     isUser: Boolean,
     modifier: Modifier = Modifier,
+    modifierText: Modifier = Modifier,
     isAnimated: Boolean = false,
     onAnimationComplete: (() -> Unit)? = null,
 ) = if (isUser) {
@@ -57,7 +56,7 @@ fun MessageBubble(
         modifier = modifier,
     ) {
         Text(
-            modifier = Modifier.testTag(ActiveChatTestTags.USER_MESSAGE),
+            modifier = modifierText,
             text = text,
             color = MessageBubbleColors.userText(),
             style = MaterialTheme.typography.bodyLarge,
@@ -69,7 +68,7 @@ fun MessageBubble(
     ) {
         if (isAnimated) {
             TypewriterText(
-                modifier = Modifier.testTag(ActiveChatTestTags.ASSISTANT_MESSAGE),
+                modifier = modifierText,
                 text = text,
                 color = MessageBubbleColors.assistantText(),
                 style = MaterialTheme.typography.bodyLarge,
@@ -78,7 +77,7 @@ fun MessageBubble(
             )
         } else {
             Text(
-                modifier = Modifier.testTag(ActiveChatTestTags.ASSISTANT_MESSAGE),
+                modifier = modifierText,
                 text = text,
                 color = MessageBubbleColors.assistantText(),
                 style = MaterialTheme.typography.bodyLarge,

@@ -1,22 +1,31 @@
 package pt.isel.pdm.ui.screens.activeChat
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import pt.isel.pdm.app.ui.appScaffold.AppErrorDialogTestTags
+import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.core.Message.MessageUser
+import pt.isel.pdm.ui.assertIsAbove
 
 @RunWith(AndroidJUnit4::class)
 class ActiveChatViewTest {
@@ -48,15 +57,51 @@ class ActiveChatViewTest {
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.USER_MESSAGE)
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.userMessage(1))
             .assertIsDisplayed()
             .assertTextContains("How does Compose work?")
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.ASSISTANT_MESSAGE)
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0))
             .assertIsDisplayed()
             .assertTextContains("It renders UI from state.")
     }
 
-    fun active_chat_view_can_input_messages_and_triggers_callback() {
+    @Test
+    fun active_chat_view_displays_messages_in_correct_order() {
+        val messages = List(10) {
+            "message: $it"
+        }
+
+        val chat = createTestChat(
+            history = messages
+        )
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = chat,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        // The latest message in the chat should appear at the bottom of the screen.
+        val messagesReversed = messages.reversed()
+        var idx = 0
+
+        while (messagesReversed.size > idx) {
+            composeTestRule.assertIsAbove(
+                topTag = ActiveChatTestTags.userMessage(idx + 1),
+                bottomTag = ActiveChatTestTags.assistantMessage(idx)
+            )
+            idx += 2
+        }
+    }
+
+    @Test
+    fun active_chat_view_can_input_messages() {
         val chat = createTestChat(
             history = listOf("Existing message", "Existing reply"),
         )
@@ -80,7 +125,76 @@ class ActiveChatViewTest {
 
         textInputNode.performTextInput(textInput)
         textInputNode.assertTextContains(textInput)
-        textInputNode.ass
+    }
+
+    @Test
+    fun active_chat_view_can_scroll_messages() {
+        val lstMessage = List(20) { "Message $it" }
+        val chat = createTestChat(
+            history = lstMessage,
+        )
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = chat,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        val firstMessageTag = ActiveChatTestTags.assistantMessage(0)
+        val lastMessageTag = ActiveChatTestTags.userMessage(lstMessage.size - 1)
+
+        composeTestRule.onNodeWithTag(firstMessageTag)
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag(lastMessageTag).assertIsNotDisplayed()
+
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_LIST)
+            .performScrollToNode(hasTestTag(lastMessageTag))
+
+        composeTestRule.onNodeWithTag(lastMessageTag)
+            .assertIsDisplayed()
+
+    }
+
+    /* Error */
+    @Test
+    fun active_chat_view_displays_error_state() {
+        val chat = createTestChat(
+            history = listOf("Existing message", "Existing reply"),
+        )
+
+        var severity by mutableStateOf(Severity.CRITICAL)
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Error(
+                        message = "An error occurred",
+                        severity = severity
+                    ),
+                    chat = chat,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppErrorDialogTestTags.CRITICAL_DIALOG)
+            .assertIsDisplayed()
+
+        severity = Severity.WARNING
+        composeTestRule.onNodeWithTag(AppErrorDialogTestTags.WARNING_DIALOG)
+            .assertIsDisplayed()
+
+        severity = Severity.INFO
+        composeTestRule.onNodeWithTag(AppErrorDialogTestTags.INFO_DIALOG)
+            .assertIsDisplayed()
     }
 
     /* Loading */
@@ -110,6 +224,57 @@ class ActiveChatViewTest {
     }
 
     @Test
+    fun active_char_view_displays_loading_messages_when_state_is_loading() {
+        val skeletonCount by mutableStateOf(4)
+        val chat = createTestChat(
+            history = listOf("Question"),
+        )
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Loading(chatId = chat.id),
+                    chat = chat,
+                    skeletonCount = skeletonCount,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        repeat(skeletonCount) { index ->
+            composeTestRule.onNodeWithTag(ActiveChatTestTags.loadingMessage(index))
+                .assertIsDisplayed()
+        }
+    }
+
+    /* Waiting */
+    @Test
+    fun active_chat_view_display_the_correct_number_of_loading_messages() {
+        val chat = createTestChat(
+            history = listOf("Question"),
+        )
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.WaitingResponse(
+                        messageSent = chat.last() as MessageUser,
+                    ),
+                    chat = chat,
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+            .assertIsNotEnabled()
+    }
+
+    @Test
     fun active_chat_view_displays_cancel_button_and_triggers_callback_when_waiting_response() {
         var cancelled = false
         val chat = createTestChat(
@@ -134,6 +299,7 @@ class ActiveChatViewTest {
             .assertIsDisplayed()
             .performClick()
 
+        composeTestRule.waitForIdle()
         assertTrue(cancelled)
     }
 }
