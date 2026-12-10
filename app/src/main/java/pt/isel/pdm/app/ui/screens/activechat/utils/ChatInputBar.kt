@@ -110,10 +110,10 @@ fun ChatInputBar(
                 },
                 enabled = inputText.isNotBlank(),
                 modifier = Modifier
-                    .padding(start = MaterialTheme.spacing.small),
+                    .padding(start = MaterialTheme.spacing.small)
+                    .testTag(ActiveChatTestTags.SEND_BUTTON),
             ) {
                 Icon(
-                    modifier = Modifier.testTag(ActiveChatTestTags.SEND_BUTTON),
                     imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = stringResource(R.string.send),
                     tint = ChatInputBarColors.sendButton(inputText),
@@ -123,10 +123,10 @@ fun ChatInputBar(
             IconButton(
                 onClick = onCancel,
                 modifier = Modifier
-                    .padding(start = MaterialTheme.spacing.small),
+                    .padding(start = MaterialTheme.spacing.small)
+                    .testTag(ActiveChatTestTags.CANCEL_BUTTON),
             ) {
                 Icon(
-                    modifier = Modifier.testTag(ActiveChatTestTags.CANCEL_BUTTON),
                     imageVector = Icons.Default.Stop,
                     contentDescription = stringResource(R.string.cancel),
                     tint = ChatInputBarColors.cancelButton(),

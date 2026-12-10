@@ -46,7 +46,7 @@ class ActiveChatScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithTag(AppScreenTestTags.TOP_BAR_TITLE).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).assertIsDisplayed()
         assertDrawerClosed()
         composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).performClick()
         composeTestRule.onNodeWithTag(AppDrawerTestTags.SETTINGS_ITEM).assertIsDisplayed()

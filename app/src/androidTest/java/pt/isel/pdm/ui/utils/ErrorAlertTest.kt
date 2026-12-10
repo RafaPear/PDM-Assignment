@@ -66,6 +66,7 @@ class ErrorAlertTest {
                     icon = Icons.Default.Info,
                     iconTint = MaterialTheme.colorScheme.primary,
                     confirmButtonText = confirmText,
+                    isCriticalButton = true,
                     onConfirm = {},
                 )
             }
