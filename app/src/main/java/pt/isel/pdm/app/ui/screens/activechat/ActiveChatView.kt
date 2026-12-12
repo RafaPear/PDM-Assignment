@@ -36,7 +36,7 @@ import pt.isel.pdm.app.ui.utils.FadingEdge
 import pt.isel.pdm.app.ui.utils.fadingEdge
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
-import pt.isel.pdm.utils.fold
+import pt.isel.pdm.utils.onFailure
 
 private const val DEFAULT_SKELETON_COUNT = 10
 
@@ -223,10 +223,7 @@ private fun createDummyChat(): Chat = Chat.restore(
         "Hello! Can you help me with Jetpack Compose?",
         "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
     ),
-).fold(
-    onFailure = { Chat(1, "Preview Chat") },
-    onSuccess = { it },
-)
+).onFailure { Chat(1, "Preview Chat") }
 
 @ThemePreviews
 @Preview

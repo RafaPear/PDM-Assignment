@@ -17,8 +17,8 @@ import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message.MessageUser
-import pt.isel.pdm.core.repositorys.ChatRepository
-import pt.isel.pdm.utils.fold
+import pt.isel.pdm.core.llm.LLMClient
+import pt.isel.pdm.core.repository.ChatRepository
 import pt.isel.pdm.utils.onFailure
 
 sealed interface ActiveChatUiState {
@@ -45,8 +45,9 @@ sealed interface ActiveChatUiState {
 class ActiveChatViewModel private constructor(
     activeChatId: Int?,
     private val repository: ChatRepository,
+    private val llmClient: LLMClient?,
 ) : BasicViewModel() {
-    private val _state = MutableStateFlow<ActiveChatUiState>(
+    private val _state = MutableStateFlow(
         if (activeChatId != null && activeChatId > 0) ActiveChatUiState.Loading(activeChatId)
         else ActiveChatUiState.Idle
     )
@@ -89,16 +90,13 @@ class ActiveChatViewModel private constructor(
         // TODO: In the future, sending the message to the service will return the AI-generated title
         val responseText = "Response TODO" // TODO send message
 
-        val newChat = chat.appendAssistantMessage(responseText).fold(
-            onFailure = {
-                _state.value = ActiveChatUiState.Error(
-                    message = "Failed to append message: ${it.message}",
-                    severity = Severity.CRITICAL,
-                )
-                return@launch
-            },
-            onSuccess = { it }
-        )
+        val newChat = chat.appendAssistantMessage(responseText).onFailure {
+            _state.value = ActiveChatUiState.Error(
+                message = "Failed to append message: ${it.message}",
+                severity = Severity.CRITICAL,
+            )
+            return@launch
+        }
 
         chat = newChat
 
@@ -118,16 +116,14 @@ class ActiveChatViewModel private constructor(
         val currentState = _state.value
 
         if (currentState is ActiveChatUiState.Idle) {
-            val newChat = chat.appendUserMessage(messageText.trimEnd()).fold(
-                onFailure = {
-                    _state.value = ActiveChatUiState.Error(
-                        message = "Failed to append message: ${it.message}",
-                        severity = Severity.CRITICAL,
-                    )
-                    return
-                },
-                onSuccess = { it }
-            )
+            val newChat = chat.appendUserMessage(messageText.trimEnd()).onFailure {
+                _state.value = ActiveChatUiState.Error(
+                    message = "Failed to append message: ${it.message}",
+                    severity = Severity.CRITICAL,
+                )
+                return
+            }
+
 
             val userMessage = newChat.last { it is MessageUser } as MessageUser
 
@@ -181,10 +177,14 @@ class ActiveChatViewModel private constructor(
 
 
     companion object {
-        fun factory(activeChatId: Int?, chatRepository: ChatRepository): ViewModelProvider.Factory =
+        fun factory(
+            activeChatId: Int?,
+            chatRepository: ChatRepository,
+            llmClient: LLMClient? = null
+        ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    ActiveChatViewModel(activeChatId, chatRepository)
+                    ActiveChatViewModel(activeChatId, chatRepository, llmClient)
                 }
             }
     }
