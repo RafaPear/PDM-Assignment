@@ -23,8 +23,8 @@ import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryTestTags
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.repositorys.ChatRepository
-import pt.isel.pdm.utils.fold
+import pt.isel.pdm.core.repository.ChatRepository
+import pt.isel.pdm.utils.onFailure
 
 @RunWith(AndroidJUnit4::class)
 class ChatHistoryScreenTest {
@@ -114,7 +114,7 @@ class ChatHistoryScreenTest {
             id = 7,
             title = "Selected Chat",
             history = listOf("Hello", "Hi"),
-        ).fold(onFailure = { error("Invalid chat") }, onSuccess = { it })
+        ).onFailure { error("Invalid chat") }
         val repository = FakeChatRepository(initialChats = listOf(chat))
         var selectedId: Int? = null
         var selectedPageSize: Int? = null

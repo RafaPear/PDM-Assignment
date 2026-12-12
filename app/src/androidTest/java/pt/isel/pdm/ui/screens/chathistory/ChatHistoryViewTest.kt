@@ -25,7 +25,7 @@ import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryView
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.utils.fold
+import pt.isel.pdm.utils.onFailure
 
 @RunWith(AndroidJUnit4::class)
 class ChatHistoryViewTest {
@@ -166,12 +166,12 @@ class ChatHistoryViewTest {
             id = 42,
             title = "Small Chat",
             history = listOf("Hi", "Hello"),
-        ).fold(onFailure = { error("Invalid chat") }, onSuccess = { it })
+        ).onFailure { error("Invalid chat") }
         val largeChat = Chat.restore(
             id = 99,
             title = "Large Chat",
             history = List(ChatHistoryViewModel.PAGE_SIZE + 4) { "Message $it" },
-        ).fold(onFailure = { error("Invalid chat") }, onSuccess = { it })
+        ).onFailure { error("Invalid chat") }
 
         setViewContent(
             state = ChatHistoryUiState.ShowChats(chats = listOf(smallChat, largeChat)),
