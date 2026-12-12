@@ -1,4 +1,4 @@
-package pt.isel.pdm.core.repositorys
+package pt.isel.pdm.core.repository
 
 interface CredentialsRepository {
     suspend fun getApiKey(): String?

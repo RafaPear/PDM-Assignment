@@ -5,11 +5,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
-import pt.isel.pdm.core.repositorys.CredentialsRepository
+import pt.isel.pdm.core.repository.CredentialsRepository
 
 class DataStoreCredentialsRepository(
     private val store: DataStore<Preferences>
-): CredentialsRepository {
+) : CredentialsRepository {
 
     private val apiKeyPreference = stringPreferencesKey("gemini-api-key")
 

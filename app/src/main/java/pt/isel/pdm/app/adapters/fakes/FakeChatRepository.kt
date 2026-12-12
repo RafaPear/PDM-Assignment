@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.repositorys.ChatRepository
+import pt.isel.pdm.core.repository.ChatRepository
 
 class FakeChatRepository(
     initialChats: List<Chat> = emptyList()

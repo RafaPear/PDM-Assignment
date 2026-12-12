@@ -20,6 +20,7 @@ import pt.isel.pdm.core.Chat
 import pt.isel.pdm.utils.onFailure
 
 const val CHAT_HISTORY_PAGE_SIZE = 20
+
 @Composable
 fun ActiveChatScreen(
     viewModel: ActiveChatViewModel,

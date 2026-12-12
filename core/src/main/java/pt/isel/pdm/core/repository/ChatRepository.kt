@@ -1,10 +1,9 @@
-package pt.isel.pdm.core.repositorys
+package pt.isel.pdm.core.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pt.isel.pdm.core.Chat
 
-//TODO need to be reimplemented
 interface ChatRepository {
     val chats: Flow<List<Chat>>
     suspend fun createChat(title: String): Result<Chat>

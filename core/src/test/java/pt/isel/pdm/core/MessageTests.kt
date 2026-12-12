@@ -1,10 +1,10 @@
 package pt.isel.pdm.core
 
 import pt.isel.pdm.core.ChatError.EmptyMessage
-import pt.isel.pdm.utils.NonSuccess
-import pt.isel.pdm.utils.Success
+import pt.isel.pdm.utils.assertFailure
+import pt.isel.pdm.utils.assertSuccess
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class MessageTests {
     @Test
@@ -13,11 +13,10 @@ class MessageTests {
             content = "Hello",
             chatId = 1
         )
-        val result = messageUser.edit("")
-        val result2 = messageUser.edit("   ")
-
-        assertTrue(result is NonSuccess && result.value == EmptyMessage)
-        assertTrue(result2 is NonSuccess && result2.value == EmptyMessage)
+        messageUser.edit("")
+            .assertFailure(EmptyMessage)
+        messageUser.edit("   ")
+            .assertFailure(EmptyMessage)
     }
 
     @Test
@@ -26,7 +25,10 @@ class MessageTests {
             content = "Hello",
             chatId = 1
         )
-        val result = messageUser.edit("New content")
-        assertTrue(result is Success<Message.MessageUser>)
+        messageUser.edit("New content")
+            .assertSuccess { updatedMessage ->
+                assertEquals("New content", updatedMessage.content)
+                assertEquals(messageUser.chatId, updatedMessage.chatId)
+            }
     }
 }

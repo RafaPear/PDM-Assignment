@@ -77,6 +77,8 @@ dependencies {
     // Modules
     implementation(project(":core"))
     implementation(project(":utils"))
+    implementation(project(":repository"))
+    implementation(project(":llm"))
 
     // Compose/Android
     implementation(platform(libs.androidx.compose.bom))

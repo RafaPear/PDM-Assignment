@@ -1,10 +1,9 @@
 package pt.isel.pdm.core
 
-import pt.isel.pdm.utils.NonSuccess
+import pt.isel.pdm.utils.assertFailure
 import pt.isel.pdm.utils.onFailure
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ChatEdgeCasesTest {
 
@@ -25,11 +24,13 @@ class ChatEdgeCasesTest {
             .appendUserMessage("Hello")
             .onFailure { throw AssertionError("Append failed") }
 
-        val resultNegative = chat.removeCascade(-1)
-        val resultTooLarge = chat.removeCascade(10)
+        val resultNegative = chat
+            .removeCascade(-1)
+            .assertFailure(ChatError.MessageIndexOutOfBounds(-1))
 
-        assertTrue(resultNegative is NonSuccess<*> && resultNegative.value == ChatError.MessageIndexOutOfBounds(-1))
-        assertTrue(resultTooLarge is NonSuccess<*> && resultTooLarge.value == ChatError.MessageIndexOutOfBounds(10))
+        val resultTooLarge = chat
+            .removeCascade(10)
+            .assertFailure(ChatError.MessageIndexOutOfBounds(10))
     }
 
     // TODO need review
@@ -40,9 +41,8 @@ class ChatEdgeCasesTest {
             .onFailure { throw AssertionError("Append failed") }
 
         val foreignMessage = Message.MessageUser(content = "Foreign", chatId = 99)
-        val result = chat.removeCascade(foreignMessage)
-
-        assertTrue(result is NonSuccess<*> && result.value == ChatError.MessageDoesNotBelongToChat)
+        chat.removeCascade(foreignMessage)
+            .assertFailure(ChatError.MessageDoesNotBelongToChat)
     }
 
     // TODO need review
@@ -53,9 +53,8 @@ class ChatEdgeCasesTest {
             .onFailure { throw AssertionError("Append failed") }
 
         val missingMessage = Message.MessageUser(content = "Missing", chatId = 1)
-        val result = chat.removeCascade(missingMessage)
-
-        assertTrue(result is NonSuccess<*> && result.value == ChatError.MessageNotFound)
+        chat.removeCascade(missingMessage)
+            .assertFailure(ChatError.MessageNotFound)
     }
 
     // TODO need review
@@ -67,4 +66,5 @@ class ChatEdgeCasesTest {
         assertEquals(chat1, chat2)
         assertEquals(chat1.hashCode(), chat2.hashCode())
     }
+
 }

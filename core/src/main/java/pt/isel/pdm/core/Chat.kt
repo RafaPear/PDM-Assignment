@@ -1,9 +1,8 @@
 package pt.isel.pdm.core
 
 import pt.isel.pdm.utils.Either
-import pt.isel.pdm.utils.NonSuccess
-import pt.isel.pdm.utils.Success
 import pt.isel.pdm.utils.failure
+import pt.isel.pdm.utils.onFailure
 import pt.isel.pdm.utils.success
 
 /**
@@ -106,10 +105,8 @@ data class Chat private constructor(
             return failure(ChatError.MessageDoesNotBelongToChat)
         }
 
-        val editedMessage = when (val result = message.edit(newContent)) {
-            is NonSuccess -> return result
-            is Success -> result.value
-        }
+        val editedMessage = message.edit(newContent)
+            .onFailure { return failure(it) }
 
         val newMessages = messages.takeWhile { it != message }
         if (newMessages.isNotEmpty() && newMessages.last() == messages.last()) {
@@ -191,16 +188,10 @@ data class Chat private constructor(
             for (content in history) {
                 // Re-validates every invariant by reusing the normal operations;
                 // the first error aborts the whole restore.
-                chat = if (isUser)
-                    when (val result = chat.appendUserMessage(content)) {
-                        is NonSuccess -> return failure(result.value)
-                        is Success -> result.value
-                    }
-                else
-                    when (val result = chat.appendAssistantMessage(content)) {
-                        is NonSuccess -> return failure(result.value)
-                        is Success -> result.value
-                    }
+                chat = if (isUser) chat.appendUserMessage(content)
+                    .onFailure { return failure(it) }
+                else chat.appendAssistantMessage(content)
+                    .onFailure { return failure(it) }
                 isUser = !isUser
             }
             return success(chat)
