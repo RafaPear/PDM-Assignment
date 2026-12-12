@@ -88,7 +88,11 @@ class ChatHistoryViewTest {
         }
 
         composeTestRule.onNodeWithTag(ChatHistoryTestTags.EMPTY).assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("New Chat", substring = true, ignoreCase = true).performClick()
+        composeTestRule.onNodeWithContentDescription(
+            "New Chat",
+            substring = true,
+            ignoreCase = true
+        ).performClick()
 
         assertTrue(newChatClicked)
     }

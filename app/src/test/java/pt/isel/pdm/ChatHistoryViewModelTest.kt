@@ -35,7 +35,10 @@ class ChatHistoryViewModelTest {
         advanceUntilIdle()
 
         val currentState = viewModel.state.value
-        assertTrue("State should be ShowChats when repository contains chats", currentState is ChatHistoryUiState.ShowChats)
+        assertTrue(
+            "State should be ShowChats when repository contains chats",
+            currentState is ChatHistoryUiState.ShowChats
+        )
         assertEquals(2, (currentState as ChatHistoryUiState.ShowChats).chats.size)
     }
 

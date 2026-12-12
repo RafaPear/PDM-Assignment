@@ -14,8 +14,11 @@ kotlin {
 }
 
 dependencies {
+    testImplementation(testFixtures(project(":utils")))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlin.serialization.json)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
     implementation(project(":utils"))
     testImplementation(kotlin("test"))
 }

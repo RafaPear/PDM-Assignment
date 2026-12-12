@@ -26,6 +26,7 @@ class AboutScreenTest {
         }
 
         composeTestRule.onNodeWithText("DroidMentor").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Authors", substring = true, ignoreCase = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Authors", substring = true, ignoreCase = true)
+            .assertIsDisplayed()
     }
 }
