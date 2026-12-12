@@ -42,6 +42,10 @@ import pt.isel.pdm.core.Chat
 object ChatHistoryTestTags {
     const val LIST = "ChatHistoryList"
     const val EMPTY = "ChatHistoryEmptyView"
+    const val NEW_CHAT_FAB = "ChatHistoryNewChatFab"
+    fun chatItem(id: Int) = "ChatHistoryItem_$id"
+    fun deleteChat(id: Int) = "ChatHistoryDelete_$id"
+    fun skeletonItem(index: Int) = "ChatHistorySkeleton_$index"
 }
 
 object ChatHistoryViewColors {
@@ -82,7 +86,7 @@ fun ChatHistoryView(
         onDismissError = onRetry,
         floatingActionButton = {
             FloatingActionButton(
-                modifier = modifier,
+                modifier = modifier.testTag(ChatHistoryTestTags.NEW_CHAT_FAB),
                 onClick = onNewChat,
                 containerColor = newChatButtonColor,
                 contentColor = ChatHistoryViewColors.newChatButtonContent(),
@@ -184,6 +188,8 @@ private fun ChatHistoryList(
 
             ChatHistoryItem(
                 chat = chat,
+                modifier = Modifier.testTag(ChatHistoryTestTags.chatItem(chat.id)),
+                deleteButtonModifier = Modifier.testTag(ChatHistoryTestTags.deleteChat(chat.id)),
                 onClick = { onSelectChat(chat.id, pageSize) },
                 onDelete = { onDeleteChat(chat.id) },
             )
@@ -194,10 +200,12 @@ private fun ChatHistoryList(
                 count = skeletonCount,
                 key = { index -> "skeleton_$index" },
                 contentType = { "skeleton_item" },
-            ) {
+            ) { index ->
                 ChatHistoryItem(
                     chat = null,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(ChatHistoryTestTags.skeletonItem(index)),
                 )
             }
         }

@@ -2,6 +2,8 @@ package pt.isel.pdm.ui
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -46,7 +48,86 @@ class AppScreenTest {
         }
 
         composeTestRule.onNodeWithTag(AppScreenTestTags.TOP_BAR_TITLE).assertIsDisplayed()
+        composeTestRule.onNodeWithText(titleText).assertIsDisplayed()
         composeTestRule.onNodeWithText(contentText).assertIsDisplayed()
+    }
+
+    @Test
+    fun app_screen_does_not_display_title_when_blank() {
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                AppScreen(
+                    title = "",
+                    onBack = {},
+                ) {
+                    Text("Content Screen")
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppScreenTestTags.TOP_BAR_TITLE).assertDoesNotExist()
+    }
+
+    @Test
+    fun app_screen_clicking_back_button_triggers_onBack() {
+        var backClicked = false
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                AppScreen(
+                    title = "Settings",
+                    onBack = { backClicked = true },
+                ) {
+                    Text("Content")
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppScreenTestTags.BACK_BUTTON)
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+
+        assertTrue(backClicked)
+    }
+
+    @Test
+    fun app_screen_disables_back_button_when_isBackEnabled_is_false() {
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                AppScreen(
+                    title = "Settings",
+                    onBack = {},
+                    isBackEnabled = false,
+                ) {
+                    Text("Content")
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppScreenTestTags.BACK_BUTTON).assertIsNotEnabled()
+    }
+
+    @Test
+    fun app_screen_clicking_drawer_button_triggers_onOpenDrawer() {
+        var drawerOpened = false
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                AppScreen(
+                    title = "Chat",
+                    onOpenDrawer = { drawerOpened = true },
+                ) {
+                    Text("Content")
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON)
+            .assertIsDisplayed()
+            .performClick()
+
+        assertTrue(drawerOpened)
     }
 
     @Test

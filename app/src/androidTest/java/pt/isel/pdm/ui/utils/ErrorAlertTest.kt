@@ -53,10 +53,11 @@ class ErrorAlertTest {
     }
 
     @Test
-    fun error_alert_displays_critical_button() {
+    fun error_alert_displays_critical_button_and_triggers_onConfirm() {
         val testTitle = "Aviso"
         val testMessage = "Operação concluída com sucesso."
         val confirmText = "Entendido"
+        var confirmed = false
 
         composeTestRule.setContent {
             PDMAssignmentTheme {
@@ -67,11 +68,15 @@ class ErrorAlertTest {
                     iconTint = MaterialTheme.colorScheme.primary,
                     confirmButtonText = confirmText,
                     isCriticalButton = true,
-                    onConfirm = {},
+                    onConfirm = { confirmed = true },
                 )
             }
         }
 
-        composeTestRule.onNodeWithTag(ErrorAlertTestTags.CRITICAL_BUTTON).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ErrorAlertTestTags.CRITICAL_BUTTON)
+            .assertIsDisplayed()
+            .performClick()
+
+        assertTrue(confirmed)
     }
 }
