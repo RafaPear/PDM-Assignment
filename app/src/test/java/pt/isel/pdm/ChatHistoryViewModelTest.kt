@@ -19,7 +19,7 @@ import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryUiState
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.repositorys.ChatRepository
+import pt.isel.pdm.core.repository.ChatRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatHistoryViewModelTest {
