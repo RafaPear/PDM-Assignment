@@ -12,6 +12,9 @@
     <!-- Ignore TODO and STOPSHIP warnings/errors -->
     <issue id="StopShip" severity="ignore" />
 
+    <!-- Ignore JVM referencies about Ktor CIO and Logback -->
+    <issue id="InvalidPackage" severity="ignore" />
+
     <!-- Manage unused resources warning -->
     <issue id="UnusedResources" severity="warning">
         <ignore path="src/test/**" />

@@ -1,5 +1,6 @@
 plugins {
     id("java-library")
+    id("java-test-fixtures")
     alias(libs.plugins.jetbrains.kotlin.jvm)
 }
 java {
@@ -14,4 +15,5 @@ kotlin {
 
 dependencies {
     testImplementation(kotlin("test"))
+    testFixturesApi(kotlin("test"))
 }

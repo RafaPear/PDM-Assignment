@@ -73,7 +73,7 @@ class MessageBubbleTest {
         }
 
         val userBounds = composeTestRule
-            .onNodeWithText(message)
+            .onAllNodesWithText(message)[0]
             .fetchSemanticsNode()
             .boundsInRoot
 

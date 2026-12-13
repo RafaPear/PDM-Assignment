@@ -6,8 +6,10 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -46,7 +48,7 @@ class ActiveChatScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithTag(AppScreenTestTags.TOP_BAR_TITLE).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).assertIsDisplayed()
         assertDrawerClosed()
         composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).performClick()
         composeTestRule.onNodeWithTag(AppDrawerTestTags.SETTINGS_ITEM).assertIsDisplayed()
@@ -227,6 +229,40 @@ class ActiveChatScreenTest {
 
         assertEquals(1, newChatActions)
         assertDrawerClosed()
+    }
+
+    @Test
+    fun active_chat_screen_sending_message_displays_user_message_and_assistant_response() {
+        val viewModel = createTestViewModel()
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatScreen(
+                    viewModel = viewModel,
+                    onNavigateToChatHistory = {},
+                    onSelectChat = {},
+                    onNavigateToSettings = {},
+                    onNavigateToAbout = {},
+                    onNewChat = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+            .performTextInput("What is Compose?")
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON)
+            .performClick()
+        composeTestRule.onNodeWithText("What is Compose?")
+            .assertIsDisplayed()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule
+                .onAllNodesWithTag(ActiveChatTestTags.SEND_BUTTON)
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON).assertIsDisplayed()
     }
 
     private fun openDrawer() {

@@ -11,7 +11,7 @@ import org.junit.Test
 import pt.isel.pdm.app.adapters.fakes.FakeCredentialsRepository
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState
 import pt.isel.pdm.app.ui.screens.settings.SettingsViewModel
-import pt.isel.pdm.core.repositorys.CredentialsRepository
+import pt.isel.pdm.core.repository.CredentialsRepository
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,43 +49,43 @@ class SettingsViewModelTest {
     @Test
     fun on_api_key_change_transitions_from_original_to_modified_with_save_enabled_when_valid() =
         runTest {
-        val repository = FakeCredentialsRepository()
-        val sut = SettingsViewModel(repository = repository)
-        advanceUntilIdle()
+            val repository = FakeCredentialsRepository()
+            val sut = SettingsViewModel(repository = repository)
+            advanceUntilIdle()
 
-        sut.onApiKeyChange("new-key-123")
+            sut.onApiKeyChange("new-key-123")
 
-        assertEquals(SettingsScreenState.Modified(apiKey = "new-key-123"), sut.state.value)
-        assertTrue(sut.state.value.isSaveEnabled)
-    }
+            assertEquals(SettingsScreenState.Modified(apiKey = "new-key-123"), sut.state.value)
+            assertTrue(sut.state.value.isSaveEnabled)
+        }
 
     @Test
     fun on_api_key_change_with_blank_input_transitions_to_invalid_modified_with_save_disabled() =
         runTest {
-        val repository = FakeCredentialsRepository(initialKey = "existing-key")
-        val sut = SettingsViewModel(repository = repository)
-        advanceUntilIdle()
+            val repository = FakeCredentialsRepository(initialKey = "existing-key")
+            val sut = SettingsViewModel(repository = repository)
+            advanceUntilIdle()
 
-        sut.onApiKeyChange("   ")
+            sut.onApiKeyChange("   ")
 
-        assertEquals(SettingsScreenState.Modified(apiKey = "   "), sut.state.value)
-        assertFalse(sut.state.value.isSaveEnabled)
-        assertTrue(sut.state.value.isValidationFeedbackVisible)
-    }
+            assertEquals(SettingsScreenState.Modified(apiKey = "   "), sut.state.value)
+            assertFalse(sut.state.value.isSaveEnabled)
+            assertTrue(sut.state.value.isValidationFeedbackVisible)
+        }
 
     @Test
     fun on_api_key_change_reverting_to_valid_initial_value_transitions_back_to_original() =
         runTest {
-        val repository = FakeCredentialsRepository(initialKey = "initial-key")
-        val sut = SettingsViewModel(repository = repository)
-        advanceUntilIdle()
+            val repository = FakeCredentialsRepository(initialKey = "initial-key")
+            val sut = SettingsViewModel(repository = repository)
+            advanceUntilIdle()
 
-        sut.onApiKeyChange("changed-key")
-        assertTrue(sut.state.value is SettingsScreenState.Modified)
+            sut.onApiKeyChange("changed-key")
+            assertTrue(sut.state.value is SettingsScreenState.Modified)
 
-        sut.onApiKeyChange("initial-key")
-        assertEquals(SettingsScreenState.Original(apiKey = "initial-key"), sut.state.value)
-    }
+            sut.onApiKeyChange("initial-key")
+            assertEquals(SettingsScreenState.Original(apiKey = "initial-key"), sut.state.value)
+        }
 
     @Test
     fun on_api_key_change_reverting_to_empty_initial_value_stays_in_modified() = runTest {
@@ -103,39 +103,39 @@ class SettingsViewModelTest {
     @Test
     fun on_save_persists_trimmed_key_and_transitions_through_saving_to_original_with_confirmation() =
         runTest {
-        val repository = FakeCredentialsRepository()
-        val sut = SettingsViewModel(repository = repository)
-        advanceUntilIdle()
+            val repository = FakeCredentialsRepository()
+            val sut = SettingsViewModel(repository = repository)
+            advanceUntilIdle()
 
-        sut.onApiKeyChange("  valid-gemini-key  ")
-        sut.onSave()
+            sut.onApiKeyChange("  valid-gemini-key  ")
+            sut.onSave()
 
-        assertEquals(
-            SettingsScreenState.Saving(apiKey = "  valid-gemini-key  "),
-            sut.state.value
-        )
+            assertEquals(
+                SettingsScreenState.Saving(apiKey = "  valid-gemini-key  "),
+                sut.state.value
+            )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(
-            SettingsScreenState.Original(
-                apiKey = "valid-gemini-key",
-                showSaveConfirmation = true
-            ),
-            sut.state.value
-        )
-        assertEquals("valid-gemini-key", repository.getApiKey())
+            assertEquals(
+                SettingsScreenState.Original(
+                    apiKey = "valid-gemini-key",
+                    showSaveConfirmation = true
+                ),
+                sut.state.value
+            )
+            assertEquals("valid-gemini-key", repository.getApiKey())
 
-        sut.onSaveConfirmationShown()
+            sut.onSaveConfirmationShown()
 
-        assertEquals(
-            SettingsScreenState.Original(
-                apiKey = "valid-gemini-key",
-                showSaveConfirmation = false
-            ),
-            sut.state.value
-        )
-    }
+            assertEquals(
+                SettingsScreenState.Original(
+                    apiKey = "valid-gemini-key",
+                    showSaveConfirmation = false
+                ),
+                sut.state.value
+            )
+        }
 
     @Test
     fun on_save_failure_transitions_to_save_error_and_dismiss_restores_original() = runTest {

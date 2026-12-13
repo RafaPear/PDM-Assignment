@@ -48,6 +48,7 @@ object ChatHistoryItemColors {
 fun ChatHistoryItem(
     chat: Chat?,
     modifier: Modifier = Modifier,
+    deleteButtonModifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     onDelete: () -> Unit = {},
 ) {
@@ -86,6 +87,7 @@ fun ChatHistoryItem(
             IconButton(
                 onClick = onDelete,
                 enabled = chat != null,
+                modifier = deleteButtonModifier,
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,

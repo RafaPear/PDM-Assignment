@@ -19,7 +19,10 @@ dependencies {
     implementation(libs.kotlin.serialization.json)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.logback.classic)
     implementation(project(":utils"))
+    api(project(":core"))
     testImplementation(kotlin("test"))
 }

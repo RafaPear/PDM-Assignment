@@ -21,6 +21,7 @@ import pt.isel.pdm.utils.success
 sealed class Message {
     abstract val content: String
     abstract val chatId: Int
+
     /**
      * A message written by the user.
      *

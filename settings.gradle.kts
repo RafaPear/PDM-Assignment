@@ -26,4 +26,5 @@ rootProject.name = "PDM-Assignment"
 include(":app")
 include(":core")
 include(":utils")
+include(":repository")
 include(":llm")

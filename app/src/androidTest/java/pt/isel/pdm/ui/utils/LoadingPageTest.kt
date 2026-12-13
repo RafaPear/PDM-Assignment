@@ -38,7 +38,8 @@ class LoadingPageTest {
 
         composeTestRule.onNodeWithTag(LoadingPageTestTags.CONTAINER).assertIsDisplayed()
         composeTestRule.onNodeWithTag(LoadingPageTestTags.INDICATOR).assertIsDisplayed()
-        composeTestRule.onNodeWithTag(LoadingPageTestTags.TEXT).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(LoadingPageTestTags.TEXT, useUnmergedTree = true)
+            .assertIsDisplayed()
         composeTestRule.onNodeWithText(testDescription).assertIsDisplayed()
     }
 

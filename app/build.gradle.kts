@@ -32,9 +32,18 @@ android {
         compose = true
     }
 
+    packaging {
+        resources {
+            excludes += "/META-INF/INDEX.LIST"
+        }
+    }
+
     lint {
         abortOnError = true
         checkAllWarnings = true
+        // Ktor CIO and Logback contain optional JVM-only references that are
+        // not available on Android but are not used by the Android client.
+        disable += "InvalidPackage"
         lintConfig = file("lint.xml")
     }
 
@@ -77,6 +86,8 @@ dependencies {
     // Modules
     implementation(project(":core"))
     implementation(project(":utils"))
+    implementation(project(":repository"))
+    implementation(project(":llm"))
 
     // Compose/Android
     implementation(platform(libs.androidx.compose.bom))

@@ -21,7 +21,7 @@ import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.core.Chat
-import pt.isel.pdm.core.repositorys.ChatRepository
+import pt.isel.pdm.core.repository.ChatRepository
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

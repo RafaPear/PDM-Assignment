@@ -88,7 +88,7 @@ class AppErrorDialogTest {
         composeTestRule.onNodeWithTag(ErrorAlertTestTags.TITLE).assertIsDisplayed()
         composeTestRule.onNodeWithTag(ErrorAlertTestTags.MESSAGE).assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag(ErrorAlertTestTags.CONFIRM_BUTTON).performClick()
+        composeTestRule.onNodeWithTag(ErrorAlertTestTags.CRITICAL_BUTTON).performClick()
         composeTestRule.waitForIdle()
 
         assertTrue(

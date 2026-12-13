@@ -16,16 +16,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.app.ui.appScaffold.AppErrorDialogTestTags
+import pt.isel.pdm.app.ui.appScaffold.AppScreenTestTags
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
+import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message.MessageUser
 import pt.isel.pdm.ui.assertIsAbove
 
@@ -356,5 +359,54 @@ class ActiveChatViewTest {
 
         assertTrue(onRenderCalled)
         assistantMessageNode.assertTextEquals(fullResponse)
+    }
+
+    @Test
+    fun active_chat_view_displays_empty_chat_ready_for_input() {
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = Chat.emptyChat(),
+                    onOpenDrawer = {},
+                    onSendMessage = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_LIST).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.userMessage(0)).assertDoesNotExist()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0)).assertDoesNotExist()
+    }
+
+    @Test
+    fun active_chat_view_sends_message_and_triggers_top_bar_callbacks() {
+        var sentMessage: String? = null
+        var drawerOpened = false
+        var newChatClicked = false
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                ActiveChatView(
+                    state = ActiveChatUiState.Idle,
+                    chat = Chat.emptyChat(),
+                    onOpenDrawer = { drawerOpened = true },
+                    onNewChat = { newChatClicked = true },
+                    onSendMessage = { sentMessage = it },
+                    onCancel = {},
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).performClick()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.NEW_CHAT_BUTTON).performClick()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT).performTextInput("Hello Compose")
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON).performClick()
+
+        assertTrue(drawerOpened)
+        assertTrue(newChatClicked)
+        assertEquals("Hello Compose", sentMessage)
     }
 }

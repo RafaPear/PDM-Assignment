@@ -16,7 +16,7 @@ import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Modified
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Original
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.SaveError
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreenState.Saving
-import pt.isel.pdm.core.repositorys.CredentialsRepository
+import pt.isel.pdm.core.repository.CredentialsRepository
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
