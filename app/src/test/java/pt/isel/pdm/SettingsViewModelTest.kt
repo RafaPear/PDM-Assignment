@@ -173,5 +173,13 @@ class SettingsViewModelTest {
         }
 
         override suspend fun clearApiKey() = Unit
+
+        override suspend fun getSelectedModel(): String? = null
+
+        override suspend fun setSelectedModel(modelName: String) = Unit
+
+        override suspend fun getSelectedProvider(): String? = null
+
+        override suspend fun setSelectedProvider(providerName: String) = Unit
     }
 }

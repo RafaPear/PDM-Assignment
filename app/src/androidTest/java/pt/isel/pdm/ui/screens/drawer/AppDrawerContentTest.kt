@@ -13,8 +13,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.app.ui.screens.drawer.AppDrawerContent
 import pt.isel.pdm.app.ui.screens.drawer.AppDrawerTestTags
+import pt.isel.pdm.app.ui.screens.drawer.DrawerModelSelection
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.llm.LLMModel
+import pt.isel.pdm.core.llm.LLMProvider
 
 @RunWith(AndroidJUnit4::class)
 class AppDrawerContentTest {
@@ -30,6 +33,11 @@ class AppDrawerContentTest {
         onNavigateToChatHistory: () -> Unit = {},
         onNavigateToSettings: () -> Unit = {},
         onNavigateToAbout: () -> Unit = {},
+        selectedProvider: LLMProvider = LLMProvider.GEMINI,
+        onSelectProvider: (LLMProvider) -> Unit = {},
+        availableModels: List<LLMModel> = emptyList(),
+        isFetchingModels: Boolean = false,
+        onSelectModel: (LLMModel) -> Unit = {},
     ) {
         composeTestRule.setContent {
             PDMAssignmentTheme {
@@ -41,6 +49,13 @@ class AppDrawerContentTest {
                     onNavigateToChatHistory = onNavigateToChatHistory,
                     onNavigateToSettings = onNavigateToSettings,
                     onNavigateToAbout = onNavigateToAbout,
+                    modelSelection = DrawerModelSelection(
+                        selectedProvider = selectedProvider,
+                        onSelectProvider = onSelectProvider,
+                        availableModels = availableModels,
+                        isFetchingModels = isFetchingModels,
+                        onSelectModel = onSelectModel,
+                    ),
                 )
             }
         }
@@ -119,5 +134,48 @@ class AppDrawerContentTest {
         composeTestRule.onNodeWithTag(AppDrawerTestTags.recentChat(2)).performClick()
 
         assertEquals(2, selectedChatId)
+    }
+
+    @Test
+    fun provider_selector_lists_all_providers_and_marks_implementation_status() {
+        var selectedProvider: LLMProvider? = null
+        setDrawerContent(onSelectProvider = { selectedProvider = it })
+
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.PROVIDER_SELECTOR).performClick()
+        composeTestRule.onNodeWithTag(
+            AppDrawerTestTags.providerOption(LLMProvider.GEMINI),
+        ).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Not implemented yet").assertExists()
+        composeTestRule.onNodeWithTag(
+            AppDrawerTestTags.providerOption(LLMProvider.OPENAI),
+        ).performClick()
+
+        assertEquals(LLMProvider.OPENAI, selectedProvider)
+    }
+
+    @Test
+    fun model_selector_lists_available_models_and_selects_one() {
+        val model = LLMModel(LLMProvider.GEMINI, "gemini-test", "Gemini Test")
+        var selectedModel: LLMModel? = null
+        setDrawerContent(
+            availableModels = listOf(model),
+            onSelectModel = { selectedModel = it },
+        )
+
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.MODEL_SELECTOR).performClick()
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.modelOption(model.name)).performClick()
+
+        assertEquals(model, selectedModel)
+    }
+
+    @Test
+    fun model_selector_displays_loading_animation_while_fetching() {
+        setDrawerContent(isFetchingModels = true)
+
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.MODELS_LOADING).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(
+            AppDrawerTestTags.MODELS_LOADING_INDICATOR,
+        ).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Fetching models…").assertIsDisplayed()
     }
 }

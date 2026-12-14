@@ -102,6 +102,7 @@ fun SharedTransitionScope.DroidMentorNavigation(
                 factory = ActiveChatViewModel.factory(
                     activeChatId = route.chatId,
                     chatRepository = app.chatRepository,
+                    credentialsRepository = app.credentialsRepository,
                 ),
             )
 

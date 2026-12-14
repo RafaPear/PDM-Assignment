@@ -2,16 +2,30 @@ package pt.isel.pdm
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
+import pt.isel.pdm.app.adapters.fakes.FakeCredentialsRepository
+import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.Message
+import pt.isel.pdm.core.llm.LLMClient
+import pt.isel.pdm.core.llm.LLMDomain
+import pt.isel.pdm.core.llm.LLMModel
+import pt.isel.pdm.core.llm.LLMProvider
+import pt.isel.pdm.core.llm.LLMResult
+import pt.isel.pdm.utils.success
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActiveChatViewModelTest {
@@ -24,7 +38,7 @@ class ActiveChatViewModelTest {
         val repository = FakeChatRepository()
 
         val viewModel =
-            ActiveChatViewModel.factory(activeChatId = null, chatRepository = repository)
+            createViewModel(repository)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
@@ -42,7 +56,7 @@ class ActiveChatViewModelTest {
         val repository = FakeChatRepository()
 
         val viewModel =
-            ActiveChatViewModel.factory(activeChatId = null, chatRepository = repository)
+            createViewModel(repository)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
@@ -52,6 +66,7 @@ class ActiveChatViewModelTest {
         viewModel.onSendMessage("Hello Assistant")
 
         advanceUntilIdle()
+        viewModel.collectDisplayedResponse()
 
         val savedChat = repository.getChatById(0).getOrNull()
         assertEquals(0, savedChat?.id)
@@ -66,7 +81,7 @@ class ActiveChatViewModelTest {
         repository.saveChat(initialChat)
 
         val viewModel =
-            ActiveChatViewModel.factory(activeChatId = initialChat.id, chatRepository = repository)
+            createViewModel(repository, initialChat.id)
                 .create(
                     ActiveChatViewModel::class.java,
                     androidx.lifecycle.viewmodel.CreationExtras.Empty
@@ -75,11 +90,11 @@ class ActiveChatViewModelTest {
         advanceUntilIdle()
         viewModel.onSendMessage("Hello Assistant")
         advanceUntilIdle()
-        viewModel.onRendered()
+        viewModel.collectDisplayedResponse()
         advanceUntilIdle()
         viewModel.onSendMessage("Another message")
         advanceUntilIdle()
-        viewModel.onRendered()
+        viewModel.collectDisplayedResponse()
         advanceUntilIdle()
 
         val savedChat = repository.getChatById(1).getOrNull()
@@ -96,18 +111,18 @@ class ActiveChatViewModelTest {
         val viewModelStore = ViewModelStore()
         val viewModel = ViewModelProvider(
             viewModelStore,
-            ActiveChatViewModel.factory(activeChatId = initialChat.id, chatRepository = repository)
+            createViewModel(repository, initialChat.id)
         )[ActiveChatViewModel::class.java]
 
         advanceUntilIdle()
 
         viewModel.onSendMessage("Hello Assistant")
         advanceUntilIdle()
-        viewModel.onRendered()
+        viewModel.collectDisplayedResponse()
 
         viewModel.onSendMessage("Another message")
         advanceUntilIdle()
-        viewModel.onRendered()
+        viewModel.collectDisplayedResponse()
 
         // Triggers onCleared() on the ViewModel
         viewModelStore.clear()
@@ -118,4 +133,78 @@ class ActiveChatViewModelTest {
         assertEquals("Chat to be saved", savedChat?.title)
         assertEquals(4, savedChat?.size) // User message + Assistant response
     }
+
+    @Test
+    fun warning_error_is_dismissed_and_returns_to_idle() = runTest {
+        val viewModel = ActiveChatViewModel.factory(
+            activeChatId = null,
+            chatRepository = FakeChatRepository(),
+            credentialsRepository = FakeCredentialsRepository(),
+        ).create(
+            ActiveChatViewModel::class.java,
+            androidx.lifecycle.viewmodel.CreationExtras.Empty,
+        )
+
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value is ActiveChatUiState.Error)
+
+        viewModel.onDismissError()
+
+        assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
+    }
+
+    @Test
+    fun selecting_provider_updates_and_persists_provider() = runTest {
+        val credentialsRepository = FakeCredentialsRepository()
+        val viewModel = ActiveChatViewModel.factory(
+            activeChatId = null,
+            chatRepository = FakeChatRepository(),
+            credentialsRepository = credentialsRepository,
+        ).create(
+            ActiveChatViewModel::class.java,
+            androidx.lifecycle.viewmodel.CreationExtras.Empty,
+        )
+
+        advanceUntilIdle()
+        viewModel.onSelectProvider(LLMProvider.OPENAI)
+        advanceUntilIdle()
+
+        assertEquals(LLMProvider.OPENAI, viewModel.selectedProvider.value)
+        assertEquals("OPENAI", credentialsRepository.getSelectedProvider())
+        assertTrue(viewModel.availableModels.value.isEmpty())
+    }
+
+    private fun createViewModel(
+        repository: FakeChatRepository,
+        activeChatId: Int? = null,
+    ) = ActiveChatViewModel.factory(
+        activeChatId = activeChatId,
+        chatRepository = repository,
+        credentialsRepository = FakeCredentialsRepository(initialKey = "test-key"),
+        clientFactory = { _, _ -> TestGeminiClient() },
+    )
+
+    private suspend fun ActiveChatViewModel.collectDisplayedResponse() {
+        val displayingResponse = state.value as? ActiveChatUiState.DisplayingResponse ?: return
+        displayingResponse.response.collect { }
+    }
+}
+
+private class TestGeminiClient : LLMClient(LLMProvider.GEMINI) {
+    override val restClient = HttpClient(CIO)
+
+    override suspend fun handleGetModels(): LLMResult<Flow<LLMModel>> =
+        success(flowOf(LLMModel(LLMProvider.GEMINI, "test-model")))
+
+    override suspend fun handleSendMessage(
+        llmModel: LLMModel,
+        prompt: Message,
+        context: Chat?,
+    ): LLMResult<Message> = LLMDomain.buildAssistantMessage(prompt, "Test response")
+
+    override fun handleSendMessageStreaming(
+        llmModel: LLMModel,
+        prompt: Message,
+        context: Chat?,
+    ): Flow<LLMResult<String>> = flowOf(success("Assistant response"))
 }

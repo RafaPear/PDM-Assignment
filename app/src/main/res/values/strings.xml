@@ -17,6 +17,12 @@
     <string name="close_app">Close Application</string>
     <string name="open_drawer">Open menu</string>
     <string name="recent_chats">Recent Chats</string>
+    <string name="select_model">Model</string>
+    <string name="select_provider">Provider</string>
+    <string name="provider_implemented">Implemented</string>
+    <string name="provider_not_implemented">Not implemented yet</string>
+    <string name="no_models_available">No models available</string>
+    <string name="fetching_models">Fetching models&#8230;</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Active Chat</string>

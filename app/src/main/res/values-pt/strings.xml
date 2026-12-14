@@ -17,6 +17,12 @@
     <string name="close_app">Fechar Aplicação</string>
     <string name="open_drawer">Abrir menu</string>
     <string name="recent_chats">Conversas recentes</string>
+    <string name="select_model">Modelo</string>
+    <string name="select_provider">Provider</string>
+    <string name="provider_implemented">Implementado</string>
+    <string name="provider_not_implemented">Ainda não implementado</string>
+    <string name="no_models_available">Não há modelos disponíveis</string>
+    <string name="fetching_models">A obter modelos&#8230;</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Chat Ativo</string>

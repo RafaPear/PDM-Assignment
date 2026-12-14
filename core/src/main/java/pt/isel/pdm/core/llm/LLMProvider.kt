@@ -10,6 +10,8 @@ enum class LLMProvider(val simpleName: String) {
     GEMINI("Gemini"),
     OPENAI("OpenAI"),
     GROQ("Groq"),
+
+    EMPTY("No Provider")
     ;
 
     companion object {

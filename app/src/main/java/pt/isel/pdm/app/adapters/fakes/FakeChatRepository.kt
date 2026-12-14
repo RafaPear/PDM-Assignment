@@ -4,7 +4,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.Message
 import pt.isel.pdm.core.repository.ChatRepository
+import pt.isel.pdm.utils.Either
 
 class FakeChatRepository(
     initialChats: List<Chat> = emptyList()
@@ -46,6 +48,37 @@ class FakeChatRepository(
         }
         notifyChanges()
         return Result.success(Unit)
+    }
+
+    override suspend fun saveMessage(
+        chatId: Int,
+        position: Int,
+        message: Message
+    ): Result<Unit> {
+        val chatIndex = chatsList.indexOfFirst { it.id == chatId }
+        val result = when {
+            chatIndex == -1 -> Result.failure(NoSuchElementException("Chat $chatId not found"))
+            else -> {
+                val chat = chatsList[chatIndex]
+                if (message.chatId != chatId || position !in 0 until chat.size) {
+                    Result.failure(IllegalArgumentException("Invalid message position or chat"))
+                } else {
+                    val history = chat.map { it.content }.toMutableList()
+                    history[position] = message.content
+                    when (val updatedChat = Chat.restore(chat.id, chat.title, history)) {
+                        is Either.Success -> {
+                            chatsList[chatIndex] = updatedChat.value
+                            notifyChanges()
+                            Result.success(Unit)
+                        }
+
+                        is Either.Failure ->
+                            Result.failure(IllegalArgumentException(updatedChat.value.toString()))
+                    }
+                }
+            }
+        }
+        return result
     }
 
     override suspend fun getChatById(id: Int): Result<Chat> {

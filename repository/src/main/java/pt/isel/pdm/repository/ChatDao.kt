@@ -1,3 +1,4 @@
+
 package pt.isel.pdm.repository
 
 import androidx.room.Dao
@@ -42,6 +43,9 @@ internal interface ChatDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveMessages(messages: List<ChatMessageEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun saveMessage(message: ChatMessageEntity)
 
     @Query("DELETE FROM chat_messages WHERE chatId = :chatId")
     suspend fun removeMessages(chatId: Int)

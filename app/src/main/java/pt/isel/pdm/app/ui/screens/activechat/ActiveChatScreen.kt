@@ -8,11 +8,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.ui.screens.drawer.AppDrawerContent
+import pt.isel.pdm.app.ui.screens.drawer.DrawerModelSelection
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -32,7 +35,15 @@ fun ActiveChatScreen(
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
 ) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onScreenResumed()
+    }
+
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
+    val availableModels = viewModel.availableModels.collectAsStateWithLifecycle().value
+    val isFetchingModels = viewModel.isFetchingModels.collectAsStateWithLifecycle().value
+    val selectedProvider = viewModel.selectedProvider.collectAsStateWithLifecycle().value
+    val selectedModel = viewModel.selectedModel.collectAsStateWithLifecycle().value
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val chatsPaged = viewModel.getChatPaged(pageSize = CHAT_HISTORY_PAGE_SIZE)
@@ -45,6 +56,14 @@ fun ActiveChatScreen(
             AppDrawerContent(
                 chats = chatsPaged,
                 activeChatId = viewModel.chat.id.takeIf { it > 0 },
+                modelSelection = DrawerModelSelection(
+                    availableModels = availableModels,
+                    isFetchingModels = isFetchingModels,
+                    selectedProvider = selectedProvider,
+                    selectedModel = selectedModel,
+                    onSelectModel = viewModel::onSelectModel,
+                    onSelectProvider = viewModel::onSelectProvider,
+                ),
                 onNavigateToChatHistory = {
                     scope.launch { drawerState.close() }
                     onNavigateToChatHistory()
@@ -79,11 +98,11 @@ fun ActiveChatScreen(
             },
             chat = viewModel.chat,
             onNewChat = onNewChat,
+            onDismissError = viewModel::onDismissError,
             onSendMessage = { text ->
                 viewModel.onSendMessage(text)
             },
             onCancel = viewModel::onCancel,
-            onRender = viewModel::onRendered,
         )
     }
 }
@@ -123,6 +142,7 @@ internal fun ActiveChatScreenPreview(
         factory = ActiveChatViewModel.factory(
             activeChatId = dummyChat.id,
             chatRepository = dummyRepository,
+            credentialsRepository = null,
         ),
     )
 

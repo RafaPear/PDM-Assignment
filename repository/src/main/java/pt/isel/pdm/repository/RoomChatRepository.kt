@@ -44,6 +44,21 @@ class RoomChatRepository internal constructor(
         }
     }
 
+    override suspend fun saveMessage(
+        chatId: Int,
+        position: Int,
+        message: Message,
+    ): Result<Unit> = result {
+        chatDao.saveMessage(
+            ChatMessageEntity(
+                chatId = chatId,
+                position = position,
+                sender = message.sender(),
+                content = message.content,
+            )
+        )
+    }
+
     override suspend fun getChatById(id: Int): Result<Chat> = result {
         chatDao.getChatById(id)?.toDomain()
             ?: throw NoSuchElementException("Chat $id not found")

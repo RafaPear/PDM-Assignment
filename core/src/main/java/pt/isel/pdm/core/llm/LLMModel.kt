@@ -59,5 +59,11 @@ data class LLMModel(
             val model = parts[1]
             return success(LLMModel(provider, model))
         }
+
+        val emptyModel = LLMModel(
+            provider = LLMProvider.EMPTY,
+            name = "No Model",
+            displayName = "No Model",
+        )
     }
 }
