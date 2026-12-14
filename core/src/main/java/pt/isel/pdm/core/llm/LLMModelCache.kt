@@ -39,6 +39,11 @@ internal class LLMModelCache {
         snapshot = Snapshot(models.toList(), System.currentTimeMillis())
     }
 
+    fun removeModel(model: LLMModel) {
+        val current = snapshot ?: return
+        snapshot = Snapshot(current.models.filterNot { it == model }, current.updatedAt)
+    }
+
     private companion object {
         const val CACHE_DURATION_MS = 60 * 60 * 1000L
     }

@@ -79,10 +79,14 @@ abstract class LLMClient(
      * @return a successful result if the model is valid, or an error otherwise.
      */
     private suspend fun isModelValid(llmModel: LLMModel): LLMResult<Unit> {
-        if (llmModel.provider != provider) return failure(LLMError.InvalidProvider)
+        if (llmModel.provider != provider) return failure(LLMError.InvalidModel)
         val models = updateCacheIfNeeded().onFailure { return failure(it) }
         if (llmModel !in models) return failure(LLMError.InvalidModel)
         return success(Unit)
+    }
+
+    private fun invalidateModel(llmModel: LLMModel) {
+        modelCache.removeModel(llmModel)
     }
 
     /**
@@ -198,7 +202,14 @@ abstract class LLMClient(
         // Assert that the message role is valid for the LLM provider
         LLMDomain.checkSender(prompt)
 
-        return handleSendMessage(llmModel, prompt, context)
+        val result = handleSendMessage(llmModel, prompt, context)
+        result.onFailure {
+            if (it is LLMError.ProviderRejected) {
+                invalidateModel(llmModel)
+                return failure(LLMError.InvalidModel)
+            }
+        }
+        return result
     }
 
     /**

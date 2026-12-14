@@ -8,9 +8,6 @@ import pt.isel.pdm.utils.success
  */
 enum class LLMProvider(val simpleName: String) {
     GEMINI("Gemini"),
-    OPENAI("OpenAI"),
-    GROQ("Groq"),
-
     EMPTY("No Provider")
     ;
 
@@ -25,8 +22,6 @@ enum class LLMProvider(val simpleName: String) {
         fun fromString(provider: String): LLMResult<LLMProvider> {
             val value = when (provider.lowercase()) {
                 "gemini" -> GEMINI
-                "openai" -> OPENAI
-                "groq" -> GROQ
                 else -> return failure(LLMError.InvalidProvider)
             }
 

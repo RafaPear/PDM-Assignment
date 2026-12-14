@@ -497,8 +497,7 @@ class ActiveChatViewModel private constructor(
 private fun createProviderClient(provider: LLMProvider, apiKey: String): LLMClient =
     when (provider) {
         LLMProvider.GEMINI -> GeminiLLMClient(apiKey)
-        LLMProvider.OPENAI, LLMProvider.GROQ, LLMProvider.EMPTY ->
-            error("No client is implemented for $provider")
+        else -> error("No client is implemented for $provider")
     }
 
 private fun LLMError.toErrorMessage(): String = when (this) {

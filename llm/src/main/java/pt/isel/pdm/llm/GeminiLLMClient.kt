@@ -49,20 +49,18 @@ class GeminiLLMClient(
         }.onFailure { return failure(it) }
 
         val models = response.models
-            .filter { MODEL_GENERATION_METHOD in it.supportedGenerationMethods }
-            .filterNot { model ->
-                MODEL_INVALID_NAMES.any { invalid ->
-                    model.name.contains(
-                        invalid,
-                        ignoreCase = true
-                    )
-                }
-            }
+            .filter { model -> isSupportedModelName(model.name) }
             .map { model ->
                 LLMModel(LLMProvider.GEMINI, model.name.removePrefix("models/"), model.displayName)
             }
 
         return success(flowOf(*models.toTypedArray()))
+    }
+
+    private fun isSupportedModelName(name: String): Boolean {
+        if (MODEL_VALID_NAMES.any { it !in name }) return false
+        if (MODEL_INVALID_NAMES.any { it in name }) return false
+        return MODEL_INVALID_TYPES.none { it in name }
     }
 
     override suspend fun handleSendMessage(
@@ -80,7 +78,7 @@ class GeminiLLMClient(
         val answer = response.candidates
             .flatMap { it.content.parts }
             .mapNotNull { it.text }
-            .joinToString("")
+            .joinToString("\n")
 
         return LLMDomain.buildAssistantMessage(prompt, answer)
     }
@@ -146,7 +144,7 @@ class GeminiLLMClient(
             .candidates
             .flatMap { it.content.parts }
             .mapNotNull { it.text }
-            .joinToString("")
+            .joinToString("\n")
 
         if (chunk.isNotEmpty()) emit(success(chunk))
     }
@@ -190,8 +188,10 @@ class GeminiLLMClient(
         private const val MODELS_ENDPOINT = "models"
         private const val GENERATE_CONTENT_ENDPOINT = "generateContent"
         private const val STREAM_GENERATE_CONTENT_ENDPOINT = "streamGenerateContent?alt=sse"
-        private const val MODEL_GENERATION_METHOD = "generateContent"
-        private val MODEL_INVALID_NAMES = setOf("embedding", "imagen", "tts", "aqa")
+        private val MODEL_VALID_NAMES = listOf("gemini", "flash", "3")
+        private val MODEL_INVALID_NAMES =
+            listOf("embedding", "image", "audio", "tts", "preview", "pro")
+        private val MODEL_INVALID_TYPES = listOf("embedContent", "predict", "generateAnswer")
         private val JSON = Json { ignoreUnknownKeys = true }
         private val log = LoggerFactory.getLogger(GeminiLLMClient::class.java)
     }
