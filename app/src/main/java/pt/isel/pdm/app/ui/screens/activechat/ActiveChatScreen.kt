@@ -4,22 +4,23 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatViewModel
 import pt.isel.pdm.app.ui.screens.drawer.AppDrawerContent
 import pt.isel.pdm.app.ui.screens.drawer.DrawerModelSelection
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.llm.LLMProvider
 import pt.isel.pdm.utils.onFailure
 
 const val CHAT_HISTORY_PAGE_SIZE = 20
@@ -35,15 +36,12 @@ fun ActiveChatScreen(
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
 ) {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.onScreenResumed()
-    }
 
-    val currentState = viewModel.state.collectAsStateWithLifecycle().value
-    val availableModels = viewModel.availableModels.collectAsStateWithLifecycle().value
-    val isFetchingModels = viewModel.isFetchingModels.collectAsStateWithLifecycle().value
-    val selectedProvider = viewModel.selectedProvider.collectAsStateWithLifecycle().value
-    val selectedModel = viewModel.selectedModel.collectAsStateWithLifecycle().value
+    val currentState = viewModel.state.collectAsState().value
+    val availableModels = viewModel.availableModels.collectAsState().value
+    val isFetchingModels = viewModel.isFetchingModels.collectAsState().value
+    val selectedProvider = viewModel.activeModelContext.collectAsState().value.provider
+    val selectedModel = viewModel.activeModelContext.collectAsState().value.model
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val chatsPaged = viewModel.getChatPaged(pageSize = CHAT_HISTORY_PAGE_SIZE)
@@ -59,7 +57,7 @@ fun ActiveChatScreen(
                 modelSelection = DrawerModelSelection(
                     availableModels = availableModels,
                     isFetchingModels = isFetchingModels,
-                    selectedProvider = selectedProvider,
+                    selectedProvider = selectedProvider ?: LLMProvider.default,
                     selectedModel = selectedModel,
                     onSelectModel = viewModel::onSelectModel,
                     onSelectProvider = viewModel::onSelectProvider,

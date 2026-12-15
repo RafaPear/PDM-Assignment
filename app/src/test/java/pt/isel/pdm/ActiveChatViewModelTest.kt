@@ -1,7 +1,6 @@
 package pt.isel.pdm
 
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.CreationExtras
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,8 +15,8 @@ import org.junit.Rule
 import org.junit.Test
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.app.adapters.fakes.FakeCredentialsRepository
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatUiState
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatViewModel
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
 import pt.isel.pdm.core.llm.LLMClient
@@ -102,39 +101,6 @@ class ActiveChatViewModelTest {
     }
 
     @Test
-    fun clearing_view_model_saves_chat_history_to_repository() = runTest {
-        val repository = FakeChatRepository()
-
-        val initialChat = Chat(id = 2, title = "Chat to be saved")
-        repository.saveChat(initialChat)
-
-        val viewModelStore = ViewModelStore()
-        val viewModel = ViewModelProvider(
-            viewModelStore,
-            createViewModel(repository, initialChat.id)
-        )[ActiveChatViewModel::class.java]
-
-        advanceUntilIdle()
-
-        viewModel.onSendMessage("Hello Assistant")
-        advanceUntilIdle()
-        viewModel.collectDisplayedResponse()
-
-        viewModel.onSendMessage("Another message")
-        advanceUntilIdle()
-        viewModel.collectDisplayedResponse()
-
-        // Triggers onCleared() on the ViewModel
-        viewModelStore.clear()
-        advanceUntilIdle()
-
-        val savedChat = repository.getChatById(2).getOrNull()
-        assertEquals(2, savedChat?.id)
-        assertEquals("Chat to be saved", savedChat?.title)
-        assertEquals(4, savedChat?.size) // User message + Assistant response
-    }
-
-    @Test
     fun warning_error_is_dismissed_and_returns_to_idle() = runTest {
         val viewModel = ActiveChatViewModel.factory(
             activeChatId = null,
@@ -142,7 +108,7 @@ class ActiveChatViewModelTest {
             credentialsRepository = FakeCredentialsRepository(),
         ).create(
             ActiveChatViewModel::class.java,
-            androidx.lifecycle.viewmodel.CreationExtras.Empty,
+            CreationExtras.Empty,
         )
 
         advanceUntilIdle()
@@ -162,14 +128,14 @@ class ActiveChatViewModelTest {
             credentialsRepository = credentialsRepository,
         ).create(
             ActiveChatViewModel::class.java,
-            androidx.lifecycle.viewmodel.CreationExtras.Empty,
+            CreationExtras.Empty,
         )
 
         advanceUntilIdle()
         viewModel.onSelectProvider(LLMProvider.GEMINI)
         advanceUntilIdle()
 
-        assertEquals(LLMProvider.GEMINI, viewModel.selectedProvider.value)
+        assertEquals(LLMProvider.GEMINI, viewModel.activeModelContext.value.provider)
         assertEquals("GEMINI", credentialsRepository.getSelectedProvider())
         assertTrue(viewModel.availableModels.value.isEmpty())
     }

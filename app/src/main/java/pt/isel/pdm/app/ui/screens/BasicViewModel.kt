@@ -15,6 +15,7 @@ interface AppError {
     val severity: Severity
 }
 
+
 abstract class BasicViewModel : ViewModel() {
     init {
         Log.v(

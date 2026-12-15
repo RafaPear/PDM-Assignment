@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -25,12 +26,13 @@ import pt.isel.pdm.app.ui.appScaffold.AppErrorDialogTestTags
 import pt.isel.pdm.app.ui.appScaffold.AppScreenTestTags
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatTestTags
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatUiState
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatView
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatUiState
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message.MessageUser
 import pt.isel.pdm.ui.assertIsAbove
+import pt.isel.pdm.utils.Either
 
 @RunWith(AndroidJUnit4::class)
 class ActiveChatViewTest {
@@ -312,9 +314,9 @@ class ActiveChatViewTest {
     @Test
     fun active_chat_view_animates_last_assistant_message_when_displaying_response() {
         var onRenderCalled = false
-        val fullResponse = "This is a long animated assistant response message."
+        val fullResponse = Either.Success("This is a long animated assistant response message.")
         val chat = createTestChat(
-            history = listOf("User question", fullResponse),
+            history = listOf("User question", fullResponse.value),
         )
 
         composeTestRule.mainClock.autoAdvance = false
@@ -323,13 +325,12 @@ class ActiveChatViewTest {
             PDMAssignmentTheme {
                 ActiveChatView(
                     state = ActiveChatUiState.DisplayingResponse(
-                        response = fullResponse,
+                        response = flowOf(fullResponse),
                     ),
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
                     onCancel = {},
-                    onRender = { onRenderCalled = true },
                 )
             }
         }
@@ -349,7 +350,7 @@ class ActiveChatViewTest {
             .firstOrNull()?.text ?: ""
         assertTrue(
             "Expected partial text, but got length ${currentText.length}",
-            currentText.length < fullResponse.length
+            currentText.length < fullResponse.value.length
         )
 
         composeTestRule.mainClock.autoAdvance = true
@@ -357,8 +358,7 @@ class ActiveChatViewTest {
 
         composeTestRule.waitForIdle()
 
-        assertTrue(onRenderCalled)
-        assistantMessageNode.assertTextEquals(fullResponse)
+        assistantMessageNode.assertTextEquals(fullResponse.value)
     }
 
     @Test
@@ -402,7 +402,8 @@ class ActiveChatViewTest {
 
         composeTestRule.onNodeWithTag(AppScreenTestTags.DRAWER_BUTTON).performClick()
         composeTestRule.onNodeWithTag(ActiveChatTestTags.NEW_CHAT_BUTTON).performClick()
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT).performTextInput("Hello Compose")
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
+            .performTextInput("Hello Compose")
         composeTestRule.onNodeWithTag(ActiveChatTestTags.SEND_BUTTON).performClick()
 
         assertTrue(drawerOpened)

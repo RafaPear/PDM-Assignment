@@ -12,6 +12,13 @@ enum class LLMProvider(val simpleName: String) {
     ;
 
     companion object {
+        val available = entries.filter { it != EMPTY }
+
+        /**
+         * The default LLM provider.
+         */
+        val default = GEMINI
+
         /**
          * Returns the [LLMProvider] corresponding to the given [provider] string.
          *
@@ -27,5 +34,6 @@ enum class LLMProvider(val simpleName: String) {
 
             return success(value)
         }
+
     }
 }

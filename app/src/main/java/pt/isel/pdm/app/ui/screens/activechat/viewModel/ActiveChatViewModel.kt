@@ -1,0 +1,229 @@
+package pt.isel.pdm.app.ui.screens.activechat.viewModel
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import pt.isel.pdm.app.ui.screens.BasicViewModel
+import pt.isel.pdm.app.ui.screens.Severity
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.ActiveModelContext
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.LLMClientFactory
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.ModelSelector
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.createProviderClient
+import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.Message.MessageUser
+import pt.isel.pdm.core.llm.LLMClient
+import pt.isel.pdm.core.llm.LLMError
+import pt.isel.pdm.core.llm.LLMModel
+import pt.isel.pdm.core.llm.LLMProvider
+import pt.isel.pdm.core.llm.LLMResult
+import pt.isel.pdm.core.repository.ChatRepository
+import pt.isel.pdm.core.repository.CredentialsRepository
+import pt.isel.pdm.utils.onFailure
+
+class ActiveChatViewModel private constructor(
+    activeChatId: Int?,
+    private val repository: ChatRepository,
+    credentialsRepository: CredentialsRepository?,
+    clientFactory: LLMClientFactory,
+) : BasicViewModel() {
+
+    private val _state = MutableStateFlow<ActiveChatUiState>(
+        if (activeChatId != null && activeChatId > 0) ActiveChatUiState.Loading(activeChatId)
+        else ActiveChatUiState.Idle
+    )
+    val state: StateFlow<ActiveChatUiState> = _state.asStateFlow()
+
+    var chat: Chat = Chat.emptyChat()
+        private set
+
+    private val modelSelector = ModelSelector(
+        scope = viewModelScope,
+        credentialsRepository = credentialsRepository,
+        clientFactory = clientFactory,
+        onError = ::showError,
+    )
+    val isFetchingModels: StateFlow<Boolean> = modelSelector.isFetching
+    val availableModels: StateFlow<List<LLMModel>> = modelSelector.availableModels
+    val activeModelContext: StateFlow<ActiveModelContext> = modelSelector.context
+
+    init {
+        modelSelector.loadInitial()
+        if (activeChatId != null && activeChatId > 0) loadChat(activeChatId)
+    }
+
+    private fun loadChat(chatId: Int) {
+        viewModelScope.launch {
+            repository.getChatById(chatId).fold(
+                onFailure = {
+                    chat = Chat.emptyChat()
+                    showError("Failed to load chat.", Severity.WARNING)
+                },
+                onSuccess = { loaded -> chat = loaded },
+            )
+            // avoid reset error state
+            _state.update { if (it is ActiveChatUiState.Loading) ActiveChatUiState.Idle else it }
+        }
+    }
+
+    fun onSelectModel(model: LLMModel) = modelSelector.selectModel(model)
+
+    fun onSelectProvider(provider: LLMProvider) = modelSelector.selectProvider(provider)
+
+
+    fun onSendMessage(messageText: String) {
+        if (messageText.isBlank() || _state.value !is ActiveChatUiState.Idle) return
+
+        val (model, client) = modelSelector.context.value.check() ?: run {
+            showError("Loading models, wait for a moment.", Severity.INFO)
+            return
+        }
+
+        if (model.provider !in LLMProvider.available) {
+            showError("${model.provider.simpleName} is not implemented yet.", Severity.WARNING)
+            return
+        }
+
+        val userMessage = MessageUser(content = messageText.trimEnd(), chatId = chat.id)
+
+        _state.value = ActiveChatUiState.WaitingResponse(messageSent = userMessage)
+        _state.value = ActiveChatUiState.DisplayingResponse(
+            response = streamResponse(client, model, userMessage, chat)
+        )
+    }
+
+
+    private fun streamResponse(
+        client: LLMClient,
+        model: LLMModel,
+        userMessage: MessageUser,
+        previousChat: Chat,
+    ): Flow<LLMResult<String>> = flow {
+        val accumulator = ResponseAccumulator()
+        emitAll(
+            client.sendMessageStreaming(model, userMessage, previousChat)
+                .onEach(accumulator::accept)
+                .onCompletion { cause ->
+                    onStreamCompleted(cause, accumulator, userMessage, previousChat)
+                }
+        )
+    }
+
+    private suspend fun onStreamCompleted(
+        cause: Throwable?,
+        accumulator: ResponseAccumulator,
+        userMessage: MessageUser,
+        previousChat: Chat,
+    ) {
+        if (cause is CancellationException) return // cancelamento não é erro
+        if (cause != null) {
+            showError("Error while receiving response: ${cause.message}", Severity.CRITICAL)
+            return
+        }
+        accumulator.error?.let { showError(it.toErrorMessage()); return }
+        if (accumulator.isEmpty) {
+            showError(LLMError.EmptyResponse.toErrorMessage())
+            return
+        }
+        persistExchange(userMessage, accumulator.text(), previousChat)
+    }
+
+    private suspend fun persistExchange(
+        userMessage: MessageUser,
+        responseText: String,
+        previousChat: Chat,
+    ) {
+        try {
+            val updatedChat = chat
+                .appendUserMessage(userMessage.content)
+                .onFailure {
+                    showError("Failed to append user message: ${it.message}")
+                    return
+                }
+                .appendAssistantMessage(responseText)
+                .onFailure {
+                    showError("Failed to append assistant message: ${it.message}")
+                    return
+                }
+
+            chat = updatedChat
+
+            if (previousChat.size == 0) {
+                repository.saveChat(updatedChat).getOrElse { throw it }
+            } else {
+                val firstNewPosition = updatedChat.size - 2
+                updatedChat.toList().takeLast(2).forEachIndexed { i, message ->
+                    println("Save: $message")
+                    repository.saveMessage(
+                        chatId = updatedChat.id,
+                        position = firstNewPosition + i,
+                        message = message,
+                    ).getOrElse {
+                        showError(
+                            "Failed to save message: ${it.message}",
+                            Severity.CRITICAL
+                        )
+                    }
+                }
+            }
+
+            _state.value = ActiveChatUiState.Idle
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            showError("Failed to save assistant response: ${e.message}", Severity.CRITICAL)
+        }
+    }
+
+    fun onCancel() {
+        val current = _state.value
+        if (current is ActiveChatUiState.WaitingResponse || current is ActiveChatUiState.DisplayingResponse) {
+            _state.value = ActiveChatUiState.Idle
+        }
+    }
+
+    fun onDismissError() {
+        _state.update { if (it is ActiveChatUiState.Error) ActiveChatUiState.Idle else it }
+    }
+
+    fun onCameraClick() {
+        TODO("Implement camera click: transition to CameraCapture")
+    }
+
+    fun getChatPaged(pageSize: Int): Flow<List<Chat>> =
+        repository.getChatsPagedFlow(page = 0, pageSize = pageSize)
+
+
+    private fun showError(message: String, severity: Severity = Severity.CRITICAL) {
+        _state.value = ActiveChatUiState.Error(message, severity)
+    }
+
+    companion object {
+        fun factory(
+            activeChatId: Int?,
+            chatRepository: ChatRepository,
+            credentialsRepository: CredentialsRepository? = null,
+            clientFactory: LLMClientFactory = ::createProviderClient,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                ActiveChatViewModel(
+                    activeChatId = activeChatId,
+                    repository = chatRepository,
+                    credentialsRepository = credentialsRepository,
+                    clientFactory = clientFactory,
+                )
+            }
+        }
+    }
+}

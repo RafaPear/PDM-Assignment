@@ -16,15 +16,36 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
+import pt.isel.pdm.core.llm.LLMClient.Companion.MAX_PARALLEL_PROBES
 import pt.isel.pdm.utils.Either
 import pt.isel.pdm.utils.failure
 import pt.isel.pdm.utils.onFailure
 import pt.isel.pdm.utils.success
 import java.io.IOException
+
+
+fun JsonElement.findMessage(): String? {
+    return when (this) {
+        is JsonObject -> {
+            this["message"]?.jsonPrimitive?.contentOrNull
+                ?: values.firstNotNullOfOrNull { it.findMessage() }
+        }
+
+        is JsonArray ->
+            firstNotNullOfOrNull { it.findMessage() }
+
+        else -> null
+    }
+}
 
 /**
  * Represents a client for interacting with a Large Language Model (LLM) provider.
@@ -125,8 +146,10 @@ abstract class LLMClient(
             in 500..599 ->
                 failure(LLMError.ProviderUnavailable)
 
-            else ->
-                failure(LLMError.ProviderRejected(response.status.value, response.body()))
+            else -> {
+                val message = response.body<JsonElement>().findMessage() ?: "Unknown error"
+                failure(LLMError.ProviderRejected(response.status.value, message))
+            }
         }
     }
 
@@ -167,7 +190,10 @@ abstract class LLMClient(
         when (val result = handleSendMessage(model, Message.MessageUser("Reply OK", 0))) {
             is Either.Success -> {
                 val valid = result.value.content.isNotBlank()
-                if (!valid) log.warn("Model test returned an empty answer for '{}'", model.displayName)
+                if (!valid) log.warn(
+                    "Model test returned an empty answer for '{}'",
+                    model.displayName
+                )
                 valid
             }
 

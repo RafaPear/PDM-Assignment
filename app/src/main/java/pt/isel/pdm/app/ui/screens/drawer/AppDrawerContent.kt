@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -157,17 +157,20 @@ fun AppDrawerContent(
             modifier = Modifier
                 .fillMaxHeight()
                 .padding(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             DrawerHeader()
 
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+            NewChatButton(
+                onClick = onNewChat,
+                modifier = newChatButtonModifier.testTag(AppDrawerTestTags.NEW_CHAT_BUTTON),
+            )
 
             ProviderSelectorSection(
                 selectedProvider = modelSelection.selectedProvider,
                 onSelectProvider = modelSelection.onSelectProvider,
             )
-
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
             ModelSelectorSection(
                 availableModels = modelSelection.availableModels,
@@ -176,16 +179,11 @@ fun AppDrawerContent(
                 onSelectModel = modelSelection.onSelectModel,
             )
 
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-
-            NewChatButton(
-                onClick = onNewChat,
-                modifier = newChatButtonModifier.testTag(AppDrawerTestTags.NEW_CHAT_BUTTON),
-            )
-
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
-
             RecentChatsHeader()
+
+            HorizontalDivider(
+                color = AppDrawerColors.divider(),
+            )
 
             RecentChatsList(
                 chats = chats,
@@ -215,7 +213,7 @@ private fun ProviderSelectorSection(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val providers = LLMProvider.values().filter { it != LLMProvider.EMPTY }
+    val providers = LLMProvider.entries.filter { it != LLMProvider.EMPTY }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -478,10 +476,13 @@ private fun RecentChatsHeader(
         text = stringResource(R.string.recent_chats),
         style = MaterialTheme.typography.labelMedium,
         color = AppDrawerColors.sectionHeader(),
-        modifier = modifier.padding(
-            horizontal = MaterialTheme.spacing.small,
-            vertical = MaterialTheme.spacing.extraSmall,
-        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = MaterialTheme.spacing.small,
+            ),
+        textAlign = TextAlign.Start,
+
     )
 }
 

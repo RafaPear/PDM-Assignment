@@ -24,7 +24,7 @@ import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import pt.isel.pdm.app.ui.screens.about.AboutScreen
 import pt.isel.pdm.app.ui.screens.activechat.ActiveChatScreen
-import pt.isel.pdm.app.ui.screens.activechat.ActiveChatViewModel
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatViewModel
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryScreen
 import pt.isel.pdm.app.ui.screens.chathistory.ChatHistoryViewModel
 import pt.isel.pdm.app.ui.screens.settings.SettingsScreen

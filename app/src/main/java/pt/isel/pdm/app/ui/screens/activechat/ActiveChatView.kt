@@ -32,6 +32,7 @@ import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
 import pt.isel.pdm.app.ui.screens.activechat.utils.LoadingMessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.utils.MessageBubble
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatUiState
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
