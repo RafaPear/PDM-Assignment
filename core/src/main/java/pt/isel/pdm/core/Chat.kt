@@ -32,18 +32,33 @@ typealias ChatResult = Either<ChatError, Chat>
 
 // @ConsistentCopyVisibility makes the generated copy() (and componentN) follow the
 // visibility of the constructor
-@ConsistentCopyVisibility
-data class Chat private constructor(
+data class Chat(
     val id: Int,
     val title: String,
-    private val messages: List<Message> = emptyList(),
+    val messages: List<Message> = emptyList(),
 ) : Iterable<Message> {
-
-    // Public constructor: the only way to create a chat from outside, always empty (so always valid).
-    constructor(id: Int, title: String) : this(id, title, emptyList())
-
     val size: Int
         get() = messages.size
+
+    init {
+        if (messages.isNotEmpty()) {
+            messages.reduce { message1, message2 ->
+                if (message1 is Message.MessageUser) {
+                    require(message2 is Message.MessageAssistant) {
+                        "Messages must alternate by sender"
+                    }
+                } else require(message2 is Message.MessageUser) {
+                    "Messages must alternate by sender"
+                }
+
+                require(message1.chatId == id) {
+                    "Messages must belong to the chat"
+                }
+
+                message2 // return the second message for the next iteration
+            }
+        }
+    }
 
     /**
      * Appends a user message to the end of this chat.

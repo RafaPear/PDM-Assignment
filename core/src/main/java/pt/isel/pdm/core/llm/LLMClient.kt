@@ -5,14 +5,17 @@ import io.ktor.client.call.body
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import pt.isel.pdm.core.Chat
@@ -20,7 +23,6 @@ import pt.isel.pdm.core.Message
 import pt.isel.pdm.utils.Either
 import pt.isel.pdm.utils.failure
 import pt.isel.pdm.utils.onFailure
-import pt.isel.pdm.utils.onSuccess
 import pt.isel.pdm.utils.success
 import java.io.IOException
 
@@ -32,6 +34,7 @@ abstract class LLMClient(
 ) {
     protected abstract val restClient: HttpClient
     private val modelCache: LLMModelCache = LLMModelCache()
+    private val modelsLock = Mutex()
 
     init {
         log.info("LLMClient initialized for provider: $provider")
@@ -92,6 +95,9 @@ abstract class LLMClient(
     /**
      * Executes a request with the HTTP client and maps provider errors to domain errors.
      *
+     * Timeouts ([io.ktor.client.plugins.HttpRequestTimeoutException]) are [IOException]s and are
+     * therefore mapped to [LLMError.ProviderUnavailable].
+     *
      * @param T The type of the expected response body.
      * @param block The block of code to execute with the HTTP client.
      * @return Either a successful result of type T or an LLMError.
@@ -120,39 +126,56 @@ abstract class LLMClient(
                 failure(LLMError.ProviderUnavailable)
 
             else ->
-                failure(LLMError.ProviderRejected(response.status.value))
+                failure(LLMError.ProviderRejected(response.status.value, response.body()))
         }
     }
 
     /**
-     * Retrieves a list of available LLM models from the provider.
+     * Retrieves the list of available LLM models from the provider.
+     *
+     * Candidate models are probed in parallel (bounded by [MAX_PARALLEL_PROBES]) with a real
+     * completion request. Only models that return a non-blank answer are kept; any failure
+     * (rejection, timeout, overload) or empty answer discards the model.
      *
      * @return A result containing either a list of LLM models or an error.
      */
-    private val modelsLock = Mutex()
-
     suspend fun getModels(): LLMResult<List<LLMModel>> = modelsLock.withLock {
         if (isCacheValid()) return@withLock success(getCacheModels())
 
-        val models = handleGetModels()
+        val candidates = handleGetModels()
             .onFailure { return@withLock failure(it) }
             .toList()
 
-        val validModels = models.asFlow()
-            .mapNotNull { model -> if (testModel(model)) model else null }
-            .toList()
+        val validModels = probeModels(candidates)
 
         setCacheModels(validModels)
         success(validModels)
     }
 
+    /** Probes all [candidates] concurrently and keeps only those that return a usable answer. */
+    private suspend fun probeModels(candidates: List<LLMModel>): List<LLMModel> = coroutineScope {
+        val semaphore = Semaphore(MAX_PARALLEL_PROBES)
+        candidates
+            .map { model -> async { semaphore.withPermit { model to testModel(model) } } }
+            .awaitAll()
+            .filter { (_, valid) -> valid }
+            .map { (model, _) -> model }
+    }
+
+    /** Sends a small prompt to verify that [model] can return usable text. */
     private suspend fun testModel(model: LLMModel): Boolean =
-        handleSendMessage(model, Message.MessageUser("Reply OK", 0))
-            .onSuccess { it.content.isNotBlank() }
-            .onFailure {
-                log.warn("Model test failed for '{}': {}", model.displayName, it)
+        when (val result = handleSendMessage(model, Message.MessageUser("Reply OK", 0))) {
+            is Either.Success -> {
+                val valid = result.value.content.isNotBlank()
+                if (!valid) log.warn("Model test returned an empty answer for '{}'", model.displayName)
+                valid
+            }
+
+            is Either.Failure -> {
+                log.warn("Model test failed for '{}': {}", model.displayName, result.value)
                 false
             }
+        }
 
     /**
      * Handles the retrieval of available LLM models from the provider.
@@ -180,7 +203,7 @@ abstract class LLMClient(
      */
     protected abstract suspend fun handleSendMessage(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat? = null,
     ): LLMResult<Message>
 
@@ -194,7 +217,7 @@ abstract class LLMClient(
      */
     suspend fun sendMessage(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat? = null,
     ): LLMResult<Message> {
         isModelValid(llmModel).onFailure { return failure(it) }
@@ -222,7 +245,7 @@ abstract class LLMClient(
      */
     suspend fun sendMessage(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Message,
     ): LLMResult<Message> {
         return sendMessage(llmModel, prompt, listOf(context))
@@ -238,7 +261,7 @@ abstract class LLMClient(
      */
     suspend fun sendMessage(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: List<Message>,
     ): LLMResult<Message> {
         val newContext = Chat.restore(prompt.chatId, "", context.map { it.content })
@@ -257,7 +280,7 @@ abstract class LLMClient(
      */
     protected abstract fun handleSendMessageStreaming(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat? = null,
     ): Flow<LLMResult<String>>
 
@@ -271,7 +294,7 @@ abstract class LLMClient(
      */
     fun sendMessageStreaming(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat? = null,
     ): Flow<LLMResult<String>> = flow {
         when (val validity = isModelValid(llmModel)) {
@@ -297,7 +320,7 @@ abstract class LLMClient(
      */
     fun sendMessageStreaming(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: List<Message>,
     ): Flow<LLMResult<String>> = flow {
         when (val restored = Chat.restore(prompt.chatId, "", context.map { it.content })) {
@@ -313,5 +336,8 @@ abstract class LLMClient(
 
     companion object {
         val log: Logger = LoggerFactory.getLogger(LLMClient::class.java)
+
+        /** Max number of model probes in flight at the same time. */
+        private const val MAX_PARALLEL_PROBES = 3
     }
 }

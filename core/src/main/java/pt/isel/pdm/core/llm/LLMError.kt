@@ -63,7 +63,7 @@ sealed interface LLMError {
      *
      * Fault: PROVIDER
      */
-    data class ProviderRejected(val status: Int) : LLMError
+    data class ProviderRejected(val status: Int, val message: String) : LLMError
 
     /**
      * Represents an empty response error that occurred when interacting with a LLM provider.

@@ -166,11 +166,11 @@ class ActiveChatViewModelTest {
         )
 
         advanceUntilIdle()
-        viewModel.onSelectProvider(LLMProvider.OPENAI)
+        viewModel.onSelectProvider(LLMProvider.GEMINI)
         advanceUntilIdle()
 
-        assertEquals(LLMProvider.OPENAI, viewModel.selectedProvider.value)
-        assertEquals("OPENAI", credentialsRepository.getSelectedProvider())
+        assertEquals(LLMProvider.GEMINI, viewModel.selectedProvider.value)
+        assertEquals("GEMINI", credentialsRepository.getSelectedProvider())
         assertTrue(viewModel.availableModels.value.isEmpty())
     }
 
@@ -198,13 +198,13 @@ private class TestGeminiClient : LLMClient(LLMProvider.GEMINI) {
 
     override suspend fun handleSendMessage(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat?,
     ): LLMResult<Message> = LLMDomain.buildAssistantMessage(prompt, "Test response")
 
     override fun handleSendMessageStreaming(
         llmModel: LLMModel,
-        prompt: Message,
+        prompt: Message.MessageUser,
         context: Chat?,
     ): Flow<LLMResult<String>> = flowOf(success("Assistant response"))
 }
