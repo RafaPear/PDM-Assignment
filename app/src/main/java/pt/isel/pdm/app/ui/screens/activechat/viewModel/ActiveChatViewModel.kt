@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pt.isel.pdm.app.adapters.fakes.FakeModelRepository
 import pt.isel.pdm.app.ui.screens.BasicViewModel
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.ActiveModelContext
@@ -30,12 +31,14 @@ import pt.isel.pdm.core.llm.LLMProvider
 import pt.isel.pdm.core.llm.LLMResult
 import pt.isel.pdm.core.repository.ChatRepository
 import pt.isel.pdm.core.repository.CredentialsRepository
+import pt.isel.pdm.core.repository.ModelRepository
 import pt.isel.pdm.utils.onFailure
 
 class ActiveChatViewModel private constructor(
     activeChatId: Int?,
     private val repository: ChatRepository,
     credentialsRepository: CredentialsRepository?,
+    modelRepository: ModelRepository,
     clientFactory: LLMClientFactory,
 ) : BasicViewModel() {
 
@@ -51,6 +54,7 @@ class ActiveChatViewModel private constructor(
     private val modelSelector = ModelSelector(
         scope = viewModelScope,
         credentialsRepository = credentialsRepository,
+        modelRepository = modelRepository,
         clientFactory = clientFactory,
         onError = ::showError,
     )
@@ -72,15 +76,16 @@ class ActiveChatViewModel private constructor(
                 },
                 onSuccess = { loaded -> chat = loaded },
             )
-            // avoid reset error state
             _state.update { if (it is ActiveChatUiState.Loading) ActiveChatUiState.Idle else it }
         }
     }
+
 
     fun onSelectModel(model: LLMModel) = modelSelector.selectModel(model)
 
     fun onSelectProvider(provider: LLMProvider) = modelSelector.selectProvider(provider)
 
+    fun onRefreshModels() = modelSelector.refreshModels()
 
     fun onSendMessage(messageText: String) {
         if (messageText.isBlank() || _state.value !is ActiveChatUiState.Idle) return
@@ -102,7 +107,6 @@ class ActiveChatViewModel private constructor(
             response = streamResponse(client, model, userMessage, chat)
         )
     }
-
 
     private fun streamResponse(
         client: LLMClient,
@@ -126,12 +130,19 @@ class ActiveChatViewModel private constructor(
         userMessage: MessageUser,
         previousChat: Chat,
     ) {
-        if (cause is CancellationException) return // cancelamento não é erro
+        if (cause is CancellationException) return
+
         if (cause != null) {
-            showError("Error while receiving response: ${cause.message}", Severity.CRITICAL)
+            showError("Error while receiving response: ${cause.message}")
+            modelSelector.refreshModels()
             return
         }
-        accumulator.error?.let { showError(it.toErrorMessage()); return }
+
+        accumulator.error?.let {
+            showError(it.toErrorMessage())
+            modelSelector.refreshModels()
+            return
+        }
         if (accumulator.isEmpty) {
             showError(LLMError.EmptyResponse.toErrorMessage())
             return
@@ -162,19 +173,14 @@ class ActiveChatViewModel private constructor(
             if (previousChat.size == 0) {
                 repository.saveChat(updatedChat).getOrElse { throw it }
             } else {
+                // Guarda as DUAS mensagens novas (utilizador + assistente).
                 val firstNewPosition = updatedChat.size - 2
                 updatedChat.toList().takeLast(2).forEachIndexed { i, message ->
-                    println("Save: $message")
                     repository.saveMessage(
                         chatId = updatedChat.id,
                         position = firstNewPosition + i,
                         message = message,
-                    ).getOrElse {
-                        showError(
-                            "Failed to save message: ${it.message}",
-                            Severity.CRITICAL
-                        )
-                    }
+                    ).getOrElse { throw it }
                 }
             }
 
@@ -182,7 +188,7 @@ class ActiveChatViewModel private constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            showError("Failed to save assistant response: ${e.message}", Severity.CRITICAL)
+            showError("Failed to save assistant response: ${e.message}")
         }
     }
 
@@ -214,6 +220,7 @@ class ActiveChatViewModel private constructor(
             activeChatId: Int?,
             chatRepository: ChatRepository,
             credentialsRepository: CredentialsRepository? = null,
+            modelRepository: ModelRepository = FakeModelRepository(),
             clientFactory: LLMClientFactory = ::createProviderClient,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -221,6 +228,7 @@ class ActiveChatViewModel private constructor(
                     activeChatId = activeChatId,
                     repository = chatRepository,
                     credentialsRepository = credentialsRepository,
+                    modelRepository = modelRepository,
                     clientFactory = clientFactory,
                 )
             }

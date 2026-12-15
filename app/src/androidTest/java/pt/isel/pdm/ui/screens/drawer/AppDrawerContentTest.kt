@@ -38,6 +38,7 @@ class AppDrawerContentTest {
         availableModels: List<LLMModel> = emptyList(),
         isFetchingModels: Boolean = false,
         onSelectModel: (LLMModel) -> Unit = {},
+        onRefreshModels: () -> Unit = {},
     ) {
         composeTestRule.setContent {
             PDMAssignmentTheme {
@@ -55,6 +56,7 @@ class AppDrawerContentTest {
                         availableModels = availableModels,
                         isFetchingModels = isFetchingModels,
                         onSelectModel = onSelectModel,
+                        onRefreshModels = onRefreshModels,
                     ),
                 )
             }
@@ -177,5 +179,20 @@ class AppDrawerContentTest {
             AppDrawerTestTags.MODELS_LOADING_INDICATOR,
         ).assertIsDisplayed()
         composeTestRule.onNodeWithText("Fetching models…").assertIsDisplayed()
+    }
+
+    @Test
+    fun refresh_button_is_displayed_when_no_models_available_and_triggers_callback() {
+        var refreshClicked = false
+        setDrawerContent(
+            availableModels = emptyList(),
+            isFetchingModels = false,
+            onRefreshModels = { refreshClicked = true },
+        )
+
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.REFRESH_MODELS_BUTTON).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(AppDrawerTestTags.REFRESH_MODELS_BUTTON).performClick()
+
+        assertTrue(refreshClicked)
     }
 }

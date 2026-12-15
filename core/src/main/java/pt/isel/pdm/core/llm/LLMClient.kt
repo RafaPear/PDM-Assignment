@@ -162,8 +162,8 @@ abstract class LLMClient(
      *
      * @return A result containing either a list of LLM models or an error.
      */
-    suspend fun getModels(): LLMResult<List<LLMModel>> = modelsLock.withLock {
-        if (isCacheValid()) return@withLock success(getCacheModels())
+    suspend fun getModels(force: Boolean = false): LLMResult<List<LLMModel>> = modelsLock.withLock {
+        if (isCacheValid() && !force) return@withLock success(getCacheModels())
 
         val candidates = handleGetModels()
             .onFailure { return@withLock failure(it) }

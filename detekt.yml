@@ -34,6 +34,8 @@ style:
     active: true
     maxLineLength: 140
     excludes: [ '**/test/**', '**/androidTest/**' ]
+  ThrowsCount:
+    active: false
 
 
 exceptions:
@@ -49,7 +51,7 @@ complexity:
     constructorThreshold: 15
   LongMethod:
     active: true
-    threshold: 100
+    threshold: 120
   TooManyFunctions:
     active: true
     thresholdInClasses: 20

@@ -1,4 +1,4 @@
-package pt.isel.pdm.repository
+package pt.isel.pdm.repository.chat
 
 import android.content.Context
 import androidx.room.Room

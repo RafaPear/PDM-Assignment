@@ -1,11 +1,20 @@
 package pt.isel.pdm.app.ui.screens.activechat.viewModel.models
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.toErrorMessage
@@ -13,32 +22,64 @@ import pt.isel.pdm.core.llm.LLMClient
 import pt.isel.pdm.core.llm.LLMModel
 import pt.isel.pdm.core.llm.LLMProvider
 import pt.isel.pdm.core.repository.CredentialsRepository
+import pt.isel.pdm.core.repository.ModelRepository
 import pt.isel.pdm.utils.Either
 
+/**
+ * Models are managed by [ModelRepository]: the UI only observes [availableModels] and [context].
+ * Models are fetched from the client only when the repository is empty or when an explicit
+ * refresh is requested (e.g. after an error). When new models are stored in the repository,
+ * [availableModels] and [context] are updated automatically.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class ModelSelector(
     private val scope: CoroutineScope,
     private val credentialsRepository: CredentialsRepository?,
+    private val modelRepository: ModelRepository,
     private val clientFactory: LLMClientFactory,
     private val onError: (message: String, severity: Severity) -> Unit,
 ) {
+    private val currentProvider = MutableStateFlow<LLMProvider?>(null)
+    private val selectedModelName = MutableStateFlow<String?>(null)
+    private val client = MutableStateFlow<LLMClient?>(null)
     private var loadJob: Job? = null
 
     private val _isFetching = MutableStateFlow(false)
     val isFetching: StateFlow<Boolean> = _isFetching.asStateFlow()
 
-    private val _availableModels = MutableStateFlow<List<LLMModel>>(emptyList())
-    val availableModels: StateFlow<List<LLMModel>> = _availableModels.asStateFlow()
+    val availableModels: StateFlow<List<LLMModel>> = currentProvider
+        .filterNotNull()
+        .flatMapLatest { provider ->
+            modelRepository.observeModels(provider).onStart { emit(emptyList()) }
+        }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    private val _context = MutableStateFlow(ActiveModelContext())
-    val context: StateFlow<ActiveModelContext> = _context.asStateFlow()
+    val context: StateFlow<ActiveModelContext> =
+        combine(
+            currentProvider,
+            availableModels,
+            selectedModelName,
+            client
+        ) { provider, models, name, client ->
+            val ofProvider = models.filter { it.provider == provider }
+            ActiveModelContext(
+                model = ofProvider.firstOrNull { it.name == name } ?: ofProvider.firstOrNull(),
+                provider = provider,
+                client = client,
+            )
+        }.stateIn(scope, SharingStarted.Eagerly, ActiveModelContext())
 
 
     fun loadInitial() {
-        scope.launch { load(resolveProvider()) }
+        scope.launch { load(resolveProvider(), force = false) }
+    }
+
+    fun refreshModels() {
+        load(currentProvider.value ?: LLMProvider.default, force = true)
     }
 
     fun selectProvider(provider: LLMProvider) {
-        if (provider == LLMProvider.EMPTY || provider == _context.value.provider) return
+        if (provider == LLMProvider.EMPTY || provider == currentProvider.value) return
 
         scope.launch {
             catching(
@@ -49,15 +90,14 @@ internal class ModelSelector(
                     )
                 }
             ) { credentialsRepository?.setSelectedProvider(provider.name) }
-            load(provider)
+            load(provider, force = false)
         }
     }
 
     fun selectModel(model: LLMModel) {
-        val current = _context.value
-        if (model == current.model || model.provider != current.provider) return
+        if (model == context.value.model || model.provider != currentProvider.value) return
 
-        _context.value = current.copy(model = model)
+        selectedModelName.value = model.name
 
         scope.launch {
             catching(
@@ -92,75 +132,74 @@ internal class ModelSelector(
         }
     }
 
-    private fun load(provider: LLMProvider) {
+    /**
+     * Fetches models only if none are available or if forced.
+     */
+    private fun load(provider: LLMProvider, force: Boolean) {
         val previous = loadJob
         loadJob = scope.launch {
             previous?.cancelAndJoin()
-            fetchModels(provider)
-        }
-    }
 
-    private suspend fun fetchModels(provider: LLMProvider) {
-        if (provider !in LLMProvider.available) {
-            onError("${provider.simpleName} is not implemented yet.", Severity.WARNING)
-            return
-        }
+            if (provider !in LLMProvider.available) {
+                onError("${provider.simpleName} is not implemented yet.", Severity.WARNING)
+                return@launch
+            }
 
-        _availableModels.value = emptyList()
-        _context.value = ActiveModelContext(provider = provider)
+            client.value = null
+            currentProvider.value = provider
+            selectedModelName.value =
+                catching(onError = { null }) { credentialsRepository?.getSelectedModel() }
 
-        _isFetching.value = true
-        try {
             val apiKey = getApiKey()
             if (apiKey.isNullOrBlank()) {
                 onError("No API key available.", Severity.WARNING)
-                return
+                return@launch
             }
 
-            val savedModelName = catching(
-                onError = { e ->
-                    onError(
-                        "Error occurred while fetching selected model: ${e.message}",
-                        Severity.WARNING
-                    )
-                    return
-                }
-            ) { credentialsRepository?.getSelectedModel() }
+            val newClient = clientFactory(provider, apiKey)
+            client.value = newClient
 
-            val client = clientFactory(provider, apiKey)
-            when (val result = client.getModels()) {
-                is Either.Success -> applyModels(client, result.value, savedModelName, provider)
-                is Either.Failure -> onError(
+            if (force || modelRepository.observeModels(provider).first().isEmpty()) {
+                println("FETCHHHH")
+                fetchModels(provider, newClient, force)
+            }
+        }
+    }
+
+    private suspend fun fetchModels(provider: LLMProvider, client: LLMClient, force: Boolean) {
+        _isFetching.value = true
+        try {
+            when (val result = client.getModels(force)) {
+                is Either.Success ->
+                    if (result.value.isEmpty()) {
+                        fail(
+                            provider,
+                            "No models available for ${provider.simpleName} and key, " +
+                                    "please check if the key is correct",
+                            Severity.WARNING,
+                        )
+                    } else {
+                        modelRepository.setModels(provider, result.value)
+                    }
+
+                is Either.Failure -> fail(
+                    provider,
                     "Error occurred while fetching models: ${result.value.toErrorMessage()}",
                     Severity.WARNING,
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            onError("Unexpected error occurred: ${e.message}", Severity.CRITICAL)
+            fail(provider, "Unexpected error occurred: ${e.message}", Severity.CRITICAL)
         } finally {
             _isFetching.value = false
         }
     }
 
-    private fun applyModels(
-        client: LLMClient,
-        models: List<LLMModel>,
-        savedModelName: String?,
-        provider: LLMProvider,
-    ) {
-        if (models.isEmpty()) {
-            onError(
-                "No models available for ${provider.simpleName} and key, " +
-                        "please check if the key is correct",
-                Severity.WARNING,
-            )
-            return
-        }
-        _availableModels.value = models
-        _context.value = ActiveModelContext(
-            model = models.firstOrNull { it.name == savedModelName } ?: models.first(),
-            client = client,
-        )
+    private suspend fun fail(provider: LLMProvider, message: String, severity: Severity) {
+        modelRepository.clearModels(provider)
+        onError(message, severity)
     }
 
     private suspend fun getApiKey(): String? = catching(

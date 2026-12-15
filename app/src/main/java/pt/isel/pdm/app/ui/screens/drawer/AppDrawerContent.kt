@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.Button
@@ -73,6 +74,7 @@ object AppDrawerTestTags {
     const val MODEL_SELECTOR = "app_drawer_model_selector"
     const val MODELS_LOADING = "app_drawer_models_loading"
     const val MODELS_LOADING_INDICATOR = "app_drawer_models_loading_indicator"
+    const val REFRESH_MODELS_BUTTON = "app_drawer_refresh_models_button"
     fun providerOption(provider: LLMProvider) = "app_drawer_provider_option_${provider.name}"
     fun modelOption(name: String) = "app_drawer_model_option_$name"
     fun recentChat(id: Int) = "app_drawer_recent_chat_$id"
@@ -132,6 +134,7 @@ data class DrawerModelSelection(
     val onSelectModel: (LLMModel) -> Unit = {},
     val selectedProvider: LLMProvider = LLMProvider.GEMINI,
     val onSelectProvider: (LLMProvider) -> Unit = {},
+    val onRefreshModels: () -> Unit = {},
 )
 
 @Composable
@@ -177,6 +180,7 @@ fun AppDrawerContent(
                 isFetchingModels = modelSelection.isFetchingModels,
                 selectedModel = modelSelection.selectedModel,
                 onSelectModel = modelSelection.onSelectModel,
+                onRefreshModels = modelSelection.onRefreshModels,
             )
 
             RecentChatsHeader()
@@ -336,6 +340,7 @@ private fun ModelSelectorSection(
     isFetchingModels: Boolean,
     selectedModel: LLMModel?,
     onSelectModel: (LLMModel) -> Unit,
+    onRefreshModels: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -376,15 +381,33 @@ private fun ModelSelectorSection(
                 )
             }
         } else if (availableModels.isEmpty()) {
-            Text(
-                text = stringResource(R.string.no_models_available),
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppDrawerColors.sectionHeader(),
-                modifier = Modifier.padding(
-                    horizontal = MaterialTheme.spacing.small,
-                    vertical = MaterialTheme.spacing.extraSmall,
-                ),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = MaterialTheme.spacing.small,
+                        vertical = MaterialTheme.spacing.extraSmall,
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.no_models_available),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppDrawerColors.sectionHeader(),
+                    modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.IconButton(
+                    onClick = onRefreshModels,
+                    modifier = Modifier.testTag(AppDrawerTestTags.REFRESH_MODELS_BUTTON),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.refresh_models),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         } else {
             Box(modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(

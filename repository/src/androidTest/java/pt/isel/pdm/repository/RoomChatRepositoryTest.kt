@@ -13,6 +13,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.repository.chat.ChatDatabase
+import pt.isel.pdm.repository.chat.RoomChatRepository
 import pt.isel.pdm.utils.Either
 
 @RunWith(AndroidJUnit4::class)

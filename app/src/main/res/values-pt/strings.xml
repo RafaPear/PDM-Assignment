@@ -23,6 +23,7 @@
     <string name="provider_not_implemented">Ainda não implementado</string>
     <string name="no_models_available">Não há modelos disponíveis</string>
     <string name="fetching_models">A obter modelos&#8230;</string>
+    <string name="refresh_models">Atualizar modelos</string>
 
     <!-- Navigation Titles -->
     <string name="active_chat">Chat Ativo</string>

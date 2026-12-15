@@ -1,5 +1,4 @@
-
-package pt.isel.pdm.repository
+package pt.isel.pdm.repository.chat
 
 import androidx.room.Dao
 import androidx.room.Embedded

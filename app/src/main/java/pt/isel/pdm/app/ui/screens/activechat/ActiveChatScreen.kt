@@ -4,7 +4,6 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,12 +35,12 @@ fun ActiveChatScreen(
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
 ) {
-
-    val currentState = viewModel.state.collectAsState().value
-    val availableModels = viewModel.availableModels.collectAsState().value
-    val isFetchingModels = viewModel.isFetchingModels.collectAsState().value
-    val selectedProvider = viewModel.activeModelContext.collectAsState().value.provider
-    val selectedModel = viewModel.activeModelContext.collectAsState().value.model
+    val activeModelContext = viewModel.activeModelContext.collectAsStateWithLifecycle().value
+    val currentState = viewModel.state.collectAsStateWithLifecycle().value
+    val availableModels = viewModel.availableModels.collectAsStateWithLifecycle().value
+    val isFetchingModels = viewModel.isFetchingModels.collectAsStateWithLifecycle().value
+    val selectedProvider = activeModelContext.provider
+    val selectedModel = activeModelContext.model
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val chatsPaged = viewModel.getChatPaged(pageSize = CHAT_HISTORY_PAGE_SIZE)
@@ -61,6 +60,7 @@ fun ActiveChatScreen(
                     selectedModel = selectedModel,
                     onSelectModel = viewModel::onSelectModel,
                     onSelectProvider = viewModel::onSelectProvider,
+                    onRefreshModels = viewModel::onRefreshModels,
                 ),
                 onNavigateToChatHistory = {
                     scope.launch { drawerState.close() }

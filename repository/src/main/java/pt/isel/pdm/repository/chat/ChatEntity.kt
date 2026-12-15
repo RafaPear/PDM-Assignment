@@ -1,4 +1,4 @@
-package pt.isel.pdm.repository
+package pt.isel.pdm.repository.chat
 
 import androidx.room.Entity
 import androidx.room.ForeignKey

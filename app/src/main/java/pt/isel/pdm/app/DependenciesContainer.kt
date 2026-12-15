@@ -8,7 +8,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import pt.isel.pdm.app.adapters.datastore.DataStoreCredentialsRepository
 import pt.isel.pdm.core.repository.ChatRepository
 import pt.isel.pdm.core.repository.CredentialsRepository
-import pt.isel.pdm.repository.RoomChatRepository
+import pt.isel.pdm.repository.chat.RoomChatRepository
 
 interface DependenciesContainer {
     val credentialsRepository: CredentialsRepository
