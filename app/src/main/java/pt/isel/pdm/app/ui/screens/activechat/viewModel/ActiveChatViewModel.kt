@@ -23,6 +23,7 @@ import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.LLMClientFactory
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.ModelSelector
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.models.createProviderClient
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.core.ChatError
 import pt.isel.pdm.core.Message.MessageUser
 import pt.isel.pdm.core.llm.LLMClient
 import pt.isel.pdm.core.llm.LLMError
@@ -267,6 +268,12 @@ class ActiveChatViewModel private constructor(
     fun deleteMessage(message: MessageUser) {
         viewModelScope.launch {
             cancelPendingResponse()
+            if (_state.value is ActiveChatUiState.WaitingResponse ||
+                _state.value is ActiveChatUiState.DisplayingResponse
+            ) {
+                _state.value = ActiveChatUiState.Idle
+                return@launch
+            }
             removeMessageCascade(message)
         }
     }
@@ -289,14 +296,8 @@ class ActiveChatViewModel private constructor(
     private suspend fun removeMessageCascade(message: MessageUser): Boolean {
         val position = chat.messages.indexOf(message)
 
-        if (_state.value is ActiveChatUiState.WaitingResponse ||
-            _state.value is ActiveChatUiState.DisplayingResponse
-        ) {
-            _state.value = ActiveChatUiState.Idle
-            return true
-        }
-
         val updatedChat = chat.removeCascade(message).onFailure {
+            if (it is ChatError.MessageNotFound) return true
             showError(it.message, Severity.WARNING)
             return false
         }
