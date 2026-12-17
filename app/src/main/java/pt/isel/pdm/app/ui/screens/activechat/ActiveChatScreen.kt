@@ -4,10 +4,14 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -35,6 +39,7 @@ fun ActiveChatScreen(
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     val activeModelContext = viewModel.activeModelContext.collectAsStateWithLifecycle().value
     val currentState = viewModel.state.collectAsStateWithLifecycle().value
     val availableModels = viewModel.availableModels.collectAsStateWithLifecycle().value
@@ -45,6 +50,16 @@ fun ActiveChatScreen(
     val scope = rememberCoroutineScope()
     val chatsPaged = viewModel.getChatPaged(pageSize = CHAT_HISTORY_PAGE_SIZE)
         .collectAsStateWithLifecycle(initialValue = emptyList()).value
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onEnsureModelsLoaded()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -101,6 +116,7 @@ fun ActiveChatScreen(
                 viewModel.onSendMessage(text)
             },
             onCancel = viewModel::onCancel,
+            onAnimationComplete = viewModel::onAnimationComplete
         )
     }
 }

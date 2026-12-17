@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,8 +21,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import pt.isel.pdm.R
 import pt.isel.pdm.app.ui.appScaffold.AppScreen
 import pt.isel.pdm.app.ui.screens.AppError
@@ -32,6 +29,7 @@ import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
 import pt.isel.pdm.app.ui.screens.activechat.utils.LoadingMessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.utils.MessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatUiState
+import pt.isel.pdm.app.ui.screens.activechat.viewModel.ResponseAccumulator
 import pt.isel.pdm.app.ui.theme.DynamicColorProvider
 import pt.isel.pdm.app.ui.theme.PDMAssignmentTheme
 import pt.isel.pdm.app.ui.theme.ThemePreviews
@@ -40,7 +38,6 @@ import pt.isel.pdm.app.ui.utils.FadingEdge
 import pt.isel.pdm.app.ui.utils.fadingEdge
 import pt.isel.pdm.core.Chat
 import pt.isel.pdm.core.Message
-import pt.isel.pdm.core.llm.LLMResult
 import pt.isel.pdm.utils.Either
 import pt.isel.pdm.utils.onFailure
 
@@ -86,38 +83,21 @@ fun ActiveChatView(
     onDismissError: () -> Unit = {},
     skeletonCount: Int = 0,
     onNewChat: () -> Unit = {},
+    onAnimationComplete: () -> Unit = {},
     backGroundColor: Color = ActiveChatColors.screenBackground(),
 ) {
-    val isWaitingOrDisplaying =
-        state is ActiveChatUiState.WaitingResponse ||
-                state is ActiveChatUiState.DisplayingResponse
+    val isDisplayingResponse = state is ActiveChatUiState.DisplayingResponse
 
-    val isDisplayingResponse =
-        state is ActiveChatUiState.DisplayingResponse
+    val isWaiting = state is ActiveChatUiState.WaitingResponse
 
-    val userMessage = if (isDisplayingResponse) state.userMessage else null
+    val isWaitingOrDisplaying = isWaiting || isDisplayingResponse
 
-    val responseFlow: Flow<LLMResult<String>>? =
-        (state as? ActiveChatUiState.DisplayingResponse)?.response
+    val userMessage =
+        if (isDisplayingResponse) state.userMessage
+        else if (isWaiting) state.userMessage
+        else null
 
-    // Collect the streaming response and accumulate its chunks.
-    val streamedResponse = produceState(
-        initialValue = "",
-        key1 = responseFlow,
-    ) {
-        value = ""
-        responseFlow?.collect { result ->
-            when (result) {
-                is Either.Success -> {
-                    value += result.value
-                }
-
-                is Either.Failure -> {
-                    // The ViewModel handles the error and state transition.
-                }
-            }
-        }
-    }.value
+    val streamedResponse = (state as? ActiveChatUiState.DisplayingResponse)?.response ?: ""
 
     AppScreen(
         modifier = modifier.testTag(ActiveChatTestTags.SCREEN_CONTENT),
@@ -167,10 +147,12 @@ fun ActiveChatView(
                     modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
                     userMessage = null,
                     chat = null,
-                    isDisplayingResponse = false,
+                    isWaiting = isWaiting,
+                    isDisplaying = isDisplayingResponse,
                     streamedResponse = "",
                     innerPadding = innerPadding,
                     skeletonCount = count,
+                    onAnimationComplete = {}
                 )
             }
 
@@ -179,9 +161,11 @@ fun ActiveChatView(
                     modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
                     userMessage = userMessage,
                     chat = chat,
-                    isDisplayingResponse = isDisplayingResponse,
+                    isWaiting = isWaiting,
+                    isDisplaying = isDisplayingResponse,
                     streamedResponse = streamedResponse,
                     innerPadding = innerPadding,
+                    onAnimationComplete = onAnimationComplete
                 )
             }
         }
@@ -198,18 +182,21 @@ fun ActiveChatView(
 private fun ActiveChatMessageList(
     chat: Chat?,
     userMessage: Message.MessageUser?,
-    isDisplayingResponse: Boolean,
+    isDisplaying: Boolean,
+    isWaiting: Boolean,
     streamedResponse: String,
     innerPadding: PaddingValues,
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
+    onAnimationComplete: () -> Unit,
 ) {
     val listState = rememberLazyListState()
-    val messages = run {
-        return@run if (chat == null) emptyList<Message.MessageUser>()
-        else if (userMessage == null) chat.toList().reversed()
-        else listOf(userMessage) + chat.toList().reversed()
-    }
+    val messages = buildVisibleMessages(
+        chat = chat,
+        userMessage = userMessage,
+        isDisplaying = isDisplaying,
+        streamedResponse = streamedResponse,
+    )
 
     LazyColumn(
         modifier = modifier
@@ -227,9 +214,9 @@ private fun ActiveChatMessageList(
         reverseLayout = true,
     ) {
         // The first item is displayed at the bottom because reverseLayout is true.
-        if (isDisplayingResponse) {
+        if (isDisplaying || isWaiting) {
             item(key = "streaming_response") {
-                if (streamedResponse.isEmpty()) {
+                if (isWaiting) {
                     LoadingMessageBubble(
                         isUser = false,
                         modifier = Modifier.testTag(
@@ -244,6 +231,7 @@ private fun ActiveChatMessageList(
                         ),
                         isAnimated = true,
                         isUser = false,
+                        onAnimationComplete = onAnimationComplete
                     )
                 }
             }
@@ -264,6 +252,7 @@ private fun ActiveChatMessageList(
                     text = message.content,
                     modifierText = Modifier.testTag(testTag),
                     isUser = message is Message.MessageUser,
+                    onAnimationComplete = {}
                 )
             }
         }
@@ -282,6 +271,36 @@ private fun ActiveChatMessageList(
                 )
             }
         }
+    }
+}
+
+private fun buildVisibleMessages(
+    chat: Chat?,
+    userMessage: Message.MessageUser?,
+    isDisplaying: Boolean,
+    streamedResponse: String,
+): List<Message> {
+    if (chat == null) return emptyList()
+
+    val history = chat.toList().toMutableList()
+    if (isDisplaying && userMessage != null) {
+        if (
+            history.lastOrNull() is Message.MessageAssistant &&
+            history.last().content == streamedResponse
+        ) {
+            history.removeAt(history.lastIndex)
+        }
+        if (
+            history.lastOrNull() is Message.MessageUser &&
+            history.last().content == userMessage.content
+        ) {
+            history.removeAt(history.lastIndex)
+        }
+    }
+
+    return buildList {
+        if (userMessage != null) add(userMessage)
+        addAll(history.asReversed())
     }
 }
 
@@ -365,7 +384,7 @@ private fun ActiveChatViewWaitingResponsePreview(
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
             state = ActiveChatUiState.WaitingResponse(
-                messageSent = dummyUserMessage,
+                userMessage = dummyUserMessage,
             ),
             chat = dummyChat,
             onOpenDrawer = {},
@@ -383,17 +402,16 @@ private fun ActiveChatViewDisplayingResponsePreview(
 ) {
     val dummyChat = createDummyChat()
 
-    val response = flowOf(
-        Either.Success("Sure! "),
-        Either.Success("Jetpack Compose "),
-        Either.Success("is Android's modern toolkit."),
-    )
+    val response = ResponseAccumulator().apply {
+        accept(Either.Success("Sure! Jetpack Compose is Android's modern toolkit."))
+    }
 
     PDMAssignmentTheme(dynamicColor = dynamicColor) {
         ActiveChatView(
             state = ActiveChatUiState.DisplayingResponse(
-                response = response,
-                userMessage = Message.MessageUser("I m from display state", dummyChat.id)
+                response = response.text(),
+                userMessage = Message.MessageUser("I m from display state", dummyChat.id),
+                isDone = true,
             ),
             chat = dummyChat,
             onOpenDrawer = {},

@@ -11,12 +11,12 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -267,7 +267,7 @@ class ActiveChatViewTest {
             PDMAssignmentTheme {
                 ActiveChatView(
                     state = ActiveChatUiState.WaitingResponse(
-                        messageSent = chat.last() as MessageUser,
+                        userMessage = chat.last() as MessageUser,
                     ),
                     chat = chat,
                     onOpenDrawer = {},
@@ -292,7 +292,7 @@ class ActiveChatViewTest {
             PDMAssignmentTheme {
                 ActiveChatView(
                     state = ActiveChatUiState.WaitingResponse(
-                        messageSent = chat.last() as MessageUser,
+                        userMessage = chat.last() as MessageUser,
                     ),
                     chat = chat,
                     onOpenDrawer = {},
@@ -315,7 +315,12 @@ class ActiveChatViewTest {
     fun active_chat_view_animates_last_assistant_message_when_displaying_response() {
         val fullResponse = Either.Success("This is a long animated assistant response message.")
         val chat = createTestChat(
-            history = listOf("User question", fullResponse.value),
+            history = listOf(
+                "Earlier question",
+                "Earlier answer",
+                "Follow-up question",
+                fullResponse.value,
+            ),
         )
 
         composeTestRule.mainClock.autoAdvance = false
@@ -324,8 +329,9 @@ class ActiveChatViewTest {
             PDMAssignmentTheme {
                 ActiveChatView(
                     state = ActiveChatUiState.DisplayingResponse(
-                        response = flowOf(fullResponse),
+                        response = fullResponse.value,
                         userMessage = MessageUser("Follow-up question", chat.id),
+                        isDone = true,
                     ),
                     chat = chat,
                     onOpenDrawer = {},
@@ -363,6 +369,11 @@ class ActiveChatViewTest {
         composeTestRule.waitForIdle()
 
         assistantMessageNode.assertTextEquals(fullResponse.value)
+        assertEquals(
+            "The completed response should appear only in the animated bubble",
+            1,
+            composeTestRule.onAllNodesWithText(fullResponse.value).fetchSemanticsNodes().size,
+        )
     }
 
     @Test

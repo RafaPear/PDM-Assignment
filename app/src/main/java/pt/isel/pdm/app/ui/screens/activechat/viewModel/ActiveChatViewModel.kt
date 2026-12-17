@@ -5,12 +5,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -28,7 +27,6 @@ import pt.isel.pdm.core.llm.LLMClient
 import pt.isel.pdm.core.llm.LLMError
 import pt.isel.pdm.core.llm.LLMModel
 import pt.isel.pdm.core.llm.LLMProvider
-import pt.isel.pdm.core.llm.LLMResult
 import pt.isel.pdm.core.repository.ChatRepository
 import pt.isel.pdm.core.repository.CredentialsRepository
 import pt.isel.pdm.core.repository.ModelRepository
@@ -50,6 +48,8 @@ class ActiveChatViewModel private constructor(
 
     var chat: Chat = Chat.emptyChat()
         private set
+
+    private var responseJob: Job? = null
 
     private val modelSelector = ModelSelector(
         scope = viewModelScope,
@@ -87,6 +87,8 @@ class ActiveChatViewModel private constructor(
 
     fun onRefreshModels() = modelSelector.refreshModels()
 
+    fun onEnsureModelsLoaded() = modelSelector.ensureModelsLoaded()
+
     fun onSendMessage(messageText: String) {
         if (messageText.isBlank() || _state.value !is ActiveChatUiState.Idle) return
 
@@ -102,27 +104,40 @@ class ActiveChatViewModel private constructor(
 
         val userMessage = MessageUser(content = messageText.trimEnd(), chatId = chat.id)
 
-        _state.value = ActiveChatUiState.WaitingResponse(messageSent = userMessage)
-        _state.value = ActiveChatUiState.DisplayingResponse(
-            response = streamResponse(client, model, userMessage, chat),
-            userMessage = userMessage
-        )
+        _state.value = ActiveChatUiState.WaitingResponse(userMessage = userMessage)
+        responseJob = viewModelScope.launch {
+            streamResponse(client, model, userMessage, chat)
+        }
     }
 
-    private fun streamResponse(
+    private suspend fun streamResponse(
         client: LLMClient,
         model: LLMModel,
         userMessage: MessageUser,
         previousChat: Chat,
-    ): Flow<LLMResult<String>> = flow {
+    ) {
         val accumulator = ResponseAccumulator()
-        emitAll(
-            client.sendMessageStreaming(model, userMessage, previousChat)
-                .onEach(accumulator::accept)
-                .onCompletion { cause ->
-                    onStreamCompleted(cause, accumulator, userMessage, previousChat)
+
+        client.sendMessageStreaming(model, userMessage, previousChat)
+            .onEach { result ->
+                accumulator.accept(result)
+                _state.value = ActiveChatUiState.DisplayingResponse(
+                    response = accumulator.text(),
+                    userMessage = userMessage,
+                    isDone = false,
+                )
+            }
+            .onCompletion { cause ->
+                if (cause !is CancellationException && _state.value !is ActiveChatUiState.Error) {
+                    _state.value = ActiveChatUiState.DisplayingResponse(
+                        response = accumulator.text(),
+                        userMessage = userMessage,
+                        isDone = true,
+                    )
                 }
-        )
+                onStreamCompleted(cause, accumulator, userMessage, previousChat)
+            }
+            .collect {}
     }
 
     private suspend fun onStreamCompleted(
@@ -184,8 +199,6 @@ class ActiveChatViewModel private constructor(
                     ).getOrElse { throw it }
                 }
             }
-
-            _state.value = ActiveChatUiState.Idle
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -193,9 +206,16 @@ class ActiveChatViewModel private constructor(
         }
     }
 
+    fun onAnimationComplete() {
+        if (_state.value !is ActiveChatUiState.Error)
+            _state.value = ActiveChatUiState.Idle
+    }
+
     fun onCancel() {
         val current = _state.value
         if (current is ActiveChatUiState.WaitingResponse || current is ActiveChatUiState.DisplayingResponse) {
+            responseJob?.cancel()
+            responseJob = null
             _state.value = ActiveChatUiState.Idle
         }
     }

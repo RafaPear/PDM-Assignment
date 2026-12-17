@@ -4,10 +4,13 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -65,7 +68,7 @@ class ActiveChatViewModelTest {
     }
 
     @Test
-    fun sending_subsequent_message_does_not_re_save_chat_to_repository() = runTest {
+    fun sending_subsequent_message_saves_new_messages_to_repository() = runTest {
         val repository = FakeChatRepository()
 
         val initialChat = Chat(id = 1, title = "Existing Chat")
@@ -85,12 +88,16 @@ class ActiveChatViewModelTest {
 
         assertEquals(4, viewModel.chat.size)
         val savedChat = repository.getChatById(1).getOrNull()
-        assertEquals(2, savedChat?.size)
+        assertEquals(4, savedChat?.size)
     }
 
     @Test
     fun onCancel_returns_to_idle_and_keeps_previous_exchange() = runTest {
-        val viewModel = createViewModel()
+        val repository = FakeChatRepository()
+        val viewModel = createViewModel(
+            repository = repository,
+            client = CancellableStreamingGeminiClient(),
+        )
 
         advanceUntilIdle()
         viewModel.onSendMessage("first")
@@ -100,13 +107,15 @@ class ActiveChatViewModelTest {
         assertEquals(2, viewModel.chat.size)
 
         viewModel.onSendMessage("second")
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(viewModel.state.value is ActiveChatUiState.DisplayingResponse)
 
         viewModel.onCancel()
+        advanceUntilIdle()
 
         assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
         assertEquals(2, viewModel.chat.size)
+        assertEquals(2, repository.getChatById(0).getOrNull()?.size)
     }
 
     @Test
@@ -124,8 +133,9 @@ class ActiveChatViewModelTest {
     @Test
     fun without_api_key_no_fetch_is_made_and_a_warning_is_shown() = runTest {
         val client = CountingGeminiClient()
+        val credentialsRepository = FakeCredentialsRepository()
         val viewModel = createViewModel(
-            credentialsRepository = FakeCredentialsRepository(),
+            credentialsRepository = credentialsRepository,
             client = client,
         )
 
@@ -135,6 +145,26 @@ class ActiveChatViewModelTest {
         assertEquals(Severity.WARNING, error.severity)
         assertEquals(0, client.getModelsCalls)
         assertNull(viewModel.activeModelContext.value.client)
+    }
+
+    @Test
+    fun returning_with_an_api_key_fetches_models_when_none_are_saved() = runTest {
+        val client = CountingGeminiClient()
+        val credentialsRepository = FakeCredentialsRepository()
+        val viewModel = createViewModel(
+            credentialsRepository = credentialsRepository,
+            client = client,
+        )
+
+        advanceUntilIdle()
+        assertEquals(0, client.getModelsCalls)
+
+        credentialsRepository.setApiKey("new-key")
+        viewModel.onEnsureModelsLoaded()
+        advanceUntilIdle()
+
+        assertEquals(1, client.getModelsCalls)
+        assertEquals(listOf("test-model"), viewModel.availableModels.value.map { it.name })
     }
 
     @Test
@@ -290,8 +320,7 @@ class ActiveChatViewModelTest {
         )
 
     private suspend fun ActiveChatViewModel.collectDisplayedResponse() {
-        val displayingResponse = state.value as? ActiveChatUiState.DisplayingResponse ?: return
-        displayingResponse.response.collect { }
+        if (state.value is ActiveChatUiState.DisplayingResponse) onAnimationComplete()
     }
 }
 
@@ -325,5 +354,25 @@ private class CountingGeminiClient(
     override suspend fun handleGetModels(): LLMResult<Flow<LLMModel>> {
         getModelsCalls++
         return super.handleGetModels()
+    }
+}
+
+private class CancellableStreamingGeminiClient : TestGeminiClient() {
+    private var sendCount = 0
+
+    override fun handleSendMessageStreaming(
+        llmModel: LLMModel,
+        prompt: Message.MessageUser,
+        context: Chat?,
+    ): Flow<LLMResult<String>> {
+        sendCount++
+        return if (sendCount == 1) {
+            flowOf(success("Assistant response"))
+        } else {
+            flow {
+                emit(success("Partial response"))
+                awaitCancellation()
+            }
+        }
     }
 }

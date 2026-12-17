@@ -71,11 +71,23 @@ internal class ModelSelector(
 
 
     fun loadInitial() {
-        scope.launch { load(resolveProvider(), force = false) }
+        val previous = loadJob
+        loadJob = scope.launch {
+            previous?.cancelAndJoin()
+            loadModels(resolveProvider(), force = false)
+        }
     }
 
     fun refreshModels() {
         load(currentProvider.value ?: LLMProvider.default, force = true)
+    }
+
+    fun ensureModelsLoaded() {
+        if (
+            loadJob?.isActive == true ||
+            (availableModels.value.isNotEmpty() && client.value != null)
+        ) return
+        load(currentProvider.value ?: LLMProvider.default, force = false)
     }
 
     fun selectProvider(provider: LLMProvider) {
@@ -139,30 +151,32 @@ internal class ModelSelector(
         val previous = loadJob
         loadJob = scope.launch {
             previous?.cancelAndJoin()
+            loadModels(provider, force)
+        }
+    }
 
-            if (provider !in LLMProvider.available) {
-                onError("${provider.simpleName} is not implemented yet.", Severity.WARNING)
-                return@launch
-            }
+    private suspend fun loadModels(provider: LLMProvider, force: Boolean) {
+        if (provider !in LLMProvider.available) {
+            onError("${provider.simpleName} is not implemented yet.", Severity.WARNING)
+            return
+        }
 
-            client.value = null
-            currentProvider.value = provider
-            selectedModelName.value =
-                catching(onError = { null }) { credentialsRepository?.getSelectedModel() }
+        client.value = null
+        currentProvider.value = provider
+        selectedModelName.value =
+            catching(onError = { null }) { credentialsRepository?.getSelectedModel() }
 
-            val apiKey = getApiKey()
-            if (apiKey.isNullOrBlank()) {
-                onError("No API key available.", Severity.WARNING)
-                return@launch
-            }
+        val apiKey = getApiKey()
+        if (apiKey.isNullOrBlank()) {
+            onError("No API key available.", Severity.WARNING)
+            return
+        }
 
-            val newClient = clientFactory(provider, apiKey)
-            client.value = newClient
+        val newClient = clientFactory(provider, apiKey)
+        client.value = newClient
 
-            if (force || modelRepository.observeModels(provider).first().isEmpty()) {
-                println("FETCHHHH")
-                fetchModels(provider, newClient, force)
-            }
+        if (force || modelRepository.observeModels(provider).first().isEmpty()) {
+            fetchModels(provider, newClient, force)
         }
     }
 

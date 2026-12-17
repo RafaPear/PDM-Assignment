@@ -4,7 +4,7 @@ import pt.isel.pdm.core.llm.LLMError
 import pt.isel.pdm.core.llm.LLMResult
 import pt.isel.pdm.utils.Either
 
-internal class ResponseAccumulator {
+class ResponseAccumulator {
     private val text = StringBuilder()
 
     var error: LLMError? = null

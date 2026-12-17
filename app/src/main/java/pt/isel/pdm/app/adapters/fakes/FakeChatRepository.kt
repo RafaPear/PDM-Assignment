@@ -60,11 +60,10 @@ class FakeChatRepository(
             chatIndex == -1 -> Result.failure(NoSuchElementException("Chat $chatId not found"))
             else -> {
                 val chat = chatsList[chatIndex]
-                if (message.chatId != chatId || position !in 0 until chat.size) {
+                if (message.chatId != chatId || position != chat.size) {
                     Result.failure(IllegalArgumentException("Invalid message position or chat"))
                 } else {
-                    val history = chat.map { it.content }.toMutableList()
-                    history[position] = message.content
+                    val history = chat.map { it.content } + message.content
                     when (val updatedChat = Chat.restore(chat.id, chat.title, history)) {
                         is Either.Success -> {
                             chatsList[chatIndex] = updatedChat.value

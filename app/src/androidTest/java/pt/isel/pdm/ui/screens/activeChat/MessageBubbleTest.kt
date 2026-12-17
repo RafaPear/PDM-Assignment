@@ -31,11 +31,13 @@ class MessageBubbleTest {
                     MessageBubble(
                         text = "User question",
                         isUser = true,
+                        onAnimationComplete = {},
                     )
 
                     MessageBubble(
                         text = "Assistant response",
                         isUser = false,
+                        onAnimationComplete = {},
                     )
                 }
             }
@@ -62,11 +64,13 @@ class MessageBubbleTest {
                     MessageBubble(
                         text = message,
                         isUser = true,
+                        onAnimationComplete = {},
                     )
 
                     MessageBubble(
                         text = message,
                         isUser = false,
+                        onAnimationComplete = {},
                     )
                 }
             }
@@ -100,7 +104,7 @@ class MessageBubbleTest {
                     isAnimated = true,
                     onAnimationComplete = {
                         animationCompleted.set(true)
-                    }
+                    },
                 )
             }
         }
@@ -122,6 +126,7 @@ class MessageBubbleTest {
                     text = response,
                     isUser = false,
                     isAnimated = true,
+                    onAnimationComplete = {},
                 )
             }
         }

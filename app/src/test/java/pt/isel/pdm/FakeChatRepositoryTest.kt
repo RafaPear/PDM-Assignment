@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import pt.isel.pdm.app.adapters.fakes.FakeChatRepository
 import pt.isel.pdm.core.Chat
+import pt.isel.pdm.utils.onFailure
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeChatRepositoryTest {
@@ -58,6 +59,36 @@ class FakeChatRepositoryTest {
         repository.saveChat(updatedChat)
         assertEquals("Updated Title", repository.getChatById(1).getOrNull()?.title)
         assertEquals(1, repository.chats.value.size)
+    }
+
+    @Test
+    fun save_message_appends_at_the_next_position() = runTest {
+        val chat = Chat(id = 1, title = "Chat")
+        val repository = FakeChatRepository(initialChats = listOf(chat))
+        val firstExchange = chat.appendUserMessage("Hello").onFailure { error(it.toString()) }
+        val userMessage = firstExchange.last()
+        val assistantMessage = firstExchange.appendAssistantMessage("Hi")
+            .onFailure { error(it.toString()) }
+            .last()
+
+        assertTrue(
+            repository.saveMessage(
+                chatId = 1,
+                position = 0,
+                message = userMessage
+            ).isSuccess
+        )
+        assertTrue(
+            repository.saveMessage(
+                chatId = 1,
+                position = 1,
+                message = assistantMessage
+            ).isSuccess
+        )
+        assertEquals(
+            listOf("Hello", "Hi"),
+            repository.getChatById(1).getOrThrow().map { it.content },
+        )
     }
 
     // TODO need review

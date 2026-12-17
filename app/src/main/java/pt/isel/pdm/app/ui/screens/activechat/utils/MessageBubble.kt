@@ -51,7 +51,7 @@ fun MessageBubble(
     modifier: Modifier = Modifier,
     modifierText: Modifier = Modifier,
     isAnimated: Boolean = false,
-    onAnimationComplete: (() -> Unit)? = null,
+    onAnimationComplete: (() -> Unit),
 ) = if (isUser) {
     MessageBubbleUser(
         modifier = modifier,
@@ -190,14 +190,14 @@ private fun MessageBubblePreview(
             MessageBubble(
                 text = "Hello! Can you help me with Jetpack Compose?",
                 isUser = true,
-            )
+            ) {}
 
             Spacer(Modifier.padding(MaterialTheme.spacing.medium))
 
             MessageBubble(
                 text = "Sure! Jetpack Compose is Android's modern toolkit for building native UI.",
                 isUser = false,
-            )
+            ) {}
         }
     }
 }
