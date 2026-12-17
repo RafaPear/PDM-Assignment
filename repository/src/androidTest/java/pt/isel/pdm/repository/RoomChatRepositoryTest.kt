@@ -67,6 +67,20 @@ class RoomChatRepositoryTest {
         assertTrue(repository.getChatById(3).isFailure)
     }
 
+    @Test
+    fun removingMessagesInCascadeDeletesTheSelectedMessageAndEverythingAfterIt() = runBlocking {
+        val original =
+            chat(10, "Persisted chat", "question", "answer", "next question", "next answer")
+        repository.saveChat(original).getOrThrow()
+
+        repository.removeMessagesCascade(chatId = 10, position = 2).getOrThrow()
+
+        assertEquals(
+            chat(10, "Persisted chat", "question", "answer"),
+            repository.getChatById(10).getOrThrow()
+        )
+    }
+
     private fun chat(id: Int, title: String, vararg messages: String): Chat =
         when (val restored = Chat.restore(id, title, messages.toList())) {
             is Either.Success -> restored.value

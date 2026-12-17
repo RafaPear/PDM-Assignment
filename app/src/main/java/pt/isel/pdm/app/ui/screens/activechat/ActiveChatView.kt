@@ -1,6 +1,7 @@
 package pt.isel.pdm.app.ui.screens.activechat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -14,6 +15,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +31,8 @@ import pt.isel.pdm.app.ui.appScaffold.AppScreen
 import pt.isel.pdm.app.ui.screens.AppError
 import pt.isel.pdm.app.ui.screens.Severity
 import pt.isel.pdm.app.ui.screens.activechat.utils.ChatInputBar
+import pt.isel.pdm.app.ui.screens.activechat.utils.EditingMessageBubble
+import pt.isel.pdm.app.ui.screens.activechat.utils.InteractiveMessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.utils.LoadingMessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.utils.MessageBubble
 import pt.isel.pdm.app.ui.screens.activechat.viewModel.ActiveChatUiState
@@ -66,18 +73,14 @@ object ActiveChatColors {
     fun newChatButton() = MaterialTheme.colorScheme.primary
 }
 
-/**
- * Main view component for the active chat screen.
- *
- * Collects the LLM response Flow and displays each emitted chunk
- * immediately, without waiting for the complete response.
- */
 @Composable
 fun ActiveChatView(
     state: ActiveChatUiState,
     chat: Chat,
     onOpenDrawer: () -> Unit,
     onSendMessage: (String) -> Unit,
+    editMessage: (Message.MessageUser, String) -> Unit,
+    deleteMessage: (Message.MessageUser) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     onDismissError: () -> Unit = {},
@@ -87,9 +90,7 @@ fun ActiveChatView(
     backGroundColor: Color = ActiveChatColors.screenBackground(),
 ) {
     val isDisplayingResponse = state is ActiveChatUiState.DisplayingResponse
-
     val isWaiting = state is ActiveChatUiState.WaitingResponse
-
     val isWaitingOrDisplaying = isWaiting || isDisplayingResponse
 
     val userMessage =
@@ -99,85 +100,114 @@ fun ActiveChatView(
 
     val streamedResponse = (state as? ActiveChatUiState.DisplayingResponse)?.response ?: ""
 
-    AppScreen(
-        modifier = modifier.testTag(ActiveChatTestTags.SCREEN_CONTENT),
-        backGroundColor = backGroundColor,
-        onBack = null,
-        onOpenDrawer = onOpenDrawer,
-        error = state as? AppError,
-        onDismissError = onDismissError,
-        actions = {
-            IconButton(
-                onClick = onNewChat,
-                modifier = Modifier.testTag(ActiveChatTestTags.NEW_CHAT_BUTTON),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.new_chat),
-                    tint = ActiveChatColors.newChatButton(),
-                )
-            }
-        },
-        bottomBar = {
-            ChatInputBar(
-                modifier = Modifier
-                    .fadingEdge(
-                        FadingEdge.BOTTOM,
-                        backGroundColor,
-                        extraFadeHeight = 1f,
+    var selectedMessage by remember { mutableStateOf<Message.MessageUser?>(null) }
+    var editingMessage by remember { mutableStateOf<Message.MessageUser?>(null) }
+
+    val hasFocusOverlay = selectedMessage != null || editingMessage != null
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AppScreen(
+            modifier = Modifier
+                .testTag(ActiveChatTestTags.SCREEN_CONTENT),
+            backGroundColor = backGroundColor,
+            onBack = null,
+            onOpenDrawer = onOpenDrawer,
+            error = state as? AppError,
+            onDismissError = onDismissError,
+            actions = {
+                IconButton(
+                    onClick = onNewChat,
+                    modifier = Modifier.testTag(ActiveChatTestTags.NEW_CHAT_BUTTON),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.new_chat),
+                        tint = ActiveChatColors.newChatButton(),
                     )
-                    .navigationBarsPadding()
-                    .padding(MaterialTheme.spacing.medium),
-                enabled = state is ActiveChatUiState.Idle,
-                onSendMessage = onSendMessage,
-                onCancel = onCancel,
-                isSending = isWaitingOrDisplaying,
-            )
-        },
-    ) { innerPadding ->
-        when (state) {
-            is ActiveChatUiState.Loading -> {
-                val count = if (skeletonCount > 0) {
-                    skeletonCount
-                } else {
-                    DEFAULT_SKELETON_COUNT
+                }
+            },
+            bottomBar = {
+                ChatInputBar(
+                    modifier = Modifier
+                        .fadingEdge(
+                            FadingEdge.BOTTOM,
+                            backGroundColor,
+                            extraFadeHeight = 1f,
+                        )
+                        .navigationBarsPadding()
+                        .padding(MaterialTheme.spacing.medium),
+                    enabled = state is ActiveChatUiState.Idle && !hasFocusOverlay,
+                    onSendMessage = onSendMessage,
+                    onCancel = onCancel,
+                    isSending = isWaitingOrDisplaying,
+                )
+            },
+        ) { innerPadding ->
+            when (state) {
+                is ActiveChatUiState.Loading -> {
+                    val count = if (skeletonCount > 0) {
+                        skeletonCount
+                    } else {
+                        DEFAULT_SKELETON_COUNT
+                    }
+
+                    ActiveChatMessageList(
+                        modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
+                        userMessage = null,
+                        chat = null,
+                        isWaiting = isWaiting,
+                        isDisplaying = isDisplayingResponse,
+                        streamedResponse = "",
+                        innerPadding = innerPadding,
+                        skeletonCount = count,
+                        selectedMessage = null,
+                        onLongPressUserMessage = {},
+                        onEditUserMessage = {},
+                        onDeleteUserMessage = {},
+                        onAnimationComplete = {},
+                    )
                 }
 
-                ActiveChatMessageList(
-                    modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
-                    userMessage = null,
-                    chat = null,
-                    isWaiting = isWaiting,
-                    isDisplaying = isDisplayingResponse,
-                    streamedResponse = "",
-                    innerPadding = innerPadding,
-                    skeletonCount = count,
-                    onAnimationComplete = {}
-                )
+                else -> {
+                    ActiveChatMessageList(
+                        modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
+                        userMessage = userMessage,
+                        chat = chat,
+                        isWaiting = isWaiting,
+                        isDisplaying = isDisplayingResponse,
+                        streamedResponse = streamedResponse,
+                        innerPadding = innerPadding,
+                        selectedMessage = selectedMessage,
+                        onLongPressUserMessage = { msg ->
+                            selectedMessage = if (selectedMessage == msg) null else msg
+                        },
+                        onEditUserMessage = { msg ->
+                            selectedMessage = null
+                            editingMessage = msg
+                        },
+                        onDeleteUserMessage = { msg ->
+                            selectedMessage = null
+                            deleteMessage(msg)
+                        },
+                        onAnimationComplete = onAnimationComplete,
+                    )
+                }
             }
+        }
 
-            else -> {
-                ActiveChatMessageList(
-                    modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
-                    userMessage = userMessage,
-                    chat = chat,
-                    isWaiting = isWaiting,
-                    isDisplaying = isDisplayingResponse,
-                    streamedResponse = streamedResponse,
-                    innerPadding = innerPadding,
-                    onAnimationComplete = onAnimationComplete
-                )
-            }
+        editingMessage?.let { targetMessage ->
+            EditingMessageBubble(
+                message = targetMessage,
+                onDismiss = { editingMessage = null },
+                onSendEdit = { msg, updatedText ->
+                    editingMessage = null
+                    editMessage(msg, updatedText)
+                },
+            )
         }
     }
 }
 
-/**
- * Displays the message history in reverse layout (newest at bottom).
- *
- * While the LLM is streaming, the assistant message is displayed
- * independently of the persisted chat history.
- */
 @Composable
 private fun ActiveChatMessageList(
     chat: Chat?,
@@ -186,6 +216,10 @@ private fun ActiveChatMessageList(
     isWaiting: Boolean,
     streamedResponse: String,
     innerPadding: PaddingValues,
+    selectedMessage: Message.MessageUser?,
+    onLongPressUserMessage: (Message.MessageUser) -> Unit,
+    onEditUserMessage: (Message.MessageUser) -> Unit,
+    onDeleteUserMessage: (Message.MessageUser) -> Unit,
     modifier: Modifier = Modifier,
     skeletonCount: Int = 0,
     onAnimationComplete: () -> Unit,
@@ -213,7 +247,6 @@ private fun ActiveChatMessageList(
         ),
         reverseLayout = true,
     ) {
-        // The first item is displayed at the bottom because reverseLayout is true.
         if (isDisplaying || isWaiting) {
             item(key = "streaming_response") {
                 if (isWaiting) {
@@ -231,7 +264,7 @@ private fun ActiveChatMessageList(
                         ),
                         isAnimated = true,
                         isUser = false,
-                        onAnimationComplete = onAnimationComplete
+                        onAnimationComplete = onAnimationComplete,
                     )
                 }
             }
@@ -248,11 +281,31 @@ private fun ActiveChatMessageList(
                     ActiveChatTestTags.assistantMessage(index)
                 }
 
-                MessageBubble(
+                val isUser = message is Message.MessageUser
+                val isSelected = isUser && selectedMessage == message
+
+                InteractiveMessageBubble(
                     text = message.content,
+                    isUser = isUser,
+                    isSelected = isSelected,
+                    isAnySelected = selectedMessage != null,
+                    onLongPress = {
+                        if (message is Message.MessageUser) {
+                            onLongPressUserMessage(message)
+                        }
+                    },
+                    onEditClick = {
+                        if (message is Message.MessageUser) {
+                            onEditUserMessage(message)
+                        }
+                    },
+                    onDeleteClick = {
+                        if (message is Message.MessageUser) {
+                            onDeleteUserMessage(message)
+                        }
+                    },
                     modifierText = Modifier.testTag(testTag),
-                    isUser = message is Message.MessageUser,
-                    onAnimationComplete = {}
+                    onAnimationComplete = {},
                 )
             }
         }
@@ -273,6 +326,7 @@ private fun ActiveChatMessageList(
         }
     }
 }
+
 
 private fun buildVisibleMessages(
     chat: Chat?,
@@ -328,6 +382,8 @@ private fun ActiveChatViewLoadingPreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }
@@ -348,6 +404,8 @@ private fun ActiveChatViewSkeletonLoadingPreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }
@@ -367,6 +425,8 @@ private fun ActiveChatViewIdlePreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }
@@ -390,6 +450,8 @@ private fun ActiveChatViewWaitingResponsePreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }
@@ -417,6 +479,8 @@ private fun ActiveChatViewDisplayingResponsePreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }
@@ -439,6 +503,8 @@ private fun ActiveChatViewDisplayErrorPreview(
             onOpenDrawer = {},
             onSendMessage = {},
             onCancel = {},
+            editMessage = { _, _ -> },
+            deleteMessage = {},
         )
     }
 }

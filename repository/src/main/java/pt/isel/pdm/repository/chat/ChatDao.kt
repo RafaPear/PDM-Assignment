@@ -49,6 +49,9 @@ internal interface ChatDao {
     @Query("DELETE FROM chat_messages WHERE chatId = :chatId")
     suspend fun removeMessages(chatId: Int)
 
+    @Query("DELETE FROM chat_messages WHERE chatId = :chatId AND position >= :position")
+    suspend fun removeMessagesCascade(chatId: Int, position: Int): Int
+
     @Query("DELETE FROM chats WHERE id = :chatId")
     suspend fun removeChat(chatId: Int): Int
 }

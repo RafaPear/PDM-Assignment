@@ -17,6 +17,8 @@ interface ChatRepository {
         message: Message,
     ): Result<Unit>
 
+    suspend fun removeMessagesCascade(chatId: Int, position: Int): Result<Unit>
+
     suspend fun getChatById(id: Int): Result<Chat>
     suspend fun getChatsPaged(page: Int, pageSize: Int): Result<List<Chat>>
 

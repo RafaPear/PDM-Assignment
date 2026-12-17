@@ -58,6 +58,17 @@ class RoomChatRepository internal constructor(
         )
     }
 
+    override suspend fun removeMessagesCascade(chatId: Int, position: Int): Result<Unit> = result {
+        require(position >= 0) { "Message position cannot be negative" }
+        database.withTransaction {
+            if (chatDao.removeMessagesCascade(chatId, position) == 0) {
+                throw NoSuchElementException(
+                    "No messages found in chat $chatId at position $position or later"
+                )
+            }
+        }
+    }
+
     override suspend fun getChatById(id: Int): Result<Chat> = result {
         chatDao.getChatById(id)?.toDomain()
             ?: throw NoSuchElementException("Chat $id not found")

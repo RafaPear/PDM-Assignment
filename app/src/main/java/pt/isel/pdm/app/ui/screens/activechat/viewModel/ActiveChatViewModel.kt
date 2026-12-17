@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -261,6 +262,61 @@ class ActiveChatViewModel private constructor(
             responseJob = null
             _state.value = ActiveChatUiState.Idle
         }
+    }
+
+    fun deleteMessage(message: MessageUser) {
+        viewModelScope.launch {
+            cancelPendingResponse()
+            removeMessageCascade(message)
+        }
+    }
+
+    fun editMessage(message: MessageUser, newContent: String) {
+        if (newContent.isBlank()) return
+
+        viewModelScope.launch {
+            cancelPendingResponse()
+            if (removeMessageCascade(message)) onSendMessage(newContent)
+        }
+    }
+
+    private suspend fun cancelPendingResponse() {
+        responseJob?.cancelAndJoin()
+        responseJob = null
+        _state.value = ActiveChatUiState.Idle
+    }
+
+    private suspend fun removeMessageCascade(message: MessageUser): Boolean {
+        val position = chat.messages.indexOf(message)
+
+        if (_state.value is ActiveChatUiState.WaitingResponse ||
+            _state.value is ActiveChatUiState.DisplayingResponse
+        ) {
+            _state.value = ActiveChatUiState.Idle
+            return true
+        }
+
+        val updatedChat = chat.removeCascade(message).onFailure {
+            showError(it.message, Severity.WARNING)
+            return false
+        }
+
+        if (updatedChat.messages.isEmpty()) {
+            repository.removeChat(updatedChat.id)
+            chat = Chat.emptyChat()
+        } else {
+            chat = updatedChat
+        }
+
+        if (chat.id > 0) {
+            repository.removeMessagesCascade(chat.id, position).onFailure {
+                showError("Failed to delete messages: ${it.message}", Severity.WARNING)
+                return false
+            }
+        }
+
+        _state.value = ActiveChatUiState.Idle
+        return true
     }
 
     fun onDismissError() {

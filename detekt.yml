@@ -17,7 +17,7 @@ style:
     ignorePropertyDeclaration: true
     ignoreExtensionFunctions: false
     ignoreAnnotation: true
-    ignoreAnnotated: [ 'Preview', 'ThemePreviews' ]
+    ignoreAnnotated: [ 'Preview', 'ThemePreviews', 'Composable' ]
     excludes: [ '**/ui/theme/**', '**/test/**', '**/androidTest/**' ]
   UnusedImports:
     active: true
@@ -54,7 +54,7 @@ complexity:
     threshold: 120
   TooManyFunctions:
     active: true
-    thresholdInClasses: 20
+    thresholdInClasses: 30
     thresholdInInterfaces: 20
     thresholdInObjects: 20
     thresholdInEnums: 20

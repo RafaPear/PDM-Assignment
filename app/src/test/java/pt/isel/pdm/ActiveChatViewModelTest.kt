@@ -31,6 +31,7 @@ import pt.isel.pdm.core.llm.LLMModel
 import pt.isel.pdm.core.llm.LLMProvider
 import pt.isel.pdm.core.llm.LLMResult
 import pt.isel.pdm.core.repository.ModelRepository
+import pt.isel.pdm.utils.Either
 import pt.isel.pdm.utils.success
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -117,6 +118,75 @@ class ActiveChatViewModelTest {
         assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
         assertEquals(2, viewModel.chat.size)
         assertEquals(2, repository.getChatById(1).getOrNull()?.size)
+    }
+
+    @Test
+    fun deleteMessage_removes_selected_message_and_later_messages_from_chat_and_repository() =
+        runTest {
+            val repository = FakeChatRepository()
+            val initialChat = restoredChat(
+                id = 1,
+                history = listOf("first", "answer", "second", "answer two"),
+            )
+            repository.saveChat(initialChat)
+            val viewModel = createViewModel(repository, activeChatId = initialChat.id)
+
+            advanceUntilIdle()
+            viewModel.deleteMessage(viewModel.chat.messages[2] as Message.MessageUser)
+            advanceUntilIdle()
+
+            val expectedChat = restoredChat(1, listOf("first", "answer"))
+            assertEquals(expectedChat, viewModel.chat)
+            assertEquals(expectedChat, repository.getChatById(1).getOrNull())
+            assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
+        }
+
+    @Test
+    fun deleteMessage_cancels_pending_response_before_removing_the_message() = runTest {
+        val repository = FakeChatRepository()
+        val initialChat = restoredChat(1, listOf("first", "answer"))
+        repository.saveChat(initialChat)
+        val viewModel = createViewModel(
+            repository = repository,
+            activeChatId = initialChat.id,
+            client = CancellableStreamingGeminiClient(),
+        )
+
+        advanceUntilIdle()
+        viewModel.onSendMessage("first")
+        runCurrent()
+        viewModel.onSendMessage("pending")
+        runCurrent()
+        assertTrue(viewModel.state.value is ActiveChatUiState.DisplayingResponse)
+
+        viewModel.deleteMessage(viewModel.chat.messages.first() as Message.MessageUser)
+        advanceUntilIdle()
+
+        assertEquals(0, viewModel.chat.size)
+        assertEquals(null, repository.getChatById(1).getOrNull()?.size)
+        assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
+    }
+
+    @Test
+    fun editMessage_removes_later_messages_and_sends_the_replacement() = runTest {
+        val repository = FakeChatRepository()
+        val initialChat = restoredChat(
+            id = 1,
+            history = listOf("first", "answer", "old question", "old answer"),
+        )
+        repository.saveChat(initialChat)
+        val viewModel = createViewModel(repository, activeChatId = initialChat.id)
+
+        advanceUntilIdle()
+        viewModel.editMessage(viewModel.chat.messages[2] as Message.MessageUser, "new question")
+        advanceUntilIdle()
+
+        val expectedChat = restoredChat(
+            1,
+            listOf("first", "answer", "new question", "Assistant response"),
+        )
+        assertEquals(expectedChat, viewModel.chat)
+        assertEquals(expectedChat, repository.getChatById(1).getOrNull())
     }
 
     @Test
@@ -319,6 +389,12 @@ class ActiveChatViewModelTest {
             ActiveChatViewModel::class.java,
             CreationExtras.Empty,
         )
+
+    private fun restoredChat(id: Int, history: List<String>): Chat =
+        when (val result = Chat.restore(id, "Existing Chat", history)) {
+            is Either.Success -> result.value
+            is Either.Failure -> error("Invalid test chat: ${result.value}")
+        }
 
     private suspend fun ActiveChatViewModel.collectDisplayedResponse() {
         if (state.value is ActiveChatUiState.DisplayingResponse) onAnimationComplete()

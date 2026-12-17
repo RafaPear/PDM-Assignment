@@ -116,7 +116,9 @@ fun ActiveChatScreen(
                 viewModel.onSendMessage(text)
             },
             onCancel = viewModel::onCancel,
-            onAnimationComplete = viewModel::onAnimationComplete
+            onAnimationComplete = viewModel::onAnimationComplete,
+            editMessage = viewModel::editMessage,
+            deleteMessage = viewModel::deleteMessage,
         )
     }
 }

@@ -80,6 +80,25 @@ class FakeChatRepository(
         return result
     }
 
+    override suspend fun removeMessagesCascade(chatId: Int, position: Int): Result<Unit> {
+        val chatIndex = chatsList.indexOfFirst { it.id == chatId }
+        if (chatIndex == -1) {
+            return Result.failure(NoSuchElementException("Chat $chatId not found"))
+        }
+
+        val chat = chatsList[chatIndex]
+        val updatedChat = chat.removeCascade(position)
+        return when (updatedChat) {
+            is Either.Success -> {
+                chatsList[chatIndex] = updatedChat.value
+                notifyChanges()
+                Result.success(Unit)
+            }
+
+            is Either.Failure -> Result.failure(IllegalArgumentException(updatedChat.value.toString()))
+        }
+    }
+
     override suspend fun getChatById(id: Int): Result<Chat> {
         val chat = chatsList.find { it.id == id }
         return if (chat != null) {
