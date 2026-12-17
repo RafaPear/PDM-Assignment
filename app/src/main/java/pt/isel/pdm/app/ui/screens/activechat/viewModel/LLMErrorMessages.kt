@@ -10,4 +10,5 @@ internal fun LLMError.toErrorMessage(): String = when (this) {
     is LLMError.ProviderOverloaded -> "LLM provider overloaded: $message"
     is LLMError.ProviderRejected -> "LLM provider error (status $message)."
     LLMError.EmptyResponse -> "LLM provider returned empty response."
+    LLMError.Unknown -> "Unknown LLM provider error."
 }

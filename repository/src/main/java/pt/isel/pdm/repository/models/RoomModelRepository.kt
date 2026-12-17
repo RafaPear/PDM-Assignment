@@ -1,7 +1,6 @@
 package pt.isel.pdm.repository.models
 
 import android.content.Context
-import androidx.room.Room
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pt.isel.pdm.core.llm.LLMModel
@@ -41,15 +40,8 @@ class RoomModelRepository internal constructor(
     }
 
     companion object {
-        private const val DATABASE_NAME = "droid_mentor_chats.db"
-
         fun create(context: Context): RoomModelRepository {
-            val database = Room.databaseBuilder(
-                context.applicationContext,
-                ChatDatabase::class.java,
-                DATABASE_NAME,
-            ).fallbackToDestructiveMigration().build()
-            return RoomModelRepository(database)
+            return RoomModelRepository(ChatDatabase.getInstance(context))
         }
     }
 }

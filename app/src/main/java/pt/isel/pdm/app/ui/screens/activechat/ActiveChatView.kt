@@ -1,4 +1,3 @@
-
 package pt.isel.pdm.app.ui.screens.activechat
 
 import androidx.compose.foundation.layout.Arrangement
@@ -96,6 +95,8 @@ fun ActiveChatView(
     val isDisplayingResponse =
         state is ActiveChatUiState.DisplayingResponse
 
+    val userMessage = if (isDisplayingResponse) state.userMessage else null
+
     val responseFlow: Flow<LLMResult<String>>? =
         (state as? ActiveChatUiState.DisplayingResponse)?.response
 
@@ -104,6 +105,7 @@ fun ActiveChatView(
         initialValue = "",
         key1 = responseFlow,
     ) {
+        value = ""
         responseFlow?.collect { result ->
             when (result) {
                 is Either.Success -> {
@@ -163,6 +165,7 @@ fun ActiveChatView(
 
                 ActiveChatMessageList(
                     modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
+                    userMessage = null,
                     chat = null,
                     isDisplayingResponse = false,
                     streamedResponse = "",
@@ -174,6 +177,7 @@ fun ActiveChatView(
             else -> {
                 ActiveChatMessageList(
                     modifier = Modifier.testTag(ActiveChatTestTags.MESSAGE_LIST),
+                    userMessage = userMessage,
                     chat = chat,
                     isDisplayingResponse = isDisplayingResponse,
                     streamedResponse = streamedResponse,
@@ -193,6 +197,7 @@ fun ActiveChatView(
 @Composable
 private fun ActiveChatMessageList(
     chat: Chat?,
+    userMessage: Message.MessageUser?,
     isDisplayingResponse: Boolean,
     streamedResponse: String,
     innerPadding: PaddingValues,
@@ -200,7 +205,11 @@ private fun ActiveChatMessageList(
     skeletonCount: Int = 0,
 ) {
     val listState = rememberLazyListState()
-    val messages = chat?.toList()?.reversed()
+    val messages = run {
+        return@run if (chat == null) emptyList<Message.MessageUser>()
+        else if (userMessage == null) chat.toList().reversed()
+        else listOf(userMessage) + chat.toList().reversed()
+    }
 
     LazyColumn(
         modifier = modifier
@@ -233,13 +242,14 @@ private fun ActiveChatMessageList(
                         modifierText = Modifier.testTag(
                             ActiveChatTestTags.STREAMING_RESPONSE,
                         ),
+                        isAnimated = true,
                         isUser = false,
                     )
                 }
             }
         }
 
-        if (messages != null) {
+        if (messages.isNotEmpty()) {
             itemsIndexed(
                 items = messages,
                 key = { index, _ -> index },
@@ -383,6 +393,7 @@ private fun ActiveChatViewDisplayingResponsePreview(
         ActiveChatView(
             state = ActiveChatUiState.DisplayingResponse(
                 response = response,
+                userMessage = Message.MessageUser("I m from display state", dummyChat.id)
             ),
             chat = dummyChat,
             onOpenDrawer = {},

@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val DEFAULT_TYPEWRITER_DELAY_MS = 35L
 
@@ -24,13 +25,18 @@ fun TypewriterText(
     delayMillis: Long = DEFAULT_TYPEWRITER_DELAY_MS,
     onAnimationComplete: (() -> Unit)? = null,
 ) {
-    var displayedText by remember(text) { mutableStateOf("") }
+    var displayedText by remember { mutableStateOf("") }
+    var previousText by remember { mutableStateOf(text) }
 
     LaunchedEffect(text) {
-        displayedText = ""
-        for (i in text.indices) {
+        if (!text.startsWith(previousText)) {
+            displayedText = ""
+        }
+        previousText = text
+
+        for (i in displayedText.length until text.length) {
+            delay(delayMillis.coerceAtLeast(1L).milliseconds)
             displayedText = text.substring(0, i + 1)
-            delay(delayMillis)
         }
         onAnimationComplete?.invoke()
     }

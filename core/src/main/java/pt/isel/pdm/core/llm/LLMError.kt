@@ -72,4 +72,6 @@ sealed interface LLMError {
      * Fault: PROVIDER
      */
     data object EmptyResponse : LLMError
+
+    data object Unknown : LLMError
 }

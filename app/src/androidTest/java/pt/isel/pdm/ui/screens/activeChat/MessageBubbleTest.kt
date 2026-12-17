@@ -113,6 +113,29 @@ class MessageBubbleTest {
     }
 
     @Test
+    fun animated_assistant_message_reveals_text_gradually() {
+        val response = "Hello"
+
+        composeTestRule.setContent {
+            PDMAssignmentTheme {
+                MessageBubble(
+                    text = response,
+                    isUser = false,
+                    isAnimated = true,
+                )
+            }
+        }
+
+        assertTrue(
+            composeTestRule.onAllNodesWithText(response).fetchSemanticsNodes().isEmpty()
+        )
+        composeTestRule.waitUntil(timeoutMillis = 3000) {
+            composeTestRule.onAllNodesWithText(response).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(response).assertIsDisplayed()
+    }
+
+    @Test
     fun loading_message_bubbles_are_rendered() {
         composeTestRule.setContent {
             PDMAssignmentTheme {

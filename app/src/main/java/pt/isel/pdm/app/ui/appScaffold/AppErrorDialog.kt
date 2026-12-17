@@ -1,6 +1,7 @@
 package pt.isel.pdm.app.ui.appScaffold
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
@@ -84,6 +85,7 @@ fun AppErrorDialog(
         }
 
         Severity.CRITICAL -> {
+            Log.e("AppErrorDialog", "Critical error: ${error.message}")
             ErrorAlert(
                 modifier = modifier.testTag(AppErrorDialogTestTags.CRITICAL_DIALOG),
                 title = stringResource(R.string.critical_error),

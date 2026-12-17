@@ -1,7 +1,6 @@
 package pt.isel.pdm.repository.chat
 
 import android.content.Context
-import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -114,15 +113,9 @@ class RoomChatRepository internal constructor(
     companion object {
         private const val USER_SENDER = "user"
         private const val ASSISTANT_SENDER = "assistant"
-        private const val DATABASE_NAME = "droid_mentor_chats.db"
 
         fun create(context: Context): RoomChatRepository {
-            val database = Room.databaseBuilder(
-                context.applicationContext,
-                ChatDatabase::class.java,
-                DATABASE_NAME,
-            ).build()
-            return RoomChatRepository(database)
+            return RoomChatRepository(ChatDatabase.getInstance(context))
         }
     }
 }

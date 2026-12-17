@@ -191,7 +191,7 @@ internal class ModelSelector(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fail(provider, "Unexpected error occurred: ${e.message}", Severity.CRITICAL)
+            fail(provider, "Unexpected error occurred: ${e.message}", Severity.WARNING)
         } finally {
             _isFetching.value = false
         }

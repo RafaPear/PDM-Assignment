@@ -28,6 +28,7 @@ import pt.isel.pdm.app.ui.utils.TextLoading
 import kotlin.time.Duration.Companion.seconds
 
 private val TOTAL_RESPONSE_ANIMATION_DURATION = 1.seconds
+private const val MIN_RESPONSE_CHARACTER_DELAY_MS = 8L
 
 object MessageBubbleColors {
     @Composable
@@ -72,7 +73,10 @@ fun MessageBubble(
                 text = text,
                 color = MessageBubbleColors.assistantText(),
                 style = MaterialTheme.typography.bodyLarge,
-                delayMillis = TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds / text.length,
+                delayMillis = (
+                        TOTAL_RESPONSE_ANIMATION_DURATION.inWholeMilliseconds /
+                                text.length.coerceAtLeast(1)
+                        ).coerceAtLeast(MIN_RESPONSE_CHARACTER_DELAY_MS),
                 onAnimationComplete = onAnimationComplete,
             )
         } else {

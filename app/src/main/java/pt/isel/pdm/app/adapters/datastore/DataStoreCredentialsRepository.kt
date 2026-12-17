@@ -16,14 +16,16 @@ class DataStoreCredentialsRepository(
     private val selectedProviderPreference = stringPreferencesKey("selected-llm-provider")
 
     override suspend fun getApiKey(): String? {
-        return store.data.first()[apiKeyPreference]
+        val key = store.data.first()[apiKeyPreference] ?: return null
+        val sanitized = key.replace(Regex("[\\r\\n]"), "").trim()
+        return sanitized.ifEmpty { null }
     }
 
     override suspend fun setApiKey(apiKey: String) {
-        val trimmedKey = apiKey.trim()
-        require(trimmedKey.isNotEmpty()) { "API key cannot be blank" }
+        val sanitized = apiKey.replace(Regex("[\\r\\n]"), "").trim()
+        require(sanitized.isNotEmpty()) { "API key cannot be blank" }
         store.edit { preferences ->
-            preferences[apiKeyPreference] = trimmedKey
+            preferences[apiKeyPreference] = sanitized
         }
     }
 

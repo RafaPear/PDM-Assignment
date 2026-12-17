@@ -13,7 +13,11 @@ sealed interface ActiveChatUiState {
 
     data class WaitingResponse(val messageSent: MessageUser) : ActiveChatUiState
 
-    data class DisplayingResponse(val response: Flow<LLMResult<String>>) : ActiveChatUiState
+    data class DisplayingResponse(
+        val response: Flow<LLMResult<String>>,
+        val userMessage: MessageUser
+    ) :
+        ActiveChatUiState
 
     data class Error(
         override val message: String,

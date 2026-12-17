@@ -313,7 +313,6 @@ class ActiveChatViewTest {
     /* Displaying Response */
     @Test
     fun active_chat_view_animates_last_assistant_message_when_displaying_response() {
-        var onRenderCalled = false
         val fullResponse = Either.Success("This is a long animated assistant response message.")
         val chat = createTestChat(
             history = listOf("User question", fullResponse.value),
@@ -326,6 +325,7 @@ class ActiveChatViewTest {
                 ActiveChatView(
                     state = ActiveChatUiState.DisplayingResponse(
                         response = flowOf(fullResponse),
+                        userMessage = MessageUser("Follow-up question", chat.id),
                     ),
                     chat = chat,
                     onOpenDrawer = {},
@@ -339,7 +339,7 @@ class ActiveChatViewTest {
         composeTestRule.mainClock.advanceTimeBy(50L)
 
         val assistantMessageNode =
-            composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0))
+            composeTestRule.onNodeWithTag(ActiveChatTestTags.STREAMING_RESPONSE)
         assistantMessageNode.assertIsDisplayed()
 
         composeTestRule.mainClock.advanceTimeBy(100L)
@@ -354,7 +354,11 @@ class ActiveChatViewTest {
         )
 
         composeTestRule.mainClock.autoAdvance = true
-        composeTestRule.waitUntil(timeoutMillis = 5000) { onRenderCalled }
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            assistantMessageNode.fetchSemanticsNode()
+                .config[SemanticsProperties.Text]
+                .firstOrNull()?.text == fullResponse.value
+        }
 
         composeTestRule.waitForIdle()
 

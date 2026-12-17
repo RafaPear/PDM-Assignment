@@ -104,7 +104,8 @@ class ActiveChatViewModel private constructor(
 
         _state.value = ActiveChatUiState.WaitingResponse(messageSent = userMessage)
         _state.value = ActiveChatUiState.DisplayingResponse(
-            response = streamResponse(client, model, userMessage, chat)
+            response = streamResponse(client, model, userMessage, chat),
+            userMessage = userMessage
         )
     }
 

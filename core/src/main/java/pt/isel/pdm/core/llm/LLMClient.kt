@@ -132,6 +132,9 @@ abstract class LLMClient(
             } catch (e: IOException) {
                 log.error("LLM provider request failed: ${e.message}", e)
                 return failure(LLMError.ProviderUnavailable)
+            } catch (e: Exception) {
+                log.error("LLM provider request failed: ${e.message}", e)
+                return failure(LLMError.Unknown)
             }
 
         if (response.status.isSuccess()) return success(response.body<T>())
