@@ -1,4 +1,4 @@
-package pt.isel.daw.finalproject.llm
+package pt.isel.pdm.llm
 
 /** API versions supported by the Gemini adapter. */
 enum class GeminiApiVersion(

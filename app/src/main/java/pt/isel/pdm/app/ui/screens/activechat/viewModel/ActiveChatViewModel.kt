@@ -31,6 +31,7 @@ import pt.isel.pdm.core.repository.ChatRepository
 import pt.isel.pdm.core.repository.CredentialsRepository
 import pt.isel.pdm.core.repository.ModelRepository
 import pt.isel.pdm.utils.onFailure
+import pt.isel.pdm.utils.onSuccess
 
 class ActiveChatViewModel private constructor(
     activeChatId: Int?,
@@ -106,6 +107,7 @@ class ActiveChatViewModel private constructor(
 
         _state.value = ActiveChatUiState.WaitingResponse(userMessage = userMessage)
         responseJob = viewModelScope.launch {
+            if (chat.id == 0 && !createChatWithTitle(client, model, userMessage)) return@launch
             streamResponse(client, model, userMessage, chat)
         }
     }
@@ -166,6 +168,43 @@ class ActiveChatViewModel private constructor(
         persistExchange(userMessage, accumulator.text(), previousChat)
     }
 
+    private suspend fun createChatWithTitle(
+        client: LLMClient,
+        model: LLMModel,
+        firstMessage: MessageUser,
+    ): Boolean =
+        repository.createChat(generateTitle(client, model, firstMessage)).fold(
+            onSuccess = {
+                chat = it
+                true
+            },
+            onFailure = {
+                showError("Failed to create chat: ${it.message}", Severity.WARNING)
+                false
+            },
+        )
+
+    /** Pede um título ao LLM; se falhar, usa o início da mensagem. */
+    private suspend fun generateTitle(
+        client: LLMClient,
+        model: LLMModel,
+        firstMessage: MessageUser,
+    ): String {
+        var title = ""
+        try {
+            val prompt = MessageUser(TITLE_PROMPT + firstMessage.content, firstMessage.chatId)
+            client.sendMessage(model, prompt).onSuccess { title = it.content.toTitle() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Ignore, the title will be the first message
+        }
+        return title.ifEmpty { firstMessage.content.toTitle() }
+    }
+
+    private fun String.toTitle(): String =
+        trim().lineSequence().first().trim('"', '*', '#', ' ', '.').take(MAX_TITLE_LENGTH)
+
     private suspend fun persistExchange(
         userMessage: MessageUser,
         responseText: String,
@@ -187,7 +226,9 @@ class ActiveChatViewModel private constructor(
             chat = updatedChat
 
             if (previousChat.size == 0) {
-                repository.saveChat(updatedChat).getOrElse { throw it }
+                repository.saveChat(updatedChat).onFailure {
+                    showError("Failed to save chat: ${it.message}", Severity.WARNING)
+                }
             } else {
                 // Guarda as DUAS mensagens novas (utilizador + assistente).
                 val firstNewPosition = updatedChat.size - 2
@@ -196,7 +237,9 @@ class ActiveChatViewModel private constructor(
                         chatId = updatedChat.id,
                         position = firstNewPosition + i,
                         message = message,
-                    ).getOrElse { throw it }
+                    ).onFailure {
+                        showError("Failed to save message: ${it.message}", Severity.WARNING)
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -237,6 +280,11 @@ class ActiveChatViewModel private constructor(
     }
 
     companion object {
+        private const val MAX_TITLE_LENGTH = 40
+        private const val TITLE_PROMPT =
+            "Generate a short title (at most 5 words) for a chat that starts with the message " +
+                    "below. Use the language of the message. Reply with the title only.\n\n"
+
         fun factory(
             activeChatId: Int?,
             chatRepository: ChatRepository,

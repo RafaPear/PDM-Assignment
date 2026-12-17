@@ -62,8 +62,9 @@ class ActiveChatViewModelTest {
         advanceUntilIdle()
         viewModel.collectDisplayedResponse()
 
-        val savedChat = repository.getChatById(0).getOrNull()
-        assertEquals(0, savedChat?.id)
+        val savedChat = repository.getChatById(viewModel.chat.id).getOrNull()
+        assertEquals(1, savedChat?.id)
+        assertEquals("Test response", savedChat?.title) // gerado pelo LLM
         assertEquals(2, savedChat?.size) // User message + Assistant response
     }
 
@@ -115,7 +116,7 @@ class ActiveChatViewModelTest {
 
         assertEquals(ActiveChatUiState.Idle, viewModel.state.value)
         assertEquals(2, viewModel.chat.size)
-        assertEquals(2, repository.getChatById(0).getOrNull()?.size)
+        assertEquals(2, repository.getChatById(1).getOrNull()?.size)
     }
 
     @Test
