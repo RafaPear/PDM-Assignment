@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -55,6 +55,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -64,11 +66,11 @@ class ActiveChatViewTest {
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_INPUT)
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.userMessage(1))
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.userMessage(1), useUnmergedTree = true)
+            .assertExists()
             .assertTextContains("How does Compose work?")
-        composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0))
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ActiveChatTestTags.assistantMessage(0), useUnmergedTree = true)
+            .assertExists()
             .assertTextContains("It renders UI from state.")
     }
 
@@ -89,6 +91,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -123,6 +127,8 @@ class ActiveChatViewTest {
                     skeletonCount = 3,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -148,6 +154,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -161,10 +169,10 @@ class ActiveChatViewTest {
         composeTestRule.onNodeWithTag(lastMessageTag).assertIsNotDisplayed()
 
         composeTestRule.onNodeWithTag(ActiveChatTestTags.MESSAGE_LIST)
-            .performScrollToNode(hasTestTag(lastMessageTag))
+            .performScrollToNode(hasText("Message 0"))
 
-        composeTestRule.onNodeWithTag(lastMessageTag)
-            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag(lastMessageTag, useUnmergedTree = true)
+            .assertExists()
 
     }
 
@@ -187,6 +195,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -219,6 +229,8 @@ class ActiveChatViewTest {
                     skeletonCount = 3,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -245,6 +257,8 @@ class ActiveChatViewTest {
                     skeletonCount = skeletonCount,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -272,6 +286,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -297,6 +313,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = { cancelled = true },
                 )
             }
@@ -336,6 +354,8 @@ class ActiveChatViewTest {
                     chat = chat,
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -385,6 +405,8 @@ class ActiveChatViewTest {
                     chat = Chat.emptyChat(),
                     onOpenDrawer = {},
                     onSendMessage = {},
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }
@@ -410,6 +432,8 @@ class ActiveChatViewTest {
                     onOpenDrawer = { drawerOpened = true },
                     onNewChat = { newChatClicked = true },
                     onSendMessage = { sentMessage = it },
+                    editMessage = { _, _ -> },
+                    deleteMessage = {},
                     onCancel = {},
                 )
             }

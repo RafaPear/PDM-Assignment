@@ -6,8 +6,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Assert.assertTrue
 
 fun ComposeTestRule.assertIsAbove(topTag: String, bottomTag: String) {
-    val topBounds = this.onNodeWithTag(topTag).getUnclippedBoundsInRoot()
-    val bottomBounds = this.onNodeWithTag(bottomTag).getUnclippedBoundsInRoot()
+    val topBounds = this.onNodeWithTag(topTag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+    val bottomBounds = this.onNodeWithTag(bottomTag, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
     assertTrue(
         "Top bounds should be above bottom bounds",

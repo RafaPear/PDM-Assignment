@@ -341,7 +341,6 @@ class ActiveChatViewModel private constructor(
         private const val TITLE_PROMPT =
             "Generate a short title (at most 5 words) for a chat that starts with the message " +
                     "below. Use the language of the message. Reply with the title only.\n\n"
-
         fun factory(
             activeChatId: Int?,
             chatRepository: ChatRepository,
