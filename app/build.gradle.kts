@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.androidx.datastore.core)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui)
+    implementation(libs.firebase.crashlytics.buildtools)
     // Detekt Compose Rules
     detektPlugins(libs.detekt.compose.rules)
 
@@ -111,6 +112,8 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation(libs.ktor.client.core)
     testImplementation(libs.ktor.client.cio)
+    androidTestImplementation(libs.ktor.client.core)
+    androidTestImplementation(libs.ktor.client.cio)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
